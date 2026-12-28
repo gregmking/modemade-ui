@@ -1,0 +1,162 @@
+package com.gregmking.modemade.design.api
+
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
+import kotlin.math.abs
+
+/** A finite normalized position, with out-of-range finite values clamped. */
+fun normalizedProgress(value: Float?): Float? = value?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
+
+fun normalizedSeekRange(range: SeekRange): SeekRange? {
+    val start = normalizedProgress(range.start) ?: return null
+    val end = normalizedProgress(range.end) ?: return null
+    return if (start < end) SeekRange(start, end) else null
+}
+
+internal class SeekDraft {
+    var fraction by mutableStateOf<Float?>(null)
+        private set
+
+    fun update(value: Float) {
+        fraction = normalizedProgress(value)
+    }
+
+    fun finish(): Float? = fraction.also { fraction = null }
+
+    fun cancel() {
+        fraction = null
+    }
+}
+
+data class SeekInteraction(
+    val fraction: Float,
+    val enabled: Boolean,
+    val modifier: Modifier,
+)
+
+/**
+ * Common seek behavior, independent of the track drawing. Chronology is deliberately LTR
+ * regardless of the surrounding navigation direction. A pointer drag updates local preview
+ * only, then commits exactly once on a successful release; cancellation clears the preview.
+ * Semantics/keyboard changes are discrete commits. The skin owns a >=48dp track hit area.
+ * [trackInset] is the distance between the hit-area edge and the painted track endpoint.
+ */
+@Composable
+fun rememberSeekInteraction(
+    position: () -> Float?,
+    label: String,
+    onCommit: (Float) -> Unit,
+    enabled: Boolean,
+    positionLabel: (() -> String?)? = null,
+    trackInset: Dp,
+): SeekInteraction {
+    val current = normalizedProgress(position())
+    val canSeek = enabled && current != null
+    val latestCommit by rememberUpdatedState(onCommit)
+    val latestPosition by rememberUpdatedState(current)
+    val draft = remember(canSeek) { SeekDraft() }
+    val progress = if (canSeek) draft.fraction ?: current!! else current ?: 0f
+
+    var input = Modifier.semantics {
+        contentDescription = label
+        progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+        // During a drag the preview fraction is current, not the actual playback-time label.
+        if (draft.fraction == null) positionLabel?.invoke()?.let { stateDescription = it }
+        if (!canSeek) {
+            disabled()
+        } else {
+            setProgress { requested ->
+                val target = normalizedProgress(requested)
+                if (target == null || target == latestPosition) false
+                else {
+                    draft.cancel()
+                    latestCommit(target)
+                    true
+                }
+            }
+        }
+    }
+    if (canSeek) {
+        input = input
+            .onKeyEvent { event ->
+                val direction = when (event.key) {
+                    Key.DirectionLeft -> -1
+                    Key.DirectionRight -> 1
+                    else -> 0
+                }
+                if (direction == 0) false else {
+                    if (event.type == KeyEventType.KeyDown) {
+                        val start = latestPosition ?: 0f
+                        val target = (start + direction * 0.05f).coerceIn(0f, 1f)
+                        if (target != start) latestCommit(target)
+                    }
+                    true
+                }
+            }
+            .focusable()
+            .pointerInput(draft, trackInset) {
+                val inset = trackInset.toPx()
+                fun fractionAt(x: Float): Float =
+                    ((x - inset) / (size.width - inset * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val start = down.position
+                    var dragging = false
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (change.isConsumed || event.changes.any { it.id != down.id && it.pressed }) break
+                            val dx = abs(change.position.x - start.x)
+                            val dy = abs(change.position.y - start.y)
+                            if (!dragging && dy > viewConfiguration.touchSlop && dy > dx) break
+                            if (!change.pressed) {
+                                if (!dragging && (change.position.x < 0f || change.position.x > size.width ||
+                                            change.position.y < 0f || change.position.y > size.height)) break
+                                draft.update(fractionAt(change.position.x))
+                                change.consume()
+                                draft.finish()?.let(latestCommit)
+                                break
+                            }
+                            if (dragging || dx > viewConfiguration.touchSlop) {
+                                dragging = true
+                                draft.update(fractionAt(change.position.x))
+                                change.consume()
+                            } else {
+                                // A parent vertical scroll recognizer can claim the event in Main.
+                                val finalEvent = awaitPointerEvent(PointerEventPass.Final)
+                                if (finalEvent.changes.firstOrNull { it.id == down.id }?.isConsumed != false) break
+                            }
+                        }
+                    } finally {
+                        // Also runs on system cancellation, disable, or composition removal.
+                        draft.cancel()
+                    }
+                }
+            }
+    }
+    return SeekInteraction(progress, canSeek, input)
+}

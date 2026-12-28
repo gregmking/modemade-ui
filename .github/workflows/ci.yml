@@ -28,7 +28,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Lint, unit tests, unsigned release build and showcase bundle
-        run: ./gradlew lintRelease testDebugUnitTest assembleRelease :showcase:bundleRelease --console=plain
+        run: ./gradlew lintRelease testDebugUnitTest assembleRelease :showcase:bundleRelease :showcase:assembleDebug --console=plain
+
+      - name: Keep debug showcase
+        uses: actions/upload-artifact@v7
+        with:
+          name: material-showcase-debug
+          path: showcase/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Keep host-rendered showcase screens
+        uses: actions/upload-artifact@v7
+        with:
+          name: material-showcase-renders
+          path: '**/build/showcase-renders/*.png'
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Keep reports
         if: failure()

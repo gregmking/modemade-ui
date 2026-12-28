@@ -1,0 +1,47 @@
+package com.gregmking.modemade.design.api
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import kotlin.time.Duration
+
+/** Semantic, skin-owned values. Consumers use names rather than assuming a palette or font. */
+data class UiColors(
+    val page: Color,
+    val onPage: Color,
+    val surface: Color,
+    val onSurface: Color,
+    val raised: Color,
+    val onRaised: Color,
+    val secondaryText: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val selected: Color,
+    val onSelected: Color,
+    val outline: Color,
+    val error: Color,
+)
+
+data class UiTypography(
+    val display: TextStyle,
+    val headline: TextStyle,
+    val title: TextStyle,
+    val body: TextStyle,
+    val supporting: TextStyle,
+    val label: TextStyle,
+)
+
+data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape)
+
+data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp)
+
+data class UiMotion(val short: Duration, val standard: Duration, val emphasized: Duration)
+
+data class UiTokens(
+    val colors: UiColors,
+    val typography: UiTypography,
+    val shapes: UiShapes,
+    val spacing: UiSpacing,
+    val motion: UiMotion,
+)

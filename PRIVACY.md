@@ -1,5 +1,5 @@
 # Privacy scope
 
-The initial Modemade UI scaffold contains three library modules with no feature logic and an illustrative showcase that displays static local text. It has no networking permissions, accounts, advertising, analytics, telemetry, or collection of personal data. It explicitly disables app backup; the placeholder does not store settings or other user content.
+Modemade UI contains presentational components and an illustrative showcase using original geometric artwork and synthetic names. The showcase changes local fixture state in response to interactions; it does not read media, play audio, request device media permissions, access network feeds, or collect personal data. It has no networking permissions, accounts, advertising, analytics or telemetry. The showcase disables app backup and does not persist any user content; its transient appearance and fixture state may be retained in Android saved instance state.
 
 The intended shared design system is presentational and must not own application data or make network requests. Consumer applications will have separate privacy disclosures for their actual features, permissions and data handling. Update this document if the showcase's behavior changes.
