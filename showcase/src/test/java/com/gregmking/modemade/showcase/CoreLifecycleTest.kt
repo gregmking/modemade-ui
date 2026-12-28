@@ -1,6 +1,12 @@
 package com.gregmking.modemade.showcase
 
 import android.app.Application
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.ui.test.StateRestorationTester
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performTextInput
+import com.gregmking.modemade.design.api.AppSearchBar
 import android.view.WindowInsetsController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +55,40 @@ import org.robolectric.annotation.Config
 open class CoreLifecycleTest {
     protected open val skin: UiSkin = MaterialSkin
     @get:Rule val rule = createComposeRule()
+
+    @Test
+    fun programmaticSearchOpensOnceFocusesAndPreservesCallerQuery() {
+        var request by mutableStateOf(0L)
+        var title by mutableStateOf("Find media")
+        val restoration = StateRestorationTester(rule)
+        restoration.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                val field = rememberTextFieldState()
+                AppSearchBar(field, title, "Close search", "Clear query", {}, openRequest = request) { close ->
+                    AppButton("Matches (${field.text})", close)
+                }
+            }
+        }
+        rule.onNodeWithText("Matches ()").assertDoesNotExist()
+        rule.runOnIdle { request = 1L }
+        rule.onNodeWithText("Matches ()").assertIsDisplayed()
+        rule.onNode(hasSetTextAction() and isFocused()).performTextInput("north")
+        rule.onNodeWithText("Matches (north)").assertIsDisplayed().performClick()
+        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
+        rule.runOnIdle { title = "Find again" }
+        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
+        restoration.emulateSavedInstanceStateRestore()
+        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
+        rule.runOnIdle { request = 0L }
+        rule.runOnIdle { request = 1L }
+        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
+        rule.runOnIdle { request = 2L }
+        rule.onNodeWithText("Matches (north)").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Clear query").performClick()
+        rule.onNodeWithText("Matches ()").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Close search").performClick()
+        rule.onNodeWithText("Matches ()").assertDoesNotExist()
+    }
 
     @Test
     fun nestedArtworkSeedLoadsAndDisablesWithoutResettingRememberedContent() {

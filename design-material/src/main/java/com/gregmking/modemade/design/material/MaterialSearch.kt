@@ -14,11 +14,16 @@ import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
+import com.gregmking.modemade.design.api.ConsumeSearchOpenRequest
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 import kotlinx.coroutines.launch
@@ -27,14 +32,17 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String,
-    onSearch: () -> Unit, modifier: Modifier, actions: UiSlot?, results: @Composable (onClose: () -> Unit) -> Unit) {
+    onSearch: () -> Unit, modifier: Modifier, actions: UiSlot?, openRequest: Long, results: @Composable (onClose: () -> Unit) -> Unit) {
     val state = rememberSearchBarState()
+    ConsumeSearchOpenRequest(openRequest) { state.animateToExpanded() }
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val close = { keyboard?.hide(); scope.launch { state.animateToCollapsed() }; Unit }
-    val input: UiSlot = {
+    val input: @Composable (Boolean) -> Unit = { isExpandedInput ->
         val expanded = state.currentValue == SearchBarValue.Expanded
+        val requester = remember { FocusRequester() }
         SearchBarDefaults.InputField(
+            modifier = if (isExpandedInput) Modifier.focusRequester(requester) else Modifier,
             textFieldState = field,
             searchBarState = state,
             onSearch = { keyboard?.hide(); onSearch() },
@@ -49,12 +57,18 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
                 }
             },
         )
+        LaunchedEffect(expanded, isExpandedInput) {
+            if (expanded && isExpandedInput) {
+                requester.requestFocus()
+                keyboard?.show()
+            }
+        }
     }
     AppBarWithSearch(
-        state = state, inputField = input, modifier = modifier,
+        state = state, inputField = { input(false) }, modifier = modifier,
         actions = { actions?.invoke() },
         colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = Color.Transparent),
         windowInsets = WindowInsets(0),
     )
-    ExpandedFullScreenSearchBar(state = state, inputField = input) { results(close) }
+    ExpandedFullScreenSearchBar(state = state, inputField = { input(true) }) { results(close) }
 }

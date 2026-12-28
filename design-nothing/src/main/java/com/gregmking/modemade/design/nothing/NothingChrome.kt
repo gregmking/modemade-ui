@@ -93,8 +93,9 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
 }
 @Composable
 internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,
-    modifier:Modifier,actions:UiSlot?,results:@Composable (()->Unit)->Unit) {
+    modifier:Modifier,actions:UiSlot?,openRequest:Long,results:@Composable (()->Unit)->Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    ConsumeSearchOpenRequest(openRequest) { expanded = true }
     val c=Modemade.tokens.colors
     Row(modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(8.dp)) {

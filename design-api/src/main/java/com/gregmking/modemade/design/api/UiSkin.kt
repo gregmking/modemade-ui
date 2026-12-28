@@ -257,6 +257,7 @@ interface UiSkin {
         onSearch: () -> Unit,
         modifier: Modifier,
         actions: UiSlot?,
+        openRequest: Long = 0L,
         results: @Composable (onClose: () -> Unit) -> Unit,
     )
 }
