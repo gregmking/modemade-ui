@@ -1,11 +1,18 @@
 package com.gregmking.modemade.showcase
 
 import android.app.Application
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -35,6 +42,7 @@ import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.AppSegmented
+import com.gregmking.modemade.design.api.AppSlider
 import com.gregmking.modemade.design.api.AppToggle
 import com.gregmking.modemade.design.api.AppTransport
 import com.gregmking.modemade.design.api.LabeledAction
@@ -110,6 +118,39 @@ open class ComponentContractTest {
             progress = null
         }
         seek.assertIsNotEnabled()
+    }
+
+    @Test
+    fun sliderIgnoresAScrollThatStartsOnIt() {
+        val changes = mutableListOf<Float>()
+        lateinit var scroll: ScrollState
+        rule.setContent {
+            scroll = rememberScrollState()
+            var value by remember { mutableStateOf(0.2f) }
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                Column(Modifier.height(300.dp).verticalScroll(scroll)) {
+                    Spacer(Modifier.height(200.dp))
+                    AppSlider(value, "Live volume", { changes += it; value = it })
+                    Spacer(Modifier.height(800.dp))
+                }
+            }
+        }
+        val slider = rule.onNodeWithContentDescription("Live volume")
+        slider.performTouchInput {
+            down(Offset(width * 0.95f, center.y))
+            repeat(6) { moveBy(Offset(0f, -30f)) }
+            up()
+        }
+        rule.runOnIdle {
+            assertTrue("the page should have scrolled", scroll.value > 0)
+            assertTrue("a scroll changed the slider: $changes", changes.isEmpty())
+        }
+        slider.performTouchInput {
+            down(Offset(width * 0.2f, center.y))
+            repeat(6) { moveBy(Offset(width * 0.1f, 0f)) }
+            up()
+        }
+        rule.runOnIdle { assertTrue(changes.last() > 0.6f) }
     }
 
     @Test
