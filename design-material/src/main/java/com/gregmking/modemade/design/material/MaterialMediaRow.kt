@@ -62,6 +62,7 @@ import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.api.rememberUiHaptics
+import com.gregmking.modemade.design.api.longOnlyClick
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -132,7 +133,7 @@ internal fun MaterialMediaRow(
             Row(
                 Modifier.fillMaxWidth().then(
                     if (onClick != null) Modifier.combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-                    else Modifier.semantics(mergeDescendants = true) {},
+                    else Modifier.longOnlyClick(enabled, onLongClick),
                 ).semantics {
                     selected?.let { this.selected = it }
                     rowDescription?.let { this.stateDescription = it }
@@ -193,6 +194,7 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
     var active by remember { mutableStateOf(false) }
     var detached by remember { mutableStateOf(false) }
     var armed by remember { mutableStateOf(false) }
+    var fresh by remember { mutableFloatStateOf(0f) }
     val settle = remember { Animatable(0f) }
     val snap = remember { Animatable(0f) }
     fun actionFor(offset: Float) = if ((offset > 0f) != rtl) {
@@ -204,11 +206,12 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
     fun finish(commit: Boolean) {
         val shown = live()
         val action = actionFor(raw)
-        val act = commit && detached && armed && latestEnabled && latestKey == interactionKey && action?.enabled == true
+        val act = commit && detached && armed && sign(fresh) == sign(raw) && latestEnabled && latestKey == interactionKey && action?.enabled == true
         active = false
         detached = false
         armed = false
         raw = 0f
+        fresh = 0f
         stack.clear(row)
         if (act) action?.onClick()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -229,22 +232,22 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
                     raw = initialRaw
                     detached = initiallyDetached
                     armed = false
+                    fresh = 0f
                     active = true
                     scope.launch(start = CoroutineStart.UNDISPATCHED) { settle.stop(); snap.snapTo(0f) }
                     stack.index = row; stack.offset = settle.value; stack.detached = initiallyDetached
                 },
                 onHorizontalDrag = { change, delta ->
                     change.consume()
-                    val oldRaw = raw
                     val old = MagneticPhysics.translation(raw, detached)
                     raw += delta
+                    fresh += delta
                     if (actionFor(raw)?.enabled != true) raw = 0f
                     val nextDetached = MagneticPhysics.detached(detached, abs(raw), detachPx, reattachPx)
-                    if (!nextDetached || sign(oldRaw) != sign(raw)) armed = false
-                    if (nextDetached && abs(raw) >= detachPx && abs(raw) > abs(oldRaw)) armed = true
+                    armed = nextDetached && abs(fresh) >= detachPx && sign(fresh) == sign(raw) && actionFor(fresh)?.enabled == true
                     val target = MagneticPhysics.translation(raw, nextDetached)
                     if (nextDetached != detached) {
-                        if (nextDetached) haptic(UiHaptic.Threshold)
+                        haptic(if (nextDetached) UiHaptic.Detach else UiHaptic.Reattach)
                         val jump = old + snap.value - target
                         scope.launch(start = CoroutineStart.UNDISPATCHED) { snap.snapTo(jump); snap.animateTo(0f, spec) }
                     }

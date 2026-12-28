@@ -26,7 +26,7 @@ object NothingSkin:UiSkin {
         val fill=when(tone){SurfaceTone.Page->c.page;SurfaceTone.Surface->c.surface;SurfaceTone.Raised->c.raised;SurfaceTone.Selected->c.selected}
         val ink=when(tone){SurfaceTone.Page->c.onPage;SurfaceTone.Surface->c.onSurface;SurfaceTone.Raised->c.onRaised;SurfaceTone.Selected->c.onSelected}
         Box(modifier.then(if(tone==SurfaceTone.Page)Modifier else Modifier.clip(Modemade.tokens.shapes.surface)).background(fill)) {
-            CompositionLocalProvider(LocalNothingInk provides ink,content=content)
+            CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides fill, content=content)
         }
     }
     @Composable override fun Text(text:String,modifier:Modifier,role:TextRole,tone:TextTone,maxLines:Int)=NothingText(text,modifier,role,tone,maxLines)

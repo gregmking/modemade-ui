@@ -82,7 +82,7 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
         if(abs(translation)>1f&&action!=null)
             Box(Modifier.matchParentSize().background(c.selected).padding(horizontal=16.dp),
                 contentAlignment=if(translation>0)AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight) {
-                CompositionLocalProvider(LocalNothingInk provides c.onSelected){action.icon?.invoke()?:NothingText(action.label,role=TextRole.Label)}
+                CompositionLocalProvider(LocalNothingInk provides c.onSelected, LocalNothingFill provides c.selected){action.icon?.invoke()?:NothingText(action.label,role=TextRole.Label)}
             }
         val metadata=Modifier.semantics {
             selected?.let { this.selected=it }
@@ -118,8 +118,10 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
                     androidx.compose.ui.geometry.Offset(12.dp.toPx(),size.height-0.5.dp.toPx()),
                     androidx.compose.ui.geometry.Offset(size.width-12.dp.toPx(),size.height-0.5.dp.toPx()),1.dp.toPx())
             }) {
-            if(onClick!=null)NothingClickable(onClick,metadata,enabled,shape,ink=c.onSurface,onLongClick=onLongClick,content=rowContent)
-            else Box(metadata.fillMaxWidth().semantics(mergeDescendants=true){}) { rowContent() }
+            CompositionLocalProvider(LocalNothingInk provides c.onSurface, LocalNothingFill provides fill) {
+                if(onClick!=null)NothingClickable(onClick,metadata,enabled,shape,ink=c.onSurface,onLongClick=onLongClick,content=rowContent)
+                else Box(metadata.fillMaxWidth().longOnlyClick(enabled, onLongClick)) { rowContent() }
+            }
         }
     }
 }

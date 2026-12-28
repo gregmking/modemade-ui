@@ -57,8 +57,7 @@ import kotlin.coroutines.coroutineContext
 internal fun MusicFixture(onExit: () -> Unit) = MusicFixture(onExit, nothing = false)
 
 @Composable
-internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false) {
-    val state = remember { MusicState() }
+internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: MusicState = remember { MusicState() }) {
     val field = rememberTextFieldState()
     BackHandler { state.back(onExit) }
     LaunchedEffect(state.current, state.playing) {

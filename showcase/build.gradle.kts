@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -67,4 +68,12 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// The render suite is part of the unit-test task, not an undeclared side effect.
+tasks.withType<Test>().configureEach {
+    val showcaseRenders = layout.buildDirectory.dir(if (name == "testDebugUnitTest") "showcase-renders" else "showcase-renders-$name")
+    outputs.dir(showcaseRenders)
+    systemProperty("showcase.renderDir", showcaseRenders.get().asFile.absolutePath)
+    doFirst { showcaseRenders.get().asFile.deleteRecursively() }
 }

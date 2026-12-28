@@ -138,8 +138,7 @@ import java.text.DecimalFormat
 internal fun PodcastsFixture(onExit: () -> Unit) = PodcastsFixture(onExit, nothing = false)
 
 @Composable
-internal fun PodcastsFixture(onExit: () -> Unit, nothing: Boolean) {
-    val state = remember { PodcastFixtureState() }
+internal fun PodcastsFixture(onExit: () -> Unit, nothing: Boolean, state: PodcastFixtureState = remember { PodcastFixtureState() }) {
     if (nothing) NothingPodcastsFixture(state, onExit) else MaterialPodcastsFixture(state, onExit)
 }
 

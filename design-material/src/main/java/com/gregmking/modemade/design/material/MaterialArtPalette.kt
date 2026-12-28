@@ -19,10 +19,24 @@ import com.materialkolor.score.Score
 object MaterialArtPalette {
     /** The cover's seed color, or null for covers with no usable color (grey, black, white). */
     fun seed(bitmap: Bitmap): Color? {
-        val small = bitmap.scale(SAMPLE_PX, SAMPLE_PX)
         val pixels = IntArray(SAMPLE_PX * SAMPLE_PX)
-        small.getPixels(pixels, 0, SAMPLE_PX, 0, 0, SAMPLE_PX, SAMPLE_PX)
-        if (small !== bitmap) small.recycle()
+        var scaled: Bitmap? = null
+        var software: Bitmap? = null
+        try {
+            val sample = bitmap.scale(SAMPLE_PX, SAMPLE_PX)
+            scaled = sample
+            val readable = if (sample.config == Bitmap.Config.HARDWARE) {
+                sample.copy(Bitmap.Config.ARGB_8888, false)?.also { software = it } ?: return null
+            } else sample
+            readable.getPixels(pixels, 0, SAMPLE_PX, 0, 0, SAMPLE_PX, SAMPLE_PX)
+        } catch (_: IllegalStateException) {
+            return null
+        } catch (_: IllegalArgumentException) {
+            return null
+        } finally {
+            software?.takeUnless { it === bitmap || it === scaled }?.recycle()
+            scaled?.takeUnless { it === bitmap }?.recycle()
+        }
         val counts = QuantizerCelebi.quantize(pixels, 128)
         val best = Score.score(counts, 1, NO_COLOR, true).first()
         return best.takeIf { it != NO_COLOR }?.let { Color(it) }

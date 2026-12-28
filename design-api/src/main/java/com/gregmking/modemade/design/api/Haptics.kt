@@ -7,7 +7,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 
-enum class UiHaptic { Select, ScrubTick, Threshold, Confirm }
+enum class UiHaptic { Select, ScrubTick, Threshold, Confirm, Detach, Reattach }
 
 /** Optional host policy; the default uses platform touch feedback (no VIBRATE permission). */
 private val LocalUiHaptics = staticCompositionLocalOf<((UiHaptic) -> Unit)?> { null }
@@ -26,7 +26,8 @@ fun rememberUiHaptics(): (UiHaptic) -> Unit {
             platform.performHapticFeedback(when (event) {
                 UiHaptic.Select -> HapticFeedbackType.SegmentTick
                 UiHaptic.ScrubTick -> HapticFeedbackType.SegmentFrequentTick
-                UiHaptic.Threshold -> HapticFeedbackType.GestureThresholdActivate
+                UiHaptic.Threshold, UiHaptic.Detach -> HapticFeedbackType.GestureThresholdActivate
+                UiHaptic.Reattach -> HapticFeedbackType.GestureThresholdDeactivate
                 UiHaptic.Confirm -> HapticFeedbackType.Confirm
             })
         }
