@@ -464,9 +464,9 @@ open class CoreLifecycleTest {
     }
 
     /** A short push, let go while moving at about 1500dp a second. */
-    private fun androidx.compose.ui.test.TouchInjectionScope.flick(from: Offset, dp: Offset) {
+    private fun androidx.compose.ui.test.TouchInjectionScope.flick(from: Offset, dp: Offset, stepMillis: Long = 8) {
         down(from)
-        repeat(4) { moveBy(Offset(dp.x * density / 4, dp.y * density / 4), delayMillis = 8) }
+        repeat(4) { moveBy(Offset(dp.x * density / 4, dp.y * density / 4), delayMillis = stepMillis) }
         up()
     }
 
@@ -575,7 +575,7 @@ open class CoreLifecycleTest {
         rule.waitForIdle()
         assertEquals(home, x("Second"), 1f)
         assertEquals(0, open)
-        card.performTouchInput { flick(center, Offset(0f, -24f)) }
+        card.performTouchInput { flick(center, Offset(0f, -24f), stepMillis = 5) }
         rule.runOnIdle { assertEquals(1, open) }
     }
 

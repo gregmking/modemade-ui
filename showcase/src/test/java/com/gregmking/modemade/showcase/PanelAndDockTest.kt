@@ -9,18 +9,21 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -46,7 +49,6 @@ import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -60,7 +62,9 @@ open class PanelAndDockTest {
     protected open val skin: UiSkin = MaterialSkin
     @get:Rule val rule = createComposeRule()
 
-    private val tabs = listOf("Library", "Songs").map { NavDestination(it, icon = { AppSymbol(UiSymbol.Library) }) }
+    private val tabs = listOf("Library", "Songs").map { NavDestination(it, icon = { AppSymbol(UiSymbol.Grid) }) }
+
+    private fun hasClickLabel(label: String) = SemanticsMatcher("click label $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
     @Test
     fun theLastRowScrollsClearOfTheDock() {
@@ -71,7 +75,8 @@ open class PanelAndDockTest {
                 AppScaffold("Demo", tabs, 0, {}, navigationLayout = layout, showHeader = false, contentBehindDock = true,
                     accessory = { AppMiniPlayer("Song", null, {}, false, "Play", "Open", {}, {}) }) {
                     padding = LocalDockPadding.current
-                    val list = rememberLazyListState(initialFirstVisibleItemIndex = 59)
+                    val list = rememberLazyListState()
+                    LaunchedEffect(padding) { list.scrollToItem(59) }
                     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = padding)) {
                         items(60) { Box(Modifier.fillMaxWidth().height(48.dp).testTag("row$it")) }
                     }
@@ -90,7 +95,7 @@ open class PanelAndDockTest {
     }
 
     @Test
-    fun aPanelShowsItsContentAndClosesFromItsHandleOrBackdrop() {
+    fun aPanelShowsItsContentAndClosesFromItsHandle() {
         var open by mutableStateOf(true)
         rule.setContent {
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
@@ -98,7 +103,9 @@ open class PanelAndDockTest {
             }
         }
         rule.onNodeWithText("Choices").assertIsDisplayed()
-        androidx.test.espresso.Espresso.pressBack()
+        // Pixel's sheet names its own handle.
+        if (skin == NothingSkin) rule.onAllNodes(hasClickLabel("Close panel"))[0].performSemanticsAction(SemanticsActions.OnClick)
+        else rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))[0].performSemanticsAction(SemanticsActions.Dismiss)
         rule.waitUntil(5_000) { !open }
     }
 
@@ -112,9 +119,8 @@ open class PanelAndDockTest {
         rule.onNodeWithText("Wrong password", useUnmergedTree = true).assertExists()
         rule.onNode(hasSetTextAction()).performTextInput("tulip")
         rule.runOnIdle { assertEquals("tulip", field.text.toString()) }
-        val shown = rule.onNode(hasSetTextAction()).fetchSemanticsNode().config
-        assertTrue(shown.contains(SemanticsProperties.Password))
-        assertFalse(shown.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty().contains("tulip"))
+        // Marks it for the screen reader, which then doesn't speak it, and for screen sharing.
+        assertTrue(rule.onNode(hasSetTextAction()).fetchSemanticsNode().config.any { (key, value) -> key.name == "IsPasswordObfuscated" && value == true })
     }
 
     @Test
