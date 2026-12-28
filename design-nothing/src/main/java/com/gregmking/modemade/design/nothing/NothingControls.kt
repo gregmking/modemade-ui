@@ -28,7 +28,8 @@ import com.gregmking.modemade.design.api.*
 
 @Composable
 internal fun NothingText(text: String, modifier: Modifier = Modifier, role: TextRole = TextRole.Body,
-    tone: TextTone = TextTone.Content, maxLines: Int = Int.MAX_VALUE, align: TextAlign? = null) {
+    tone: TextTone = TextTone.Content, maxLines: Int = Int.MAX_VALUE, align: TextAlign? = null,
+    matchRanges: List<IntRange> = emptyList(), highlightAccent: Boolean = true) {
     val t = Modemade.tokens.typography
     val c = Modemade.tokens.colors
     val style = when(role) {
@@ -49,8 +50,12 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
         TextTone.Error -> c.error
     }
     val color = contrastingInk(requested, LocalNothingFill.current, LocalNothingInk.current)
-    BasicText(text, modifier, style.copy(color = color, textAlign = align ?: style.textAlign),
-        maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    val resolvedStyle = style.copy(color = color, textAlign = align ?: style.textAlign)
+    if (matchRanges.isEmpty()) BasicText(text, modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    else {
+        val emphasis = contrastingInk(if (highlightAccent) c.accent else color, LocalNothingFill.current, color)
+        BasicText(highlightedMatches(text, matchRanges, emphasis), modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 /** Focus/press states remain explicit without Material ripple or system theme dependency. */

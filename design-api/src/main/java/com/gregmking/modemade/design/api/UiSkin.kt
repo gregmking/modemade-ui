@@ -124,6 +124,8 @@ interface UiSkin {
         swipeEnd: LabeledAction?,
         supportingContent: UiSlot?,
         interactionKey: Any?,
+        titleMatchRanges: List<IntRange> = emptyList(),
+        subtitleMatchRanges: List<IntRange> = emptyList(),
     )
 
     @Composable

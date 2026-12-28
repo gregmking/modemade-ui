@@ -63,6 +63,7 @@ import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.longOnlyClick
+import com.gregmking.modemade.design.api.highlightedMatches
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -111,6 +112,7 @@ internal fun MaterialMediaRow(
     selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
     position: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape, overline: String?, trailingText: String?,
     current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
+    titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>,
 ) {
     val colors = Modemade.tokens.colors
     val stack = LocalStack.current ?: remember { MaterialStack() }
@@ -164,8 +166,14 @@ internal fun MaterialMediaRow(
                 }
                 Column(Modifier.weight(1f)) {
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
-                    Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (selected == true) colors.onSelected else colors.secondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    val subtitleColor = if (selected == true) colors.onSelected else colors.secondaryText
+                    val matchInk = visibleOn(fill, listOf(if (enabled) colors.accent else colors.secondaryText, titleColor, subtitleColor))
+                    if (titleMatchRanges.isEmpty()) Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    subtitle?.let {
+                        if (subtitleMatchRanges.isEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        else Text(highlightedMatches(it, subtitleMatchRanges, matchInk), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                     supportingContent?.invoke()
                 }
                 if (liked) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides visibleOn(fill, listOf(colors.accent, colors.onSurface))) {
