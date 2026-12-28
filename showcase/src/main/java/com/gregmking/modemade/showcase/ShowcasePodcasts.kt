@@ -86,7 +86,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -430,10 +430,10 @@ private fun PodcastHeader(title: String, detail: String, action: LabeledAction? 
 
 @Composable
 private fun PodcastShows(state: PodcastFixtureState, list: LazyListState, addShow: () -> Unit) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val followed = podcastShows.indices.filter { state.followed[it] == true }
     val shown = when (state.sort) {
-        1 -> followed.sortedBy { context.getString(podcastShows[it].title) }
+        1 -> followed.sortedBy { resources.getString(podcastShows[it].title) }
         2 -> followed.sortedByDescending(state::newCount)
         else -> followed
     }
@@ -826,10 +826,10 @@ private fun PodcastCollection(state: PodcastFixtureState, saved: Boolean, onBack
 
 @Composable
 private fun PodcastSearchResults(state: PodcastFixtureState, query: String, onClose: () -> Unit, onQuery: (String) -> Unit) {
-    val context = LocalContext.current
-    val matches = podcastShows.indices.filter { query.isBlank() || context.getString(podcastShows[it].title).contains(query, ignoreCase = true) }
+    val resources = LocalResources.current
+    val matches = podcastShows.indices.filter { query.isBlank() || resources.getString(podcastShows[it].title).contains(query, ignoreCase = true) }
     val episodes = podcastEpisodes.indices.filter {
-        query.isNotBlank() && context.getString(podcastEpisodes[it].title).contains(query, ignoreCase = true)
+        query.isNotBlank() && resources.getString(podcastEpisodes[it].title).contains(query, ignoreCase = true)
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
         if (query.isBlank() && state.lastSearch.isNotBlank()) {
