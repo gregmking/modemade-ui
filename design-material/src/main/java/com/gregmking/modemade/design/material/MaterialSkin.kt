@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -114,8 +118,11 @@ object MaterialSkin : UiSkin {
                     )
                 },
                 bottomBar = {
-                    Column {
-                        if (accessory != null) Box(if (bottom) Modifier else Modifier.navigationBarsPadding()) { accessory() }
+                    if (accessory != null || bottom) Column {
+                        if (accessory != null) Box(
+                            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                                .then(if (bottom) Modifier else Modifier.navigationBarsPadding()),
+                        ) { accessory() }
                         if (bottom) {
                             NavigationBar {
                                 destinations.forEachIndexed { index, destination ->
@@ -287,14 +294,15 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun SeekBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
-        enabled: Boolean, positionLabel: (() -> String?)?, marks: List<Float>, highlights: List<SeekRange>) {
-        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights)
+        enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
+        interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?) {
+        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange)
     }
 
     @Composable
     override fun Segmented(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
         if (labels.isEmpty()) return
-        SingleChoiceSegmentedButtonRow(modifier.horizontalScroll(rememberScrollState())) {
+        SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             labels.forEachIndexed { index, label ->
                 SegmentedButton(
                     shape = SegmentedButtonDefaults.itemShape(index, labels.size),
@@ -325,7 +333,7 @@ object MaterialSkin : UiSkin {
                         subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
-                IconButton(onClick = onToggle, modifier = Modifier.semantics { contentDescription = toggleLabel }) {
+                IconButton(onClick = onToggle, modifier = Modifier.size(48.dp).semantics { contentDescription = toggleLabel }) {
                     TransportGlyph(if (playing) Glyph.Pause else Glyph.Play)
                 }
             }
@@ -338,7 +346,7 @@ object MaterialSkin : UiSkin {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
             before?.let {
-                IconButton(onClick = it.onClick, enabled = enabled && it.enabled, modifier = Modifier.semantics { contentDescription = it.label }) {
+                IconButton(onClick = it.onClick, enabled = enabled && it.enabled, modifier = Modifier.size(48.dp).semantics { contentDescription = it.label }) {
                     it.icon?.invoke() ?: TransportGlyph(Glyph.Previous)
                 }
             }

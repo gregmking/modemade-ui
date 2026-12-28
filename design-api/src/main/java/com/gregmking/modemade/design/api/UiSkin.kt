@@ -127,9 +127,11 @@ interface UiSkin {
         onCommit: (Float) -> Unit,
         modifier: Modifier,
         enabled: Boolean,
-        positionLabel: (() -> String?)?,
+        positionLabel: ((Float) -> String?)?,
         marks: List<Float>,
         highlights: List<SeekRange>,
+        interactionKey: Any?,
+        onPreviewChange: ((Float?) -> Unit)?,
     )
 
     @Composable

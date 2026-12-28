@@ -22,6 +22,11 @@ android {
     }
 
     buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
         debug {
             applicationIdSuffix = ".debug"
             isPseudoLocalesEnabled = true

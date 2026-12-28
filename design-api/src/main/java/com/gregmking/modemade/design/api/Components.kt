@@ -97,7 +97,7 @@ fun AppSlider(
     enabled: Boolean = true,
 ) = Modemade.skin.Slider(value, label, onValueChange, modifier, enabled)
 
-/** Normalized elapsed position, read via provider for frequent updates (null, non-finite = unavailable). Commit once on successful tap/drag/key/accessibility action, never on cancellation. Timeline chronology is left-to-right in RTL too. Optional marks/highlights use normalized fractions; invalid values are ignored. */
+/** Normalized elapsed position, read via provider for frequent updates (null, non-finite = unavailable). Commit once on successful tap/drag/key/accessibility action, never on cancellation. Timeline chronology is left-to-right in RTL too. Optional marks/highlights use normalized fractions; invalid values are ignored. Supply a stable interactionKey for the current media item so a change cancels an active gesture. onPreviewChange reports transient normalized touch position and null when the interaction ends; positionLabel formats the displayed fraction. */
 @Composable
 fun AppSeekBar(
     position: () -> Float?,
@@ -105,10 +105,12 @@ fun AppSeekBar(
     onCommit: (Float) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    positionLabel: (() -> String?)? = null,
+    positionLabel: ((Float) -> String?)? = null,
     marks: List<Float> = emptyList(),
     highlights: List<SeekRange> = emptyList(),
-) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights)
+    interactionKey: Any? = null,
+    onPreviewChange: ((Float?) -> Unit)? = null,
+) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange)
 
 @Composable
 fun AppSegmented(

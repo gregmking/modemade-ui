@@ -1,0 +1,9 @@
+package com.gregmking.modemade.design.material
+
+import android.content.Context
+
+/** Read the font's exact redistributed copyright and license for app notices. */
+object MaterialNotices {
+    fun googleSansFlexLicense(context: Context): String =
+        context.resources.openRawResource(R.raw.license_google_sans_flex_ofl).bufferedReader(Charsets.UTF_8).use { it.readText() }
+}

@@ -21,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppButton
@@ -61,6 +64,7 @@ import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.material.MaterialSkin
+import com.gregmking.modemade.design.material.MaterialNotices
 import kotlin.math.roundToInt
 
 class ShowcaseActivity : ComponentActivity() {
@@ -92,6 +96,9 @@ internal fun ShowcaseContent() {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var statusIndex by rememberSaveable { mutableIntStateOf(0) }
     var statusRetry by rememberSaveable { mutableIntStateOf(0) }
+    var seekPreview by remember { mutableStateOf<Float?>(null) }
+    var showLicense by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val track = tracks[trackIndex]
     val title = stringResource(track.title)
@@ -120,8 +127,9 @@ internal fun ShowcaseContent() {
                 }
             } else null,
         ) {
+            val scroll = key(screen) { rememberScrollState() }
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Modemade.tokens.spacing.page),
+                Modifier.fillMaxSize().verticalScroll(scroll).padding(Modemade.tokens.spacing.page),
                 verticalArrangement = Arrangement.spacedBy(Modemade.tokens.spacing.generous),
             ) {
                 when (screen) {
@@ -159,11 +167,13 @@ internal fun ShowcaseContent() {
                         }
                         AppText(title, role = TextRole.Headline)
                         AppText(artist, tone = TextTone.Secondary)
-                        val percent = stringResource(R.string.demo_progress, (position * 100f).roundToInt())
+                        val percent = stringResource(R.string.demo_progress, ((seekPreview ?: position) * 100f).roundToInt())
                         AppSeekBar(
                             position = { position }, label = stringResource(R.string.seek),
-                            onCommit = { position = it }, positionLabel = { percent },
+                            onCommit = { position = it },
+                            positionLabel = { fraction -> context.getString(R.string.demo_progress, (fraction * 100f).roundToInt()) },
                             marks = listOf(0.2f, 0.57f, 0.86f), highlights = listOf(SeekRange(0.57f, 0.66f)),
+                            interactionKey = trackIndex, onPreviewChange = { seekPreview = it },
                         )
                         AppText(percent, role = TextRole.Supporting)
                         AppTransport(
@@ -205,6 +215,11 @@ internal fun ShowcaseContent() {
                         }
                         AppText(stringResource(R.string.unavailable_seek), role = TextRole.Title)
                         AppSeekBar({ null }, stringResource(R.string.unavailable_seek), {})
+                        AppButton(stringResource(R.string.font_license), { showLicense = !showLicense }, kind = ButtonKind.Text)
+                        if (showLicense) {
+                            val license = remember(context) { MaterialNotices.googleSansFlexLicense(context) }
+                            AppSurface(Modifier.fillMaxWidth()) { AppText(license, Modifier.padding(16.dp), role = TextRole.Supporting) }
+                        }
                     }
                 }
             }
@@ -217,7 +232,7 @@ internal fun ShowcaseContent() {
                 dismissLabel = stringResource(R.string.cancel),
                 onConfirm = {
                     trackIndex = 0; playing = false; liked = false; position = 0.32f; volume = 0.7f
-                    modeIndex = 0; dynamicColors = false; statusIndex = 0; statusRetry = 0; showDialog = false
+                    modeIndex = 0; dynamicColors = false; statusIndex = 0; statusRetry = 0; showLicense = false; showDialog = false
                 },
                 onDismiss = { showDialog = false },
             )

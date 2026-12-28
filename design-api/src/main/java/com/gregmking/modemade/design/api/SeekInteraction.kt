@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -54,6 +55,7 @@ internal class SeekDraft {
 data class SeekInteraction(
     val fraction: Float,
     val enabled: Boolean,
+    val focused: Boolean,
     val modifier: Modifier,
 )
 
@@ -63,6 +65,8 @@ data class SeekInteraction(
  * only, then commits exactly once on a successful release; cancellation clears the preview.
  * Semantics/keyboard changes are discrete commits. The skin owns a >=48dp track hit area.
  * [trackInset] is the distance between the hit-area edge and the painted track endpoint.
+ * Change [interactionKey] when media identity changes to cancel an old touch session. A
+ * non-null [onPreviewChange] value also signals touch ownership; null retires that session.
  */
 @Composable
 fun rememberSeekInteraction(
@@ -70,21 +74,26 @@ fun rememberSeekInteraction(
     label: String,
     onCommit: (Float) -> Unit,
     enabled: Boolean,
-    positionLabel: (() -> String?)? = null,
+    positionLabel: ((Float) -> String?)? = null,
     trackInset: Dp,
+    interactionKey: Any? = null,
+    onPreviewChange: ((Float?) -> Unit)? = null,
 ): SeekInteraction {
     val current = normalizedProgress(position())
     val canSeek = enabled && current != null
     val latestCommit by rememberUpdatedState(onCommit)
     val latestPosition by rememberUpdatedState(current)
-    val draft = remember(canSeek) { SeekDraft() }
+    val latestKey by rememberUpdatedState(interactionKey)
+    val latestPreview by rememberUpdatedState(onPreviewChange)
+    val draft = remember(canSeek, interactionKey) { SeekDraft() }
+    var focused by remember { mutableStateOf(false) }
     val progress = if (canSeek) draft.fraction ?: current!! else current ?: 0f
 
     var input = Modifier.semantics {
         contentDescription = label
         progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
-        // During a drag the preview fraction is current, not the actual playback-time label.
-        if (draft.fraction == null) positionLabel?.invoke()?.let { stateDescription = it }
+        // Format the displayed fraction, including the touch preview, not stale playback time.
+        if (current != null) positionLabel?.invoke(progress)?.let { stateDescription = it }
         if (!canSeek) {
             disabled()
         } else {
@@ -116,34 +125,43 @@ fun rememberSeekInteraction(
                     true
                 }
             }
+            .onFocusChanged { focused = it.isFocused }
             .focusable()
-            .pointerInput(draft, trackInset) {
+            .pointerInput(draft, trackInset, interactionKey) {
                 val inset = trackInset.toPx()
                 fun fractionAt(x: Float): Float =
                     ((x - inset) / (size.width - inset * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
                 awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown(requireUnconsumed = true)
                     val start = down.position
                     var dragging = false
+                    // Snapshot callbacks for this touch session; a changed key invalidates it.
+                    val commit = latestCommit
+                    val preview = latestPreview
+                    fun report(x: Float) {
+                        draft.update(fractionAt(x))
+                        preview?.invoke(draft.fraction)
+                    }
                     try {
+                        report(start.x)
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (change.isConsumed || event.changes.any { it.id != down.id && it.pressed }) break
+                            if (latestKey != interactionKey || change.isConsumed || event.changes.any { it.id != down.id && it.pressed }) break
                             val dx = abs(change.position.x - start.x)
                             val dy = abs(change.position.y - start.y)
                             if (!dragging && dy > viewConfiguration.touchSlop && dy > dx) break
                             if (!change.pressed) {
                                 if (!dragging && (change.position.x < 0f || change.position.x > size.width ||
                                             change.position.y < 0f || change.position.y > size.height)) break
-                                draft.update(fractionAt(change.position.x))
+                                report(change.position.x)
                                 change.consume()
-                                draft.finish()?.let(latestCommit)
+                                if (latestKey == interactionKey) draft.finish()?.let(commit)
                                 break
                             }
                             if (dragging || dx > viewConfiguration.touchSlop) {
                                 dragging = true
-                                draft.update(fractionAt(change.position.x))
+                                report(change.position.x)
                                 change.consume()
                             } else {
                                 // A parent vertical scroll recognizer can claim the event in Main.
@@ -154,9 +172,10 @@ fun rememberSeekInteraction(
                     } finally {
                         // Also runs on system cancellation, disable, or composition removal.
                         draft.cancel()
+                        preview?.invoke(null)
                     }
                 }
             }
     }
-    return SeekInteraction(progress, canSeek, input)
+    return SeekInteraction(progress, canSeek, canSeek && focused, input)
 }
