@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Modemade UI Showcase</string>
+    <string name="showcase_placeholder">Design system foundation. Component demonstrations will be added after design review.</string>
+</resources>
