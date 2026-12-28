@@ -52,7 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -261,10 +261,10 @@ private fun NothingPodcastSection(title: String) {
 
 @Composable
 private fun NothingPodcastShows(state: PodcastFixtureState, list: LazyListState) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val followed = podcastShows.indices.filter { state.followed[it] == true }
     val shown = when (state.sort) {
-        1 -> followed.sortedBy { context.getString(podcastShows[it].title) }
+        1 -> followed.sortedBy { resources.getString(podcastShows[it].title) }
         2 -> followed.sortedByDescending(state::newCount)
         else -> followed
     }
@@ -580,9 +580,9 @@ private fun NothingPodcastCollection(state: PodcastFixtureState, saved: Boolean,
 
 @Composable
 private fun NothingPodcastSearch(state: PodcastFixtureState, query: String, onClose: () -> Unit, onQuery: (String) -> Unit) {
-    val context = LocalContext.current
-    val shows = podcastShows.indices.filter { query.isBlank() || context.getString(podcastShows[it].title).contains(query, true) }
-    val episodes = podcastEpisodes.indices.filter { query.isNotBlank() && context.getString(podcastEpisodes[it].title).contains(query, true) }
+    val resources = LocalResources.current
+    val shows = podcastShows.indices.filter { query.isBlank() || resources.getString(podcastShows[it].title).contains(query, true) }
+    val episodes = podcastEpisodes.indices.filter { query.isNotBlank() && resources.getString(podcastEpisodes[it].title).contains(query, true) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
         if (query.isBlank() && state.lastSearch.isNotBlank()) item("recent") {
             AppButton(state.lastSearch, { onQuery(state.lastSearch) }, kind = ButtonKind.Text)

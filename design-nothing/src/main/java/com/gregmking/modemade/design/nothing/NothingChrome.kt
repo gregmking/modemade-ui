@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,7 +80,7 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
     val haptic=rememberUiHaptics()
     Column(modifier.heightIn(min=64.dp).clip(RoundedCornerShape(28.dp))
         .then(if(focused)Modifier.border(2.dp,c.onSurface,RoundedCornerShape(28.dp))else Modifier)
-        .selectable(selected,source,null,role=Role.Tab,onClick={if(!selected){haptic(UiHaptic.Select);onClick()}})
+        .selectable(selected,source,null,role=Role.Tab,onClick={if(!selected)haptic(UiHaptic.Select);onClick()})
         .padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
         Box(Modifier.size(40.dp).background(if(selected)c.selected else Color.Transparent,CircleShape),contentAlignment=Alignment.Center) {
             CompositionLocalProvider(LocalNothingInk provides if(selected)c.onSelected else c.onSurface) {
@@ -92,7 +93,7 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
 @Composable
 internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,
     modifier:Modifier,actions:UiSlot?,results:@Composable (()->Unit)->Unit) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val c=Modemade.tokens.colors
     Row(modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(8.dp)) {

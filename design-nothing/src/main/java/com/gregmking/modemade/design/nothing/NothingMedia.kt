@@ -143,16 +143,17 @@ internal fun NothingTransport(playing:Boolean,label:String,onToggle:()->Unit,mod
             val outerCount=listOfNotNull(leading,trailing).size
             val centralCount=1+listOfNotNull(before,after).size
             val count=outerCount+centralCount
-            val inline=maxWidth >= 76.dp+48.dp*(count-1)+8.dp*(count-1)
+            val inline=maxWidth >= 76.dp+48.dp*(count-1)+8.dp*(count-1) &&
+                (outerCount==0 || androidx.compose.ui.platform.LocalDensity.current.fontScale<1.5f)
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(inline)leading?.let{NothingAction(it,UiSymbol.Shuffle,enabled=enabled)}
-                    before?.let{NothingAction(it,UiSymbol.Previous,Modifier.size(48.dp),enabled)}
+                    before?.let{NothingAction(it,UiSymbol.Previous,Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp),enabled)}
                     NothingClickable(onToggle,Modifier.size(76.dp),enabled,CircleShape,if(enabled)c.selected else c.raised,
                         if(enabled)c.onSelected else c.secondaryText,label) {
                         NothingSymbol(if(playing)UiSymbol.Pause else UiSymbol.Play,modifier=Modifier.size(36.dp))
                     }
-                    after?.let{NothingAction(it,UiSymbol.Next,Modifier.size(48.dp),enabled)}
+                    after?.let{NothingAction(it,UiSymbol.Next,Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp),enabled)}
                     if(inline)trailing?.let{NothingAction(it,UiSymbol.Queue,enabled=enabled)}
                 }
                 if(!inline&&(leading!=null||trailing!=null))Row(horizontalArrangement=Arrangement.spacedBy(24.dp)){

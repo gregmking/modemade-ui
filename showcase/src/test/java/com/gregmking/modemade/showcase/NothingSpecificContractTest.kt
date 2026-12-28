@@ -5,10 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -20,6 +24,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppSlider
@@ -27,6 +33,9 @@ import com.gregmking.modemade.design.api.AppScaffold
 import com.gregmking.modemade.design.api.NavDestination
 import com.gregmking.modemade.design.api.NavigationLayout
 import com.gregmking.modemade.design.api.AppText
+import com.gregmking.modemade.design.api.AppButton
+import com.gregmking.modemade.design.api.AppSearchBar
+import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.AppTransport
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -82,16 +91,53 @@ class NothingSpecificContractTest {
     }
     @Test fun railDestinationsRemainReachableAboveAccessoryInShortWindow() {
         var selected by mutableStateOf(0)
+        var reselects=0
         rule.setContent {
             ModemadeTheme(NothingSkin,ThemeMode.Dark) {
                 AppScaffold("Demo",listOf("One","Two","Three","Four").map{NavDestination(it,icon={})},
-                    selected,{selected=it},modifier=Modifier.height(180.dp),navigationLayout=NavigationLayout.Rail,
+                    selected,{if(selected==it)reselects++;selected=it},modifier=Modifier.height(180.dp),navigationLayout=NavigationLayout.Rail,
                     showHeader=false,accessory={Box(Modifier.height(48.dp)){AppText("Accessory")}}){}
             }
         }
         val fourth=rule.onNodeWithText("Four")
         fourth.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
         rule.runOnIdle{assertEquals(3,selected)}
+        fourth.performClick()
+        rule.runOnIdle{assertEquals(1,reselects)}
         rule.onNodeWithText("Accessory").assertIsDisplayed()
+    }
+    @Test fun allActionsFitWithLargeNumericSpeedAt308Dp() {
+        rule.setContent {
+            val density=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density,2f)) {
+                ModemadeTheme(NothingSkin,ThemeMode.Dark) {
+                    Column(Modifier.width(308.dp)) {
+                        AppTransport(false,"Play",{},before=LabeledAction("Back",{}),after=LabeledAction("Forward",{}),
+                            leading=LabeledAction("Speed",{},icon={AppText("3.0×",role=TextRole.Numeric)}),
+                            trailing=LabeledAction("Queue",{}))
+                    }
+                }
+            }
+        }
+        listOf("Back","Play","Forward","Speed","Queue").forEach {
+            rule.onNodeWithContentDescription(it).assertIsDisplayed().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        }
+        rule.onNodeWithText("3.0×").assertIsDisplayed()
+    }
+    @Test fun searchOpensCustomFieldClearsAndClosesResults() {
+        rule.setContent {
+            ModemadeTheme(NothingSkin,ThemeMode.Light) {
+                val field=rememberTextFieldState()
+                AppSearchBar(field,"Find media","Close search","Clear query",{}) { close ->
+                    AppButton("Matches (${field.text})",close)
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("Find media").performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("north")
+        rule.onNodeWithText("Matches (north)").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Clear query").performClick()
+        rule.onNodeWithText("Matches ()").performClick()
+        rule.onNodeWithText("Matches ()").assertDoesNotExist()
     }
 }
