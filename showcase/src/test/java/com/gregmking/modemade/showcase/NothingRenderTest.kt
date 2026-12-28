@@ -17,6 +17,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
+import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.ModemadeTheme
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.nothing.NothingSkin
@@ -148,6 +150,19 @@ class NothingRenderTest {
         settle()
         rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         capture("nothing-music-controls-large-text")
+    }
+
+    @Test
+    fun unavailableSeekStillShowsThePosition() {
+        rule.setContent {
+            ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) {
+                AppSeekBar({ 0.5f }, "Waiting for audio", {}, enabled = false)
+            }
+        }
+        val bar = rule.onNodeWithContentDescription("Waiting for audio").captureToImage().asAndroidBitmap()
+        val played = bar.getPixel(bar.width / 4, bar.height / 2)
+        val remaining = bar.getPixel(bar.width * 3 / 4, bar.height / 2)
+        assertTrue("played and remaining track look the same", ColorUtils.calculateContrast(played, remaining) >= 3.0)
     }
 
     private fun capture(name: String) {

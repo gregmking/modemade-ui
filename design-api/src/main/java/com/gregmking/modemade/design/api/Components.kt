@@ -108,7 +108,10 @@ fun AppDialog(
     onDismiss: () -> Unit,
 ) = Modemade.skin.Dialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss)
 
-/** Continuous normalized 0..1 setting; consumer owns value. */
+/**
+ * Continuous normalized 0..1 setting; consumer owns value. [onValueChange] is never called for a
+ * touch that turns into a vertical scroll, so it may apply its value at once (volume, speed).
+ */
 @Composable
 fun AppSlider(
     value: Float,
@@ -118,7 +121,7 @@ fun AppSlider(
     enabled: Boolean = true,
 ) = Modemade.skin.Slider(value, label, onValueChange, modifier, enabled)
 
-/** Normalized position (null/non-finite unavailable), LTR chronology. One commit on successful release/key/accessibility action; stable interactionKey retires sessions. onPreviewChange returns normalized touch preview or null; onTouchChange independently reports pointer ownership. playing is rendering state, not a media command. */
+/** Normalized position (null/non-finite unavailable), LTR chronology. One commit on successful release/key/accessibility action; stable interactionKey retires sessions. onPreviewChange returns normalized touch preview or null; it is speculative (it starts on touch-down, and a scroll or cancel only sends null), so use it for display and never for side effects. For a live setting such as volume use AppSlider; onTouchChange independently reports pointer ownership. playing is rendering state, not a media command. */
 @Composable
 fun AppSeekBar(
     position: () -> Float?,

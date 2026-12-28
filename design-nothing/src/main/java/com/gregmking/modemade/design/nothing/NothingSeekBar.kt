@@ -31,7 +31,8 @@ internal fun NothingSeekBar(position:()->Float?,label:String,onCommit:(Float)->U
             val fraction=interaction.fraction()
             val thumb=at(fraction)
             val stroke=3.dp.toPx()
-            val active=if(interaction.enabled)c.accent else c.outline
+            // Unavailable seeking drops the thumb and accent, but still shows where playback is.
+            val active=if(interaction.enabled)c.accent else c.onPage
             drawLine(c.outline,Offset(start,y),Offset(end,y),stroke,cap=StrokeCap.Round)
             if(fraction>0f)drawLine(active,Offset(start,y),Offset(thumb,y),stroke,cap=StrokeCap.Round)
             if(interaction.enabled) {
