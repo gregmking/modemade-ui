@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -78,6 +79,8 @@ class NothingRenderTest {
         capture("nothing-podcasts-shows-dark")
         rule.onNodeWithText("Paper Trail").performClick()
         settle()
+        // The episode row, not the separately mounted mini-player, must be visible at normal phone size.
+        rule.onNode(hasText("The keeper’s logbooks") and hasText("Today")).assertIsDisplayed()
         capture("nothing-podcasts-show-detail-dark")
         rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
         settle()
