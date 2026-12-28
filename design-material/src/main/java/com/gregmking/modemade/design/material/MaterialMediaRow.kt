@@ -72,6 +72,10 @@ internal object MagneticPhysics {
     fun detached(was: Boolean, magnitude: Float, detach: Float, reattach: Float) =
         magnitude >= if (was) reattach else detach
     fun translation(raw: Float, detached: Boolean) = raw * if (detached) 1f else 0.5f
+    fun resumeSwipe(offset: Float, detach: Float): Pair<Float, Boolean> {
+        val wasDetached = abs(offset) >= detach * 0.5f
+        return (if (wasDetached) offset else offset / 0.5f) to wasDetached
+    }
     fun neighbor(active: Int, translation: Float, detached: Boolean, index: Int) =
         if (!detached && active >= 0 && abs(active - index) == 1) translation * 0.16f else 0f
 }
@@ -100,7 +104,7 @@ internal fun MaterialMediaRow(
     title: String, modifier: Modifier, subtitle: String?, leading: UiSlot?, trailing: UiSlot?,
     selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
     position: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape, overline: String?, trailingText: String?,
-    current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?,
+    current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
 ) {
     val colors = Modemade.tokens.colors
     val stack = LocalStack.current ?: remember { MaterialStack() }
@@ -118,7 +122,7 @@ internal fun MaterialMediaRow(
     }, MaterialMotion.fade(), label = "row-fill")
     val titleColor = when {
         selected == true -> colors.onSelected
-        current -> visibleOn(fill, colors.accent, colors.onSurface)
+        current -> visibleOn(fill, listOf(colors.accent, colors.onSurface))
         else -> colors.onSurface
     }
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
@@ -164,37 +168,44 @@ internal fun MaterialMediaRow(
             }
         }
     }
-    MaterialMagneticRow(stack, row, shape, modifier, enabled, swipeStart, swipeEnd, rowContent)
+    MaterialMagneticRow(stack, row, shape, modifier, enabled, swipeStart, swipeEnd, interactionKey, rowContent)
 }
 
 @Composable
 private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.compose.ui.graphics.Shape,
-    modifier: Modifier, enabled: Boolean, start: LabeledAction?, end: LabeledAction?, content: UiSlot) {
+    modifier: Modifier, enabled: Boolean, start: LabeledAction?, end: LabeledAction?, interactionKey: Any?, content: UiSlot) {
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val detachPx = with(density) { 64.dp.toPx() }
     val reattachPx = with(density) { 32.dp.toPx() }
     val scope = rememberCoroutineScope()
-    val haptic = rememberUiHaptics()
+    val haptic by rememberUpdatedState(rememberUiHaptics())
     val spec = MaterialMotion.component<Float>()
     val latestStart by rememberUpdatedState(start)
     val latestEnd by rememberUpdatedState(end)
     val latestEnabled by rememberUpdatedState(enabled)
+    val latestKey by rememberUpdatedState(interactionKey)
+    var sessionStart by remember { mutableStateOf<LabeledAction?>(null) }
+    var sessionEnd by remember { mutableStateOf<LabeledAction?>(null) }
     var raw by remember { mutableFloatStateOf(0f) }
     var active by remember { mutableStateOf(false) }
     var detached by remember { mutableStateOf(false) }
+    var armed by remember { mutableStateOf(false) }
     val settle = remember { Animatable(0f) }
     val snap = remember { Animatable(0f) }
-    fun actionFor(offset: Float) = if ((offset > 0f) != rtl) latestStart else latestEnd
+    fun actionFor(offset: Float) = if ((offset > 0f) != rtl) {
+        if (active) sessionStart else latestStart
+    } else if (active) sessionEnd else latestEnd
     fun live(): Float = if (active) MagneticPhysics.translation(raw, detached) + snap.value else settle.value
     val neighbor by animateFloatAsState(MagneticPhysics.neighbor(stack.index, stack.offset, stack.detached, row),
         spec, label = "row-neighbor")
     fun finish(commit: Boolean) {
         val shown = live()
         val action = actionFor(raw)
-        val act = commit && detached && latestEnabled && action?.enabled == true
+        val act = commit && detached && armed && latestEnabled && latestKey == interactionKey && action?.enabled == true
         active = false
         detached = false
+        armed = false
         raw = 0f
         stack.clear(row)
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -207,22 +218,28 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
     DisposableEffect(stack, row) { onDispose { stack.clear(row) } }
     val swipeEnabled = enabled && (start?.enabled == true || end?.enabled == true)
     var box = modifier.fillMaxWidth()
-    if (swipeEnabled) box = box.pointerInput(stack, row, rtl, start?.enabled, end?.enabled) {
+    if (swipeEnabled) box = box.pointerInput(stack, row, rtl, start?.enabled, end?.enabled, interactionKey) {
         try {
             detectHorizontalDragGestures(
                 onDragStart = {
-                    raw = settle.value * 2f
-                    detached = abs(raw) >= detachPx
+                    sessionStart = latestStart; sessionEnd = latestEnd
+                    val (initialRaw, initiallyDetached) = MagneticPhysics.resumeSwipe(settle.value, detachPx)
+                    raw = initialRaw
+                    detached = initiallyDetached
+                    armed = false
                     active = true
                     scope.launch(start = CoroutineStart.UNDISPATCHED) { settle.stop(); snap.snapTo(0f) }
-                    stack.index = row
+                    stack.index = row; stack.offset = settle.value; stack.detached = initiallyDetached
                 },
                 onHorizontalDrag = { change, delta ->
                     change.consume()
+                    val oldRaw = raw
                     val old = MagneticPhysics.translation(raw, detached)
                     raw += delta
                     if (actionFor(raw)?.enabled != true) raw = 0f
                     val nextDetached = MagneticPhysics.detached(detached, abs(raw), detachPx, reattachPx)
+                    if (!nextDetached || sign(oldRaw) != sign(raw)) armed = false
+                    if (nextDetached && abs(raw) >= detachPx && abs(raw) > abs(oldRaw)) armed = true
                     val target = MagneticPhysics.translation(raw, nextDetached)
                     if (nextDetached != detached) {
                         if (nextDetached) haptic(UiHaptic.Threshold)

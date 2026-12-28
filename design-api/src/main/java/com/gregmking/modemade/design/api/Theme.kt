@@ -36,7 +36,8 @@ fun ModemadeTheme(
 /** A nested artwork color scope is independent of the wallpaper preference and uses caller-supplied color, not app data or image loading. */
 @Composable
 fun AppArtworkTheme(seed: Color?, dark: Boolean? = null, enabled: Boolean = true, content: UiSlot) {
-    if (!enabled || seed == null) content() else {
-        Modemade.skin.ArtworkTheme(seed, dark) { tokens -> CompositionLocalProvider(LocalTokens provides tokens, content = content) }
+    // Keep the provider/composition subtree stable when artwork loads, disappears, or is disabled.
+    Modemade.skin.ArtworkTheme(seed.takeIf { enabled }, dark.takeIf { enabled }) { tokens ->
+        CompositionLocalProvider(LocalTokens provides tokens, content = content)
     }
 }

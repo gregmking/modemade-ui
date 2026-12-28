@@ -82,7 +82,8 @@ fun AppListRow(
     swipeStart: LabeledAction? = null,
     swipeEnd: LabeledAction? = null,
     supportingContent: UiSlot? = null,
-) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent)
+    interactionKey: Any? = null,
+) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey)
 
 @Composable
 fun AppMediaTile(
@@ -155,7 +156,8 @@ fun AppMiniPlayer(
     extra: LabeledAction? = null,
     previous: LabeledAction? = null,
     next: LabeledAction? = null,
-) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next)
+    interactionKey: Any? = null,
+) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey)
 
 /** Optional before/after actions default to previous/next glyphs. Leading/trailing are independent supplemental modes (e.g. speed/queue), labels/icons caller-supplied. Time-based transport chronology is LTR even in RTL. */
 @Composable

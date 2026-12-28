@@ -122,7 +122,7 @@ private fun ChoiceButton(option: Choice, index: Int, count: Int, checked: Boolea
     ToggleButton(
         checked = checked, onCheckedChange = { if (!checked) onSelect() },
         shapes = when {
-            !connected || count == 1 -> ToggleButtonDefaults.shapes()
+            !connected || count == 1 -> ToggleButtonDefaults.shapesFor(48.dp)
             index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
             index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()

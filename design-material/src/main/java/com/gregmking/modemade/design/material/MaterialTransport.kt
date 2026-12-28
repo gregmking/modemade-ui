@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -131,25 +132,26 @@ internal fun MaterialTransport(playing: Boolean, toggleLabel: String, onToggle: 
 @Composable
 internal fun MaterialMiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
     openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
-    extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?) {
+    extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?) {
     val c = MaterialTheme.colorScheme
     val titleColor = visibleOn(c.primaryContainer, listOf(c.onPrimaryContainer, c.onSurface))
     val progressColor = visibleOn(c.primaryContainer, listOf(c.primary, c.onPrimaryContainer, c.onSurface))
     val shape = RoundedCornerShape(22.dp)
     val actions = listOfNotNull(previous, next).filter { it.enabled }
+    val gesture = rememberMiniGestures(previous, next, onOpen, interactionKey)
     Surface(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), shape = shape, color = c.primaryContainer,
         contentColor = titleColor, shadowElevation = 2.dp) {
         Box {
             Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.weight(1f).clip(shape).combinedClickable(role = Role.Button, onClick = onOpen)
+                Row(Modifier.weight(1f).clip(shape).then(gesture.modifier).combinedClickable(role = Role.Button, onClick = onOpen)
                     .semantics {
                         contentDescription = openLabel
                         if (actions.isNotEmpty()) customActions = actions.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
                     },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) { artwork() }
-                    Column(Modifier.weight(1f)) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).graphicsLayer { translationX = gesture.offset(); translationY = gesture.lift() }) { artwork() }
+                    Column(Modifier.weight(1f).graphicsLayer { translationX = gesture.offset() * 0.6f; translationY = gesture.lift() }) {
                         Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis) }

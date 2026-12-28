@@ -120,6 +120,7 @@ interface UiSkin {
         swipeStart: LabeledAction?,
         swipeEnd: LabeledAction?,
         supportingContent: UiSlot?,
+        interactionKey: Any?,
     )
 
     @Composable
@@ -191,6 +192,7 @@ interface UiSkin {
         extra: LabeledAction?,
         previous: LabeledAction?,
         next: LabeledAction?,
+        interactionKey: Any?,
     )
 
     @Composable

@@ -257,9 +257,9 @@ object MaterialSkin : UiSkin {
         selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
         groupPosition: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape,
         overline: String?, trailingText: String?, current: Boolean, playing: Boolean, liked: Boolean,
-        swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?) {
+        swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?) {
         MaterialMediaRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick,
-            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent)
+            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey)
     }
 
     @Composable
@@ -322,8 +322,8 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun MiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
         openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
-        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?) {
-        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next)
+        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?) {
+        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey)
     }
 
     @Composable

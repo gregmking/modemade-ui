@@ -74,7 +74,7 @@ class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ShowcaseContent() }
+        setContent { ShowcaseHost(music = { MusicFixture(it) }, podcasts = { PodcastsFixture(it) }) }
     }
 }
 

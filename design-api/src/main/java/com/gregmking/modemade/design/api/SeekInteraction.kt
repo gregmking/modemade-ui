@@ -94,7 +94,7 @@ fun rememberSeekInteraction(
     var focused by remember { mutableStateOf(false) }
     val scrubbing by remember(draft) { derivedStateOf { draft.fraction != null } }
     val progress = { if (canSeek) draft.fraction ?: normalizedProgress(latestPosition()) ?: 0f else normalizedProgress(latestPosition()) ?: 0f }
-    val haptic = rememberUiHaptics()
+    val haptic by rememberUpdatedState(rememberUiHaptics())
 
     var input = Modifier.semantics {
         contentDescription = label

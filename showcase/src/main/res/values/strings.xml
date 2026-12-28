@@ -54,4 +54,12 @@
     <string name="confirm">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="font_license">Google Sans Flex license</string>
+    <string name="fixture_host_detail">Pixel-first design fixtures. Explore two independent sample apps with the same shared design system.</string>
+    <string name="fixture_music">Modemade Music</string>
+    <string name="fixture_music_detail">Albums, songs and an artwork-driven player</string>
+    <string name="fixture_podcasts">Modemade Podcasts</string>
+    <string name="fixture_podcasts_detail">Subscriptions, episodes and playback controls</string>
+    <string name="fixture_catalog">Component catalog</string>
+    <string name="fixture_catalog_detail">Inspect shared controls and states</string>
+    <string name="fixture_notices">Open-source notices</string>
 </resources>
