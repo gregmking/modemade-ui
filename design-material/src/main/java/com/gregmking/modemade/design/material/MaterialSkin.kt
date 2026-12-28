@@ -355,7 +355,7 @@ object MaterialSkin : UiSkin {
                 TransportGlyph(if (playing) Glyph.Pause else Glyph.Play, size = 32.dp)
             }
             after?.let {
-                IconButton(onClick = it.onClick, enabled = enabled && it.enabled, modifier = Modifier.semantics { contentDescription = it.label }) {
+                IconButton(onClick = it.onClick, enabled = enabled && it.enabled, modifier = Modifier.size(48.dp).semantics { contentDescription = it.label }) {
                     it.icon?.invoke() ?: TransportGlyph(Glyph.Next)
                 }
             }
