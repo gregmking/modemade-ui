@@ -55,12 +55,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -292,13 +294,13 @@ private fun NothingPodcastShows(state: PodcastFixtureState, list: LazyListState)
                 AppListGroup {
                     AppListRow(
                         stringResource(R.string.podcast_saved),
-                        subtitle = stringResource(R.string.podcast_episode_count, state.saved.values.count { it }),
+                        subtitle = pluralStringResource(R.plurals.podcast_episode_count, state.saved.values.count { it }, state.saved.values.count { it }),
                         leading = { AppSymbol(UiSymbol.BookmarkFilled) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
                         groupPosition = GroupPosition(0, 2), onClick = { state.navigate(PodcastFixturePageKind.Saved) },
                     )
                     AppListRow(
                         stringResource(R.string.podcast_downloads),
-                        subtitle = stringResource(R.string.podcast_episode_count, state.downloaded.values.count { it }),
+                        subtitle = pluralStringResource(R.plurals.podcast_episode_count, state.downloaded.values.count { it }, state.downloaded.values.count { it }),
                         leading = { AppSymbol(UiSymbol.Downloaded) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
                         groupPosition = GroupPosition(1, 2), onClick = { state.navigate(PodcastFixturePageKind.Downloads) },
                     )
@@ -356,7 +358,7 @@ private fun NothingPodcastNew(state: PodcastFixtureState, list: LazyListState) {
     val all = state.newEpisodes()
     LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
         item("header") {
-            NothingPodcastHeader(stringResource(R.string.podcast_new), stringResource(R.string.podcast_episode_count, all.size),
+            NothingPodcastHeader(stringResource(R.string.podcast_new), pluralStringResource(R.plurals.podcast_episode_count, all.size, all.size),
                 LabeledAction(stringResource(R.string.podcast_play_all), state::playNew, enabled = all.isNotEmpty()))
         }
         if (all.isEmpty()) item("empty") { AppStatus(StatusKind.Empty, stringResource(R.string.podcast_no_new)) }
@@ -368,7 +370,7 @@ private fun NothingPodcastNew(state: PodcastFixtureState, list: LazyListState) {
 private fun NothingPodcastHistory(state: PodcastFixtureState, list: LazyListState) {
     val history = podcastEpisodes.indices.filter { state.played[it] == true || state.position(it) > 0 }
     LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
-        item("header") { NothingPodcastHeader(stringResource(R.string.podcast_history), stringResource(R.string.podcast_episode_count, history.size)) }
+        item("header") { NothingPodcastHeader(stringResource(R.string.podcast_history), pluralStringResource(R.plurals.podcast_episode_count, history.size, history.size)) }
         nothingPodcastDateGroups(history, state)
     }
 }
@@ -473,7 +475,7 @@ private fun NothingPodcastShowDetail(state: PodcastFixtureState, index: Int, onB
                     AppText(stringResource(show.title), role = TextRole.Headline, modifier = Modifier.semantics { heading() })
                     AppText(stringResource(show.author), role = TextRole.Title)
                     AppText(stringResource(show.category), role = TextRole.Supporting, tone = TextTone.Secondary)
-                    AppText(stringResource(R.string.podcast_episode_count, episodes.size), role = TextRole.Numeric, tone = TextTone.Secondary)
+                    AppText(pluralStringResource(R.plurals.podcast_episode_count, episodes.size, episodes.size), role = TextRole.Numeric, tone = TextTone.Secondary)
                     AppActionPair(
                         LabeledAction(stringResource(R.string.podcast_latest), {
                             state.play(episodes.first()); state.playerOpen = true
@@ -568,7 +570,7 @@ private fun NothingPodcastCollection(state: PodcastFixtureState, saved: Boolean,
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
             item("title") {
                 NothingPodcastHeader(stringResource(if (saved) R.string.podcast_saved else R.string.podcast_downloads),
-                    stringResource(R.string.podcast_episode_count, rows.size))
+                    pluralStringResource(R.plurals.podcast_episode_count, rows.size, rows.size))
             }
             if (rows.isEmpty()) item("empty") { AppStatus(StatusKind.Empty, stringResource(R.string.podcast_empty_collection)) }
             else item("rows") { NothingPodcastEpisodeGroup(rows, state, includeShow = true) }
@@ -750,10 +752,14 @@ private fun NothingPodcastStage(state: PodcastFixtureState, size: Dp, displayed:
             lines.forEachIndexed { i, line ->
                 val c = Modemade.tokens.colors
                 AppSurface(Modifier.fillMaxWidth(), if (i == active) SurfaceTone.Raised else SurfaceTone.Page) {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
-                        state.seek((state.episode.duration * i / lines.size.toFloat()).roundToInt())
-                    }.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.padding(top = 7.dp).size(5.dp).clip(CircleShape).background(if (i == active) c.accent else c.outline))
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .semantics { selected = i == active }
+                        .clickable(role = Role.Button) {
+                            state.seek((state.episode.duration * i / lines.size.toFloat()).roundToInt())
+                        }.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Distinct bar versus dot as a non-colour cue for the current line.
+                        Box(Modifier.padding(top = 7.dp).width(5.dp).height(if (i == active) 16.dp else 5.dp)
+                            .clip(CircleShape).background(if (i == active) c.accent else c.outline))
                         AppText(line, role = TextRole.Title, tone = if (i == active) TextTone.Content else TextTone.Secondary,
                             modifier = Modifier.weight(1f))
                     }
@@ -902,14 +908,15 @@ private fun NothingPodcastPanel(state: PodcastFixtureState, sheet: PodcastFixtur
                         }
                     }
                     PodcastFixtureSheet.Speed -> {
-                        AppText(stringResource(R.string.podcast_short_speed, podcastSpeed(state.speed)), role = TextRole.Display,
+                        val speedValue = stringResource(R.string.podcast_short_speed, podcastSpeed(state.speed))
+                        AppText(speedValue, role = TextRole.Display,
                             modifier = Modifier.align(Alignment.CenterHorizontally))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppButton("−", { state.speed = (state.speed - 0.1f).coerceAtLeast(0.5f) },
                                 enabled = state.speed > 0.5f, kind = ButtonKind.Secondary)
                             AppSlider((state.speed - 0.5f) / 2.5f, stringResource(R.string.podcast_speed), {
                                 state.speed = ((0.5f + it * 2.5f) * 20f).roundToInt() / 20f
-                            }, Modifier.weight(1f))
+                            }, Modifier.weight(1f).semantics { stateDescription = speedValue })
                             AppButton("+", { state.speed = (state.speed + 0.1f).coerceAtMost(3f) },
                                 enabled = state.speed < 3f, kind = ButtonKind.Secondary)
                         }
