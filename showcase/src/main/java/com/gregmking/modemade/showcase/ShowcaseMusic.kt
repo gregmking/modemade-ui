@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -24,6 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.*
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.coroutines.coroutineContext
 
 private sealed interface MusicRoute {
     data class Album(val index: Int) : MusicRoute
@@ -83,6 +87,8 @@ private class MusicState {
     var crossfade by mutableFloatStateOf(4f)
     val queue = mutableStateListOf<Int>().apply { addAll(tracksInAlbum(0).drop(2)) }
     val history = mutableStateListOf(0)
+    // The previous-button stack describes play order, not listening recency.
+    val recent = mutableStateListOf(current)
     val liked = mutableStateListOf(0, 5, 19)
     private var playOrder = tracksInAlbum(0)
     val track get() = musicFixtureTracks[current]
@@ -152,7 +158,11 @@ private class MusicState {
         history.add(current)
         activate(queue.removeAt(0))
     }
-    private fun activate(id: Int) { current = id; position = 0f; preview = null; touching = false; playing = true }
+    private fun activate(id: Int) {
+        current = id; position = 0f; preview = null; touching = false; playing = true
+        recent.remove(id)
+        recent.add(0, id)
+    }
     fun seek(fraction: Float) { position = fraction.coerceIn(0f, 1f) }
 }
 
@@ -232,7 +242,7 @@ private fun MusicDetailHeader(state: MusicState, onBack: () -> Unit) {
         is MusicRoute.Album -> tracksInAlbum(route.index)
         is MusicRoute.Artist -> tracksByArtist(route.name)
         MusicRoute.Liked -> state.liked.toList()
-        MusicRoute.Recent -> state.history.reversed()
+        MusicRoute.Recent -> state.recent.toList()
         else -> emptyList()
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -261,7 +271,7 @@ private fun MusicMiniPlayer(state: MusicState) {
             playing = state.playing, toggleLabel = stringResource(if (state.playing) R.string.music_pause else R.string.music_play),
             openLabel = stringResource(R.string.music_open_player, state.track.title),
             onToggle = state::togglePlaying, onOpen = { state.player = true },
-            progress = { state.position },
+            progress = { state.position }, interactionKey = state.current,
             previous = LabeledAction(stringResource(R.string.music_previous), state::previous, state.canPrevious),
             next = LabeledAction(stringResource(R.string.music_next), { state.next() }, state.canNext),
         )
@@ -446,7 +456,7 @@ private fun MusicTrackRows(ids: List<Int>, state: MusicState, context: List<Int>
                     artwork = if (!numbered) { { MusicFixtureArtwork(s.album, Modifier.fillMaxSize()) } } else null,
                     artworkSize = 48.dp, groupPosition = GroupPosition(index, ids.size),
                     trailingText = musicTime(s.seconds), current = current, liked = liked, playing = current && state.playing,
-                    stateDescription = rowState,
+                    stateDescription = rowState, interactionKey = id,
                     onClick = { state.select(id, context) },
                     swipeStart = LabeledAction(likeLabel, { state.toggleLike(id) }, icon = { AppSymbol(if (liked) UiSymbol.Like else UiSymbol.LikeFilled) }),
                     swipeEnd = LabeledAction(stringResource(R.string.music_queue_next), { state.enqueue(id) }, enabled = !current, icon = { AppSymbol(UiSymbol.Queue) }),
@@ -507,7 +517,7 @@ private fun MusicDetail(route: MusicRoute, state: MusicState) {
                 item { MusicSection(stringResource(R.string.music_songs)); MusicTrackRows(ids, state) }
             }
             MusicRoute.Liked, MusicRoute.Recent -> {
-                val ids = if (route == MusicRoute.Liked) state.liked.toList() else state.history.reversed().distinct()
+                val ids = if (route == MusicRoute.Liked) state.liked.toList() else state.recent.toList()
                 item {
                     Text(stringResource(if (route == MusicRoute.Liked) R.string.music_liked_tracks else R.string.music_recent),
                         style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(12.dp).semantics { heading() })
@@ -730,12 +740,40 @@ private fun MusicLyrics(state: MusicState) {
         return
     }
     val seconds = state.position * state.track.seconds
-    val selected = lines.indexOfLast { it.first <= seconds }.coerceAtLeast(0)
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        lines.forEachIndexed { i, (time, line) ->
-            Text(line, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
-                color = if (selected == i) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { state.seek(time.toFloat() / state.track.seconds) })
+    val activeIndex = lines.indexOfLast { it.first <= seconds }
+    val listState = rememberLazyListState()
+    val currentCueLabel = stringResource(R.string.music_playing)
+    // Keep a playing cue visible without intercepting a user's current manual scroll.
+    // A jump before the first cue has no selected line. Only scroll when the active line
+    // isn't visible; don't continuously re-center while a reader explores neighboring lines.
+    LaunchedEffect(activeIndex) {
+        if (activeIndex >= 0 && !listState.isScrollInProgress &&
+            listState.layoutInfo.visibleItemsInfo.none { it.index == activeIndex }) {
+            if ((coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) == 0f) listState.scrollToItem(activeIndex)
+            else listState.animateScrollToItem(activeIndex)
+        }
+    }
+    LazyColumn(state = listState, modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(lines.size) { i ->
+            val (time, line) = lines[i]
+            val active = activeIndex == i
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button) { state.seek(time / state.track.seconds) }
+                    .semantics { selected = active; if (active) stateDescription = currentCueLabel }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.width(4.dp).height(32.dp).clip(RoundedCornerShape(2.dp))
+                    .background(if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent))
+                Text(line, modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -762,7 +800,7 @@ private fun MusicQueue(state: MusicState) {
                             var more by remember { mutableStateOf(false) }
                             AppListRow(track.title, subtitle = track.album.artist, artwork = { MusicFixtureArtwork(track.album, Modifier.fillMaxSize()) },
                                 artworkSize = 48.dp, groupPosition = GroupPosition(index, ids.size), trailingText = musicTime(track.seconds),
-                                onClick = { state.chooseQueued(id) }, swipeEnd = remove,
+                                onClick = { state.chooseQueued(id) }, swipeEnd = remove, interactionKey = id,
                                 trailing = {
                                     Box {
                                         IconButton(onClick = { more = true }, shapes = IconButtonDefaults.shapes()) { AppSymbol(UiSymbol.More, stringResource(R.string.music_queue_actions)) }
