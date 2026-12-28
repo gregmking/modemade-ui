@@ -24,7 +24,10 @@
     <string name="podcast_earlier">Earlier</string>
     <string name="podcast_empty_collection">Nothing here yet</string>
     <string name="podcast_enhance_dialogue">Enhance dialogue</string>
-    <string name="podcast_episode_count">%1$d episodes</string>
+    <plurals name="podcast_episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
     <string name="podcast_episode_details">Episode details</string>
     <string name="podcast_episode_notes">About this episode</string>
     <string name="podcast_episodes">Episodes</string>

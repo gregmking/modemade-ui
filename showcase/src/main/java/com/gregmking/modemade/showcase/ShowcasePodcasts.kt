@@ -89,6 +89,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -536,7 +537,7 @@ private fun PodcastCollectionCard(symbol: UiSymbol, title: String, count: Int, m
             AppSymbol(symbol)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.podcast_episode_count, count), style = MaterialTheme.typography.bodySmall,
+                Text(pluralStringResource(R.plurals.podcast_episode_count, count, count), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -548,7 +549,7 @@ private fun PodcastNew(state: PodcastFixtureState, list: LazyListState) {
     val all = podcastEpisodes.indices.filter { state.isNew(it) && state.followed[podcastEpisodes[it].show] == true }
     LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
         item("new-header") {
-            PodcastHeader(stringResource(R.string.podcast_new), stringResource(R.string.podcast_episode_count, all.size),
+            PodcastHeader(stringResource(R.string.podcast_new), pluralStringResource(R.plurals.podcast_episode_count, all.size, all.size),
                 LabeledAction(stringResource(R.string.podcast_play_all), {
                     all.firstOrNull()?.let { first ->
                         state.play(first)
@@ -567,7 +568,7 @@ private fun PodcastHistory(state: PodcastFixtureState, list: LazyListState) {
     val indices = podcastEpisodes.indices.filter { state.played[it] == true || state.position(it) > 0 }
     LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
         item("header") {
-            PodcastHeader(stringResource(R.string.podcast_history), stringResource(R.string.podcast_episode_count, indices.size))
+            PodcastHeader(stringResource(R.string.podcast_history), pluralStringResource(R.plurals.podcast_episode_count, indices.size, indices.size))
         }
         podcastDateGroups(indices, state)
     }
@@ -745,7 +746,7 @@ private fun PodcastShowInfo(show: PodcastFixtureShow, episodes: Int) {
             modifier = Modifier.semantics { heading() })
         Text(stringResource(show.author), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Text(stringResource(show.category), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.podcast_episode_count, episodes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(pluralStringResource(R.plurals.podcast_episode_count, episodes, episodes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -1124,15 +1125,30 @@ private fun PodcastPlayerControls(state: PodcastFixtureState, displayed: Int, sc
             trailing = LabeledAction(stringResource(R.string.podcast_next_episode), { state.next() }, icon = { AppSymbol(UiSymbol.Next) }),
             modifier = Modifier.padding(top = 8.dp),
         )
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppSymbol(UiSymbol.Volume, modifier = Modifier.size(24.dp))
-            AppSlider(state.volume, stringResource(R.string.podcast_volume), { state.volume = it }, Modifier.weight(1f))
-            FilledTonalButton(onClick = { state.sheet = PodcastFixtureSheet.Output }, shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.widthIn(max = 160.dp).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-                AppSymbol(UiSymbol.Output)
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(if (state.output == 0) R.string.podcast_phone else R.string.podcast_headphones), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp)) {
+            val stacked = LocalDensity.current.fontScale >= 1.3f || maxWidth < 320.dp
+            val output: @Composable (Modifier) -> Unit = { buttonModifier ->
+                FilledTonalButton(onClick = { state.sheet = PodcastFixtureSheet.Output }, shapes = ButtonDefaults.shapes(),
+                    modifier = buttonModifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+                    AppSymbol(UiSymbol.Output)
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(if (state.output == 0) R.string.podcast_phone else R.string.podcast_headphones))
+                }
+            }
+            if (stacked) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        AppSymbol(UiSymbol.Volume, modifier = Modifier.size(24.dp))
+                        AppSlider(state.volume, stringResource(R.string.podcast_volume), { state.volume = it }, Modifier.weight(1f))
+                    }
+                    output(Modifier.fillMaxWidth())
+                }
+            } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppSymbol(UiSymbol.Volume, modifier = Modifier.size(24.dp))
+                AppSlider(state.volume, stringResource(R.string.podcast_volume), { state.volume = it }, Modifier.weight(1f))
+                output(Modifier.widthIn(max = 160.dp))
             }
         }
     }
