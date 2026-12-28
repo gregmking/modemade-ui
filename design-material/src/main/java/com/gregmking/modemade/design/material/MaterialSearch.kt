@@ -41,11 +41,12 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
     val input: @Composable (Boolean) -> Unit = { isExpandedInput ->
         val expanded = state.currentValue == SearchBarValue.Expanded
         val requester = remember { FocusRequester() }
+        val inputKeyboard = LocalSoftwareKeyboardController.current
         SearchBarDefaults.InputField(
             modifier = if (isExpandedInput) Modifier.focusRequester(requester) else Modifier,
             textFieldState = field,
             searchBarState = state,
-            onSearch = { keyboard?.hide(); onSearch() },
+            onSearch = { inputKeyboard?.hide(); onSearch() },
             placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = {
                 if (expanded) IconButton(onClick = close, shapes = IconButtonDefaults.shapes()) { MaterialSymbol(UiSymbol.Back, backLabel) }
@@ -60,7 +61,7 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
         LaunchedEffect(expanded, isExpandedInput) {
             if (expanded && isExpandedInput) {
                 requester.requestFocus()
-                keyboard?.show()
+                inputKeyboard?.show()
             }
         }
     }

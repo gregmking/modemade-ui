@@ -2,7 +2,7 @@ package com.gregmking.modemade.showcase
 
 import android.app.Application
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.ui.test.StateRestorationTester
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextInput
@@ -60,24 +60,37 @@ open class CoreLifecycleTest {
     fun programmaticSearchOpensOnceFocusesAndPreservesCallerQuery() {
         var request by mutableStateOf(0L)
         var title by mutableStateOf("Find media")
-        val restoration = StateRestorationTester(rule)
-        restoration.setContent {
+        var mounted by mutableStateOf(true)
+        rule.setContent {
+            val holder = rememberSaveableStateHolder()
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
-                val field = rememberTextFieldState()
-                AppSearchBar(field, title, "Close search", "Clear query", {}, openRequest = request) { close ->
-                    AppButton("Matches (${field.text})", close)
+                if (mounted) holder.SaveableStateProvider("search") {
+                    val field = rememberTextFieldState()
+                    AppSearchBar(field, title, "Close search", "Clear query", {}, openRequest = request) { close ->
+                        AppButton("Matches (${field.text})", close)
+                    }
                 }
             }
         }
         rule.onNodeWithText("Matches ()").assertDoesNotExist()
+        rule.mainClock.autoAdvance = false
         rule.runOnIdle { request = 1L }
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        // The event is accepted, but the Material spring has not finished yet.
+        rule.runOnIdle { request = 0L }
+        rule.mainClock.advanceTimeBy(1000L)
+        rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Matches ()").assertIsDisplayed()
         rule.onNode(hasSetTextAction() and isFocused()).performTextInput("north")
         rule.onNodeWithText("Matches (north)").assertIsDisplayed().performClick()
         rule.onNodeWithText("Matches (north)").assertDoesNotExist()
         rule.runOnIdle { title = "Find again" }
         rule.onNodeWithText("Matches (north)").assertDoesNotExist()
-        restoration.emulateSavedInstanceStateRestore()
+        // Recreate the search subtree from its saved Compose state registry.
+        rule.runOnIdle { mounted = false }
+        rule.waitForIdle()
+        rule.runOnIdle { mounted = true }
         rule.onNodeWithText("Matches (north)").assertDoesNotExist()
         rule.runOnIdle { request = 0L }
         rule.runOnIdle { request = 1L }
