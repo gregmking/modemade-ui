@@ -62,7 +62,7 @@ internal fun ShowcaseHost(
             3 -> {
                 // The component reference remains a separate route, not part of app navigation.
                 BackHandler { fixture = 0 }
-                ShowcaseContent()
+                ShowcaseContent(catalogOnly = true, onExit = { fixture = 0 })
             }
             else -> AppSurface(Modifier.fillMaxSize(), SurfaceTone.Page) {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),

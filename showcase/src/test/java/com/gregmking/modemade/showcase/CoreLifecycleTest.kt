@@ -1,0 +1,128 @@
+package com.gregmking.modemade.showcase
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.assertIsDisplayed
+import com.gregmking.modemade.design.api.AppArtworkTheme
+import com.gregmking.modemade.design.api.AppButton
+import com.gregmking.modemade.design.api.AppListGroup
+import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppMiniPlayer
+import com.gregmking.modemade.design.api.AppSeekBar
+import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.ModemadeTheme
+import com.gregmking.modemade.design.api.ProvideUiHaptics
+import com.gregmking.modemade.design.api.ThemeMode
+import com.gregmking.modemade.design.api.UiHaptic
+import com.gregmking.modemade.design.material.MaterialSkin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class CoreLifecycleTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test
+    fun nestedArtworkSeedLoadsAndDisablesWithoutResettingRememberedContent() {
+        var seed by mutableStateOf<Color?>(null)
+        var enabled by mutableStateOf(true)
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                AppArtworkTheme(seed, enabled = enabled) {
+                    var count by remember { mutableIntStateOf(0) }
+                    AppButton("Remembered $count", { count++ })
+                }
+            }
+        }
+        rule.onNodeWithText("Remembered 0").performClick()
+        rule.runOnIdle { seed = Color(0xFFAD6244) }
+        rule.onNodeWithText("Remembered 1").assertIsDisplayed()
+        rule.runOnIdle { enabled = false }
+        rule.onNodeWithText("Remembered 1").assertIsDisplayed()
+        rule.runOnIdle { enabled = true; seed = null }
+        rule.onNodeWithText("Remembered 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun seekUsesCurrentHapticPolicyDuringMountedTouchAndReportsOwnership() {
+        val old = mutableListOf<UiHaptic>()
+        val latest = mutableListOf<UiHaptic>()
+        val touches = mutableListOf<Boolean>()
+        var changed by mutableStateOf(false)
+        rule.setContent {
+            val handler: (UiHaptic) -> Unit = if (changed) { { event -> latest.add(event); Unit } } else { { event -> old.add(event); Unit } }
+            ProvideUiHaptics(handler) {
+                ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                    AppSeekBar({ 0.25f }, "Policy seek", {}, onTouchChange = { touches += it })
+                }
+            }
+        }
+        val seek = rule.onNodeWithContentDescription("Policy seek")
+        seek.performTouchInput { down(Offset(width * 0.15f, center.y)); moveTo(Offset(width * 0.35f, center.y)) }
+        var before = 0
+        rule.runOnIdle { assertEquals(listOf(true), touches); assertTrue(old.isNotEmpty()); before = old.size; changed = true }
+        seek.performTouchInput { moveTo(Offset(width * 0.75f, center.y)); cancel() }
+        rule.runOnIdle { assertEquals(before, old.size); assertTrue(latest.isNotEmpty()); assertEquals(listOf(true, false), touches) }
+    }
+
+    @Test
+    fun magneticRowRetiresSwipeWhenItemIdentityChanges() {
+        var identity by mutableStateOf("one")
+        val commits = mutableListOf<String>()
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                val key = identity
+                AppListGroup {
+                    AppListRow("Swipe row", onClick = {}, swipeStart = LabeledAction("Act", { commits += key }), interactionKey = key)
+                }
+            }
+        }
+        val row = rule.onNodeWithText("Swipe row")
+        row.performTouchInput { down(Offset(width * 0.15f, center.y)); moveTo(Offset(width * 0.75f, center.y)) }
+        rule.runOnIdle { identity = "two" }
+        rule.waitForIdle()
+        row.performTouchInput { up() }
+        rule.runOnIdle { assertTrue(commits.isEmpty()) }
+        row.performTouchInput { down(Offset(width * 0.15f, center.y)); moveTo(Offset(width * 0.75f, center.y)); up() }
+        rule.runOnIdle { assertEquals(listOf("two"), commits) }
+    }
+
+    @Test
+    fun miniPlayerHorizontalSwipeSkipsButTapStillOpensAndCanceledSwipeDoesNotSkip() {
+        var next = 0
+        var previous = 0
+        var open = 0
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                AppMiniPlayer("Sample", null, {}, false, "Play demo", "Open demo", {}, { open++ },
+                    next = LabeledAction("Next demo", { next++ }), previous = LabeledAction("Previous demo", { previous++ }, enabled = false))
+            }
+        }
+        val card = rule.onNodeWithContentDescription("Open demo")
+        card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)); cancel() }
+        rule.runOnIdle { assertEquals(0, next); assertEquals(0, open) }
+        card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)); up() }
+        rule.runOnIdle { assertEquals(1, next); assertEquals(0, open) }
+        card.performTouchInput { down(Offset(width * 0.15f, center.y)); moveTo(Offset(width * 0.85f, center.y)); up() }
+        rule.runOnIdle { assertEquals(0, previous); assertEquals(0, open) }
+        card.performClick()
+        rule.runOnIdle { assertEquals(1, open) }
+    }
+}

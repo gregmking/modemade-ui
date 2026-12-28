@@ -17,7 +17,7 @@ Use Android Studio or the CLI. Set the SDK path with the Android SDK environment
 ./gradlew :showcase:installDebug
 ```
 
-Use `gradlew.bat` on Windows. The first command matches CI; the next two build/install the debug showcase beside a future release. The API has JVM tests for seek normalization and draft behavior; the showcase runs Robolectric Compose interaction/semantics and actual render capture tests. The empty Nothing and implementation-only Material modules may report NO-SOURCE; do not count those tasks as exercised behavior. Host renders are review previews, not screenshot goldens or physical device evidence. See `docs/component-contracts.md`.
+Use `gradlew.bat` on Windows. The first command matches CI; the next two build/install the debug showcase beside a future release. The API has JVM tests for seek normalization and draft behavior; Material tests cover contrast and magnetic physics, and the showcase runs Robolectric Compose interaction/semantics and actual fixture render capture tests. The empty Nothing module may report NO-SOURCE; do not count that task as exercised behavior. All redistributed font/vector/MaterialKolor notices are byte-verified in debug and resource-shrunk release APKs. Host renders are review previews, not screenshot goldens or physical device evidence. See `docs/component-contracts.md`.
 
 ## Boundaries
 

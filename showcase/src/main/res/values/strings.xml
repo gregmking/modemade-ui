@@ -62,4 +62,5 @@
     <string name="fixture_catalog">Component catalog</string>
     <string name="fixture_catalog_detail">Inspect shared controls and states</string>
     <string name="fixture_notices">Open-source notices</string>
+    <string name="catalog_exit">Fixtures</string>
 </resources>

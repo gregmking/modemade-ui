@@ -42,7 +42,7 @@ internal fun rememberMiniGestures(previous: LabeledAction?, next: LabeledAction?
     var yActive by remember { mutableStateOf(false) }
     fun offset() = if (xActive) x else settleX.value
     fun lift() = if (yActive) y else settleY.value
-    var modifier = Modifier
+    var modifier: Modifier = Modifier
     if (previous?.enabled == true || next?.enabled == true) modifier = modifier.pointerInput(key, previous?.enabled, next?.enabled) {
         var raw = 0f
         var latched = false

@@ -23,7 +23,7 @@ ModemadeTheme(MaterialSkin, mode = ThemeMode.System, dynamicColor = true) {
 }
 ```
 
-Consumers must explicitly supply a skin. See [component contracts](docs/component-contracts.md) for what the facade covers, state and inset ownership, and how another implementation can use the same API. The Showcase demonstrates library, player, component states and light/dark/wallpaper colors using synthetic artwork and simulated media controls (not audio playback).
+Consumers must explicitly supply a skin. See [component contracts](docs/component-contracts.md) for what the facade covers, state and inset ownership, and how another implementation can use the same API. The Showcase opens a separate fixture selector, then a realistic Pixel-first Music library/album/player or Podcasts shows/episodes/player flow plus a distinct component catalog. Its synthetic artwork and media actions are local simulations (not audio playback). The default studio uses wallpaper dynamic color; choose System/Light/Dark and optional fixed colors from the fixture selector. See [Pixel design rationale](docs/pixel-design.md).
 
 ## Build
 

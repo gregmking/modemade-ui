@@ -87,8 +87,8 @@ private val tracks = listOf(
 
 /** Representative media layouts; all content and callbacks are fictional local fixture state. */
 @Composable
-internal fun ShowcaseContent() {
-    var screen by rememberSaveable { mutableIntStateOf(0) }
+internal fun ShowcaseContent(catalogOnly: Boolean = false, onExit: (() -> Unit)? = null) {
+    var screen by rememberSaveable { mutableIntStateOf(if (catalogOnly) 2 else 0) }
     var trackIndex by rememberSaveable { mutableIntStateOf(0) }
     var playing by rememberSaveable { mutableStateOf(false) }
     var liked by rememberSaveable { mutableStateOf(false) }
@@ -120,11 +120,12 @@ internal fun ShowcaseContent() {
     ModemadeTheme(MaterialSkin, mode = ThemeMode.entries[modeIndex], dynamicColor = dynamicColors) {
         val destinations = destinationLabels.mapIndexed { index, label -> NavDestination(label, icon = { NavigationGlyph(index) }) }
         AppScaffold(
-            title = stringResource(R.string.showcase_title),
-            destinations = destinations,
+            title = stringResource(if (catalogOnly) R.string.fixture_catalog else R.string.showcase_title),
+            destinations = if (catalogOnly) emptyList() else destinations,
             selectedIndex = screen,
             onNavigate = { screen = it },
-            accessory = if (screen != 1) {
+            actions = if (catalogOnly && onExit != null) { { AppButton(stringResource(R.string.catalog_exit), onExit, kind = ButtonKind.Text) } } else null,
+            accessory = if (!catalogOnly && screen != 1) {
                 {
                     AppMiniPlayer(title, artist, { DemoArtwork(track.art) }, playing, toggleLabel, openLabel,
                         onToggle = { playing = !playing }, onOpen = { screen = 1 })
