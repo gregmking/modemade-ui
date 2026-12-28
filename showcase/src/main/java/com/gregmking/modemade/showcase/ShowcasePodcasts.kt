@@ -214,10 +214,15 @@ private class PodcastFixtureState {
     fun fraction(index: Int) = position(index).toFloat() / podcastEpisodes[index].duration
     fun seek(seconds: Int) { positions[current] = seconds.coerceIn(0, episode.duration) }
     fun toggle(index: Int) {
-        if (current == index) playing = !playing
-        else { current = index; playing = true; transcript = false; video = false; choosePlaybackContext() }
+        if (current == index) {
+            queue.remove(index)
+            playing = !playing
+        } else play(index)
     }
     fun play(index: Int) {
+        // Once an episode becomes current it is no longer pending, regardless of which
+        // presentation entry point activated it (row, details, queue, or Next).
+        queue.remove(index)
         if (current != index) { current = index; transcript = false; video = false; choosePlaybackContext() }
         playing = true
     }
@@ -227,9 +232,10 @@ private class PodcastFixtureState {
     }
     fun next() {
         val index = queue.firstOrNull { it != current } ?: ((current + 1) % podcastEpisodes.size)
-        queue.remove(index)
         play(index)
     }
+    fun isNew(index: Int) = podcastEpisodes[index].fresh && played[index] != true
+    fun newCount(show: Int) = podcastEpisodes.indices.count { podcastEpisodes[it].show == show && isNew(it) }
     fun togglePlayed(index: Int) { played[index] = played[index] != true }
     fun toggleSaved(index: Int) { saved[index] = saved[index] != true }
     fun toggleDownload(index: Int) { downloaded[index] = downloaded[index] != true }
@@ -314,6 +320,7 @@ internal fun PodcastsFixture(onExit: () -> Unit) {
                         onToggle = { state.toggle(state.current) },
                         onOpen = { state.playerOpen = true },
                         progress = { state.fraction(state.current) },
+                        interactionKey = state.current,
                     )
                 }
             },
@@ -387,7 +394,7 @@ private fun PodcastHeader(title: String, detail: String, action: LabeledAction? 
             if (action != null && (large || maxWidth < 320.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
-                    Button(action.onClick, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+                    Button(action.onClick, enabled = action.enabled, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                         action.icon?.invoke()
                         Spacer(Modifier.width(8.dp))
                         Text(action.label)
@@ -427,10 +434,10 @@ private fun PodcastShows(state: PodcastFixtureState, list: LazyListState, addSho
     val followed = podcastShows.indices.filter { state.followed[it] == true }
     val shown = when (state.sort) {
         1 -> followed.sortedBy { context.getString(podcastShows[it].title) }
-        2 -> followed.sortedByDescending { id -> podcastEpisodes.indices.count { podcastEpisodes[it].show == id && state.played[it] != true } }
+        2 -> followed.sortedByDescending(state::newCount)
         else -> followed
     }
-    val newCount = podcastEpisodes.indices.count { state.followed[podcastEpisodes[it].show] == true && podcastEpisodes[it].fresh && state.played[it] != true }
+    val newCount = followed.sumOf(state::newCount)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = floor((maxWidth.value - 24f) / 150f).toInt().coerceAtLeast(1)
         val stackCards = maxWidth < 380.dp || LocalDensity.current.fontScale >= 1.3f
@@ -483,9 +490,7 @@ private fun PodcastShows(state: PodcastFixtureState, list: LazyListState, addSho
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         row.forEach { index ->
                             val s = podcastShows[index]
-                            val count = podcastEpisodes.indices.count {
-                                podcastEpisodes[it].show == index && podcastEpisodes[it].fresh && state.played[it] != true
-                            }
+                            val count = state.newCount(index)
                             AppMediaTile(
                                 title = stringResource(s.title), subtitle = if (count > 0) stringResource(R.string.podcast_new_count, count) else stringResource(R.string.podcast_up_to_date),
                                 artwork = {
@@ -509,9 +514,7 @@ private fun PodcastShows(state: PodcastFixtureState, list: LazyListState, addSho
                     AppListGroup {
                         shown.forEachIndexed { i, index ->
                             val s = podcastShows[index]
-                            val n = podcastEpisodes.indices.count {
-                                podcastEpisodes[it].show == index && podcastEpisodes[it].fresh && state.played[it] != true
-                            }
+                            val n = state.newCount(index)
                             AppListRow(
                                 stringResource(s.title), subtitle = if (n > 0) stringResource(R.string.podcast_new_count, n) else stringResource(R.string.podcast_up_to_date),
                                 artwork = { PodcastArtwork(s.art) }, groupPosition = GroupPosition(i, shown.size),
@@ -542,7 +545,7 @@ private fun PodcastCollectionCard(symbol: UiSymbol, title: String, count: Int, m
 
 @Composable
 private fun PodcastNew(state: PodcastFixtureState, list: LazyListState) {
-    val all = podcastEpisodes.indices.filter { podcastEpisodes[it].fresh && state.played[it] != true && state.followed[podcastEpisodes[it].show] == true }
+    val all = podcastEpisodes.indices.filter { state.isNew(it) && state.followed[podcastEpisodes[it].show] == true }
     LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
         item("new-header") {
             PodcastHeader(stringResource(R.string.podcast_new), stringResource(R.string.podcast_episode_count, all.size),
@@ -614,6 +617,7 @@ private fun PodcastEpisodeGroup(indices: List<Int>, state: PodcastFixtureState, 
                     swipeStart = LabeledAction(playedLabel, { state.togglePlayed(index) }, icon = { AppSymbol(UiSymbol.Check) }),
                     swipeEnd = if (current) null else LabeledAction(queueLabel, { state.toggleQueue(index) },
                         icon = { AppSymbol(if (queued) UiSymbol.Queue else UiSymbol.PlaylistsAdd) }),
+                    interactionKey = index,
                     supportingContent = {
                         FlowRow(
                             Modifier.fillMaxWidth().padding(top = 4.dp),
