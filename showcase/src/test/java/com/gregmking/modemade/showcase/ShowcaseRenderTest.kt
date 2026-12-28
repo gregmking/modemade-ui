@@ -1,5 +1,8 @@
 package com.gregmking.modemade.showcase
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.IntRect
+import com.gregmking.modemade.design.api.PaneWindow
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
@@ -145,6 +148,32 @@ class ShowcaseRenderTest {
         settle()
         rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         capture("pixel-music-controls-large-text")
+    }
+
+    @Test
+    @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
+    fun separatingFoldKeepsPlayingItemInTheUsablePane() {
+        rule.mainClock.autoAdvance = false
+        val fold = mutableStateOf<IntRect?>(null)
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                PaneWindow(fold.value) { MusicFixture({}, nothing = false) }
+            }
+        }
+        settle()
+        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        settle()
+        val crease = IntRect(440, 0, 460, 700)
+        for (bounds in listOf(crease, null)) {
+            rule.runOnIdle { fold.value = bounds }
+            settle()
+            settle()
+            val seek = rule.onNodeWithContentDescription("Seek playback")
+            val rect = seek.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertTrue(if (bounds == null) rect.right > 460 else rect.right <= 440)
+            rule.onNodeWithContentDescription("Pause").assertIsDisplayed()
+            capture("pixel-music-" + if (bounds == null) "unfolded" else "folded")
+        }
     }
 
     private fun capture(name: String) {

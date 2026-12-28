@@ -1,5 +1,6 @@
 package com.gregmking.modemade.showcase
 
+import com.gregmking.modemade.design.api.libraryPaneWidth
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,9 +87,10 @@ internal fun NothingMusicRenderer(state: MusicState, field: TextFieldState, onEx
         accessory = { NothingMusicMini(state) },
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (route != null && maxWidth >= 736.dp && maxHeight >= 480.dp) {
+            val pane = libraryPaneWidth(maxWidth, maxHeight, LocalDensity.current.fontScale)
+            if (route != null && pane != null) {
                 Row(Modifier.fillMaxSize()) {
-                    Box(Modifier.width(350.dp).fillMaxHeight()) { NothingMusicLibrary(state) }
+                    Box(Modifier.width(pane).fillMaxHeight()) { NothingMusicLibrary(state) }
                     Box(Modifier.width(1.dp).fillMaxHeight().background(Modemade.tokens.colors.outline))
                     Box(Modifier.weight(1f).fillMaxHeight()) { NothingMusicDetail(route, state) }
                 }
