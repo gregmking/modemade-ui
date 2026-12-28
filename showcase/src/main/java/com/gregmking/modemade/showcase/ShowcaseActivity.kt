@@ -30,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -154,7 +156,7 @@ internal fun ShowcaseContent() {
                             AppListRow(
                                 title = stringResource(item.title),
                                 subtitle = stringResource(item.artist),
-                                leading = { Box(Modifier.size(48.dp)) { DemoArtwork(item.art) } },
+                                leading = { Box(Modifier.size(48.dp).clip(Modemade.tokens.shapes.artwork)) { DemoArtwork(item.art) } },
                                 stateDescription = if (index == trackIndex && playing) stringResource(R.string.currently_playing) else null,
                                 onClick = { choose(index) },
                                 trailing = if (index == trackIndex) {
@@ -165,7 +167,7 @@ internal fun ShowcaseContent() {
                     }
                     1 -> {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                            Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(1f)) { DemoArtwork(track.art) }
+                            Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(1f).clip(Modemade.tokens.shapes.artwork)) { DemoArtwork(track.art) }
                         }
                         AppText(title, role = TextRole.Headline)
                         AppText(artist, tone = TextTone.Secondary)
@@ -250,7 +252,7 @@ private fun DemoArtwork(index: Int) {
         1 -> listOf(Color(0xFF073B4C), Color(0xFF118C87), Color(0xFFE5EEAA))
         else -> listOf(Color(0xFF31232E), Color(0xFF975244), Color(0xFFEFB8A2))
     }
-    Canvas(Modifier.fillMaxSize().background(Brush.linearGradient(palette.take(2)))) {
+    Canvas(Modifier.fillMaxSize().clipToBounds().background(Brush.linearGradient(palette.take(2)))) {
         val side = size.minDimension
         drawCircle(palette[2], side * 0.28f, Offset(size.width * 0.68f, size.height * 0.34f))
         drawCircle(palette[0].copy(alpha = 0.9f), side * 0.34f, Offset(size.width * 0.32f, size.height * 0.78f))
