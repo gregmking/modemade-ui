@@ -1,6 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.*
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 @Composable
@@ -39,37 +41,44 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
     val latestEnabled by rememberUpdatedState(enabled)
     val latestKey by rememberUpdatedState(interactionKey)
     val haptic by rememberUpdatedState(rememberUiHaptics())
+    val scope=rememberCoroutineScope()
+    val spec=Modemade.tokens.motion.componentSpec
+    val settle=remember(interactionKey){Animatable(0f)}
     var raw by remember(interactionKey){mutableFloatStateOf(0f)}
     var held by remember(interactionKey){mutableStateOf(false)}
-    val settled by animateFloatAsState(if(held)raw else 0f,Modemade.tokens.motion.componentSpec,label="nothing-row")
+    var sessionStart by remember(interactionKey){mutableStateOf<LabeledAction?>(null)}
+    var sessionEnd by remember(interactionKey){mutableStateOf<LabeledAction?>(null)}
+    fun actionFor(offset:Float)=if((offset>0f)!=rtl)sessionStart else sessionEnd
+    fun shown()=if(held)raw else settle.value
     val actions=listOfNotNull(swipeStart,swipeEnd).filter{it.enabled}
     val swipe=if(enabled&&actions.isNotEmpty())Modifier.pointerInput(interactionKey,rtl,swipeStart?.enabled,swipeEnd?.enabled) {
-        var start:LabeledAction?=null
-        var end:LabeledAction?=null
+        var fresh=0f
         var armed=false
-        fun action()=if((raw>0f)!=rtl)start else end
+        fun finish(commit:Boolean){
+            val visible=shown()
+            val action=actionFor(raw)
+            val fire=commit&&armed&&latestEnabled&&latestKey==interactionKey&&action?.enabled==true&&action==actionFor(fresh)
+            held=false;raw=0f;fresh=0f;armed=false
+            if(fire)action?.onClick()
+            scope.launch(start=CoroutineStart.UNDISPATCHED){settle.snapTo(visible);settle.animateTo(0f,spec)}
+        }
         try {
             detectHorizontalDragGestures(onDragStart={
-                start=latestStart;end=latestEnd;raw=0f;held=true;armed=false
+                sessionStart=latestStart;sessionEnd=latestEnd;raw=settle.value;fresh=0f;held=true;armed=false
+                scope.launch(start=CoroutineStart.UNDISPATCHED){settle.stop()}
             },onHorizontalDrag={change,delta->
-                change.consume()
-                raw+=delta
-                if(action()?.enabled!=true)raw=0f
-                val crossed=abs(raw)>=64.dp.toPx()
+                change.consume();raw+=delta;fresh+=delta
+                if(actionFor(raw)?.enabled!=true)raw=0f
+                val crossed=abs(fresh)>=64.dp.toPx()&&actionFor(fresh)?.enabled==true&&actionFor(fresh)==actionFor(raw)
                 if(crossed&&!armed)haptic(UiHaptic.Threshold)
                 armed=crossed
-            },onDragEnd={
-                val commit=action()
-                val fire=armed&&latestEnabled&&latestKey==interactionKey&&commit?.enabled==true
-                held=false;raw=0f;armed=false
-                if(fire)commit?.onClick()
-            },onDragCancel={held=false;raw=0f;armed=false})
-        } finally {held=false;raw=0f}
+            },onDragEnd={finish(true)},onDragCancel={finish(false)})
+        } finally {if(held)finish(false)}
     }else Modifier
     val fill=if(selected==true)c.raised else c.surface
     Box(modifier.fillMaxWidth().clip(shape).then(swipe)) {
-        val translation=if(held)raw else settled
-        val action=if((translation>0)!=rtl)swipeStart else swipeEnd
+        val translation=shown()
+        val action=actionFor(translation)
         if(abs(translation)>1f&&action!=null)
             Box(Modifier.matchParentSize().background(c.selected).padding(horizontal=16.dp),
                 contentAlignment=if(translation>0)AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight) {
@@ -131,7 +140,10 @@ internal fun NothingTransport(playing:Boolean,label:String,onToggle:()->Unit,mod
     val c=Modemade.tokens.colors
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
-            val inline=maxWidth >= 272.dp
+            val outerCount=listOfNotNull(leading,trailing).size
+            val centralCount=1+listOfNotNull(before,after).size
+            val count=outerCount+centralCount
+            val inline=maxWidth >= 76.dp+48.dp*(count-1)+8.dp*(count-1)
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(inline)leading?.let{NothingAction(it,UiSymbol.Shuffle,enabled=enabled)}

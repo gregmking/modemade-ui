@@ -7,7 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -68,8 +68,7 @@ internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTok
 
 @Composable
 private fun wallpaperAccent(dark: Boolean): Color {
-    val context = LocalContext.current
-    return Color(context.getColor(if(dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_800))
+    return colorResource(if(dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_800)
 }
 
 @Composable

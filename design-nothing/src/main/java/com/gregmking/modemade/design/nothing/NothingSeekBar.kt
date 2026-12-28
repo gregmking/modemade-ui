@@ -16,10 +16,10 @@ import com.gregmking.modemade.design.api.*
 @Composable
 internal fun NothingSeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
     positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-    onPreviewChange:((Float?)->Unit)?,onTouchChange:((Boolean)->Unit)?) {
+    onPreviewChange:((Float?)->Unit)?,onTouchChange:((Boolean)->Unit)?, onContinuousChange:((Float)->Unit)?=null) {
     val inset=12.dp
     val c=Modemade.tokens.colors
-    val interaction=rememberSeekInteraction(position,label,onCommit,enabled,positionLabel,inset,interactionKey,onPreviewChange,onTouchChange)
+    val interaction=rememberSeekInteraction(position,label,onCommit,enabled,positionLabel,inset,interactionKey,onPreviewChange,onTouchChange,onContinuousChange)
     val validMarks=remember(marks){marks.mapNotNull(::normalizedProgress)}
     val validHighlights=remember(highlights){highlights.mapNotNull(::normalizedSeekRange)}
     Box(modifier.fillMaxWidth().widthIn(min=48.dp).heightIn(min=48.dp).then(interaction.modifier)) {

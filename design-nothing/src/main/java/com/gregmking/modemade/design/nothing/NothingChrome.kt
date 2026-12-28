@@ -36,7 +36,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
     modifier:Modifier,navigationLayout:NavigationLayout, actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,
     header:UiSlot?,content:UiSlot) {
     val c=Modemade.tokens.colors
-    BoxWithConstraints(modifier.fillMaxSize().background(c.page).safeDrawingPadding()) {
+    BoxWithConstraints(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
         val rail=destinations.isNotEmpty()&&(navigationLayout==NavigationLayout.Rail||
             navigationLayout==NavigationLayout.Auto&&maxWidth>=600.dp)
         Column(Modifier.fillMaxSize()) {
@@ -51,7 +51,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if(rail)Box(Modifier.width(92.dp).fillMaxHeight().padding(start=8.dp,end=4.dp),contentAlignment=Alignment.Center) {
                     Column(Modifier.shadow(2.dp,RoundedCornerShape(40.dp)).clip(RoundedCornerShape(40.dp))
-                        .background(c.surface).padding(6.dp).selectableGroup(),
+                        .background(c.surface).verticalScroll(rememberScrollState()).padding(6.dp).selectableGroup(),
                         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.fillMaxWidth()) }
                     }
@@ -79,7 +79,7 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
     val haptic=rememberUiHaptics()
     Column(modifier.heightIn(min=64.dp).clip(RoundedCornerShape(28.dp))
         .then(if(focused)Modifier.border(2.dp,c.onSurface,RoundedCornerShape(28.dp))else Modifier)
-        .selectable(selected,source,null,role=Role.Tab,onClick={haptic(UiHaptic.Select);onClick()})
+        .selectable(selected,source,null,role=Role.Tab,onClick={if(!selected){haptic(UiHaptic.Select);onClick()}})
         .padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
         Box(Modifier.size(40.dp).background(if(selected)c.selected else Color.Transparent,CircleShape),contentAlignment=Alignment.Center) {
             CompositionLocalProvider(LocalNothingInk provides if(selected)c.onSelected else c.onSurface) {
@@ -91,7 +91,7 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
 }
 @Composable
 internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,
-    modifier:Modifier,actions:UiSlot?,results:@Composable(()->Unit)->Unit) {
+    modifier:Modifier,actions:UiSlot?,results:@Composable (()->Unit)->Unit) {
     var expanded by remember { mutableStateOf(false) }
     val c=Modemade.tokens.colors
     Row(modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,

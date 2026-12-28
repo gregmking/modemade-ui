@@ -81,7 +81,8 @@ internal fun NothingAction(action: LabeledAction, fallback: UiSymbol? = null,
     NothingClickable(action.onClick,modifier,enabled&&action.enabled,
         fill=if(filled) c.selected else Color.Transparent, ink=if(filled) c.onSelected else c.onSurface,
         description=action.label) {
-        if(action.icon != null) action.icon.invoke()
+        val icon=action.icon
+        if(icon != null) icon()
         else if(fallback != null) NothingSymbol(fallback)
         else NothingText(action.label,Modifier.padding(horizontal=12.dp),TextRole.Label,align=TextAlign.Center)
     }
@@ -140,7 +141,7 @@ internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)
                     .heightIn(min=48.dp).clip(CircleShape).background(fill)
                     .then(if(focus) Modifier.border(2.dp,ink,CircleShape) else Modifier)
                     .then(if(pressed) Modifier.background(ink.copy(alpha=.12f)) else Modifier)
-                    .selectable(selected,source,null,role=Role.RadioButton,onClick={haptic(UiHaptic.Select);onSelect(i)})
+                    .selectable(selected,source,null,role=Role.RadioButton,onClick={if(!selected){haptic(UiHaptic.Select);onSelect(i)}})
                     .semantics { if(option.iconOnly) contentDescription=option.label }
                     .padding(horizontal=8.dp,vertical=8.dp),contentAlignment=Alignment.Center) {
                     CompositionLocalProvider(LocalNothingInk provides ink) {

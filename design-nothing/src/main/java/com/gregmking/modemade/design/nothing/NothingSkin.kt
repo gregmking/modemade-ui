@@ -15,8 +15,8 @@ import com.gregmking.modemade.design.api.*
 object NothingSkin:UiSkin {
     override val defaultDynamicColor=false
 
-    @Composable override fun Theme(mode:ThemeMode,dynamicColor:Boolean,content:@Composable(UiTokens)->Unit)=NothingTheme(mode,dynamicColor,content)
-    @Composable override fun ArtworkTheme(seed:Color?,dark:Boolean?,content:@Composable(UiTokens)->Unit)=NothingArtworkTheme(dark,content)
+    @Composable override fun Theme(mode:ThemeMode,dynamicColor:Boolean,content:@Composable (UiTokens)->Unit)=NothingTheme(mode,dynamicColor,content)
+    @Composable override fun ArtworkTheme(seed:Color?,dark:Boolean?,content:@Composable (UiTokens)->Unit)=NothingArtworkTheme(dark,content)
     @Composable override fun Scaffold(title:String,destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,
         modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,content:UiSlot)=
         NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,content)
@@ -45,7 +45,7 @@ object NothingSkin:UiSkin {
     @Composable override fun Dialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit)=
         NothingDialog(title,message,confirmLabel,dismissLabel,onConfirm,onDismiss)
     @Composable override fun Slider(value:Float,label:String,onValueChange:(Float)->Unit,modifier:Modifier,enabled:Boolean)=
-        NothingSeekBar({value},label,onValueChange,modifier,enabled,null,emptyList(),emptyList(),null,{it?.let(onValueChange)},null)
+        NothingSeekBar({value},label,onValueChange,modifier,enabled,null,emptyList(),emptyList(),null,null,null,onContinuousChange=onValueChange)
     @Composable override fun SeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
         positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
         onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?)=
@@ -65,5 +65,5 @@ object NothingSkin:UiSkin {
     @Composable override fun Choice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=NothingChoice(options,selectedIndex,onSelect,modifier)
     @Composable override fun ListGroup(modifier:Modifier,content:UiSlot){Column(modifier.fillMaxWidth()){content()}}
     @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,
-        actions:UiSlot?,results:@Composable(()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,results)
+        actions:UiSlot?,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,results)
 }

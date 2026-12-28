@@ -135,7 +135,10 @@ import java.text.DecimalFormat
  */
 /** Interactive, in-memory Earnest-style fixture. No podcast audio, downloads, network or backend. */
 @Composable
-internal fun PodcastsFixture(onExit: () -> Unit, nothing: Boolean = false) {
+internal fun PodcastsFixture(onExit: () -> Unit) = PodcastsFixture(onExit, nothing = false)
+
+@Composable
+internal fun PodcastsFixture(onExit: () -> Unit, nothing: Boolean) {
     val state = remember { PodcastFixtureState() }
     if (nothing) NothingPodcastsFixture(state, onExit) else MaterialPodcastsFixture(state, onExit)
 }
