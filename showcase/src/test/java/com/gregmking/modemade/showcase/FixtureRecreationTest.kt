@@ -1,10 +1,11 @@
 package com.gregmking.modemade.showcase
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -19,14 +20,19 @@ import org.robolectric.annotation.Config
 class FixtureRecreationTest {
     @get:Rule val rule = createAndroidComposeRule<ShowcaseActivity>()
 
-    @Test fun musicAndPodcastSessionsRetainAcrossRecreationAndResetOnExit() {
+    private fun settle() { rule.mainClock.advanceTimeBy(450L); rule.waitForIdle() }
+    private fun models() = ViewModelProvider(rule.activity)[ShowcaseFixtureModels::class.java]
+    private fun back() { rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle() }
+    private fun select(label: String) {
+        rule.onNodeWithText(label).assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+    }
+
+    @Test fun musicSessionRetainsAcrossRecreationAndResetsOnExit() {
         rule.mainClock.autoAdvance = false
-        fun settle() { rule.mainClock.advanceTimeBy(450L); rule.waitForIdle() }
-        fun models() = ViewModelProvider(rule.activity)[ShowcaseFixtureModels::class.java]
-        fun back() { rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle() }
         settle()
-        rule.onNodeWithText("Modemade Music").performClick()
-        settle()
+        select("Modemade Music")
+        rule.onNodeWithText("Field Notes").assertIsDisplayed()
         lateinit var music: MusicState
         rule.runOnIdle {
             music = models().music()
@@ -39,19 +45,28 @@ class FixtureRecreationTest {
         rule.activityRule.scenario.recreate()
         settle()
         rule.runOnIdle {
-            assertSame(music, models().music())
-            assertEquals(MusicRoute.Album(0), music.route)
-            assertEquals(5, music.current)
-            assertEquals(listOf(4, 3), music.queue.toList())
+            val retained = models().music()
+            assertSame(music, retained)
+            assertEquals(MusicRoute.Album(0), retained.route)
+            assertEquals(5, retained.current)
+            assertEquals(listOf(4, 3), retained.queue.toList())
         }
         back(); back()
-        rule.onNodeWithText("Modemade Music").assertIsDisplayed().performClick()
-        settle()
-        rule.runOnIdle { assertNotSame(music, models().music()) }
-        back()
+        select("Modemade Music")
+        rule.onNodeWithText("Field Notes").assertIsDisplayed()
+        rule.runOnIdle {
+            val reset = models().music()
+            assertNotSame(music, reset)
+            assertEquals(1, reset.current)
+            assertEquals(null, reset.route)
+        }
+    }
 
-        rule.onNodeWithText("Modemade Podcasts").performClick()
+    @Test fun podcastSessionRetainsAcrossRecreationAndResetsOnExit() {
+        rule.mainClock.autoAdvance = false
         settle()
+        select("Modemade Podcasts")
+        rule.onNodeWithText("Paper Trail").assertIsDisplayed()
         lateinit var podcasts: PodcastFixtureState
         rule.runOnIdle {
             podcasts = models().podcasts()
@@ -64,14 +79,20 @@ class FixtureRecreationTest {
         rule.activityRule.scenario.recreate()
         settle()
         rule.runOnIdle {
-            assertSame(podcasts, models().podcasts())
-            assertEquals(PodcastFixturePage(PodcastFixturePageKind.Show, 0), podcasts.page)
-            assertEquals(3, podcasts.current)
-            assertEquals(listOf(2, 4), podcasts.queue.toList())
+            val retained = models().podcasts()
+            assertSame(podcasts, retained)
+            assertEquals(PodcastFixturePage(PodcastFixturePageKind.Show, 0), retained.page)
+            assertEquals(3, retained.current)
+            assertEquals(listOf(2, 4), retained.queue.toList())
         }
         back(); back(); back()
-        rule.onNodeWithText("Modemade Podcasts").assertIsDisplayed().performClick()
-        settle()
-        rule.runOnIdle { assertNotSame(podcasts, models().podcasts()) }
+        select("Modemade Podcasts")
+        rule.onNodeWithText("Paper Trail").assertIsDisplayed()
+        rule.runOnIdle {
+            val reset = models().podcasts()
+            assertNotSame(podcasts, reset)
+            assertEquals(0, reset.current)
+            assertEquals(null, reset.page)
+        }
     }
 }

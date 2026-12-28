@@ -165,6 +165,37 @@ open class CoreLifecycleTest {
     }
 
     @Test
+    fun materialRowRemainsArmedUntilFreshReattachThreshold() {
+        if (skin != MaterialSkin) return // Nothing deliberately uses a non-magnetic threshold.
+        var commits = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppListRow("Hysteresis row", onClick = {},
+                    swipeStart = LabeledAction("Start", { commits++ }),
+                    swipeEnd = LabeledAction("End", { commits++ }))
+            }
+        }
+        val row = rule.onNodeWithText("Hysteresis row")
+        for ((index, direction) in listOf(1f, -1f).withIndex()) {
+            row.performTouchInput {
+                down(center)
+                moveTo(center + Offset(direction * width * .24f, 0f))
+                // 49dp on this fixture before touch slop: below detach, above reattach.
+                moveTo(center + Offset(direction * width * .12f, 0f))
+                up()
+            }
+            rule.runOnIdle { assertEquals(index + 1, commits) }
+            row.performTouchInput {
+                down(center)
+                moveTo(center + Offset(direction * width * .24f, 0f))
+                moveTo(center + Offset(direction * width * .04f, 0f))
+                up()
+            }
+            rule.runOnIdle { assertEquals(index + 1, commits) }
+        }
+    }
+
+    @Test
     fun rowDetachmentAndReattachmentEmitSeparateMaterialCues() {
         val events = mutableListOf<UiHaptic>()
         var commits = 0

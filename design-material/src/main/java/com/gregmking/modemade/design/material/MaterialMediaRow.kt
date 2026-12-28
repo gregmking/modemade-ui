@@ -72,6 +72,11 @@ import kotlin.math.sign
 internal object MagneticPhysics {
     fun detached(was: Boolean, magnitude: Float, detach: Float, reattach: Float) =
         magnitude >= if (was) reattach else detach
+    fun freshArmed(wasArmed: Boolean, previousFresh: Float, fresh: Float, raw: Float,
+        visuallyDetached: Boolean, detach: Float, reattach: Float): Boolean =
+        visuallyDetached && sign(fresh) == sign(raw) &&
+            detached(wasArmed && sign(previousFresh) == sign(fresh), abs(fresh), detach, reattach)
+
     fun translation(raw: Float, detached: Boolean) = raw * if (detached) 1f else 0.5f
     fun resumeSwipe(offset: Float, detach: Float): Pair<Float, Boolean> {
         val wasDetached = abs(offset) >= detach * 0.5f
@@ -241,10 +246,12 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
                     change.consume()
                     val old = MagneticPhysics.translation(raw, detached)
                     raw += delta
+                    val previousFresh = fresh
                     fresh += delta
                     if (actionFor(raw)?.enabled != true) raw = 0f
                     val nextDetached = MagneticPhysics.detached(detached, abs(raw), detachPx, reattachPx)
-                    armed = nextDetached && abs(fresh) >= detachPx && sign(fresh) == sign(raw) && actionFor(fresh)?.enabled == true
+                    armed = actionFor(fresh)?.enabled == true &&
+                        MagneticPhysics.freshArmed(armed, previousFresh, fresh, raw, nextDetached, detachPx, reattachPx)
                     val target = MagneticPhysics.translation(raw, nextDetached)
                     if (nextDetached != detached) {
                         haptic(if (nextDetached) UiHaptic.Detach else UiHaptic.Reattach)
