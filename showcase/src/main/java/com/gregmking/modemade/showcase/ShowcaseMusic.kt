@@ -2,6 +2,7 @@
 
 package com.gregmking.modemade.showcase
 
+import com.gregmking.modemade.design.api.libraryPaneWidth
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -111,9 +112,10 @@ internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: M
             accessory = { MusicMiniPlayer(state) },
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                if (route != null && maxWidth >= 736.dp && maxHeight >= 480.dp) {
+                val pane = libraryPaneWidth(maxWidth, maxHeight, LocalDensity.current.fontScale)
+                if (route != null && pane != null) {
                     Row(Modifier.fillMaxSize()) {
-                        Box(Modifier.width(350.dp).fillMaxHeight()) { MusicLibrary(state) }
+                        Box(Modifier.width(pane).fillMaxHeight()) { MusicLibrary(state) }
                         VerticalDivider()
                         Box(Modifier.weight(1f).fillMaxHeight()) { MusicDetail(route, state) }
                     }

@@ -32,3 +32,7 @@ pixel-podcasts-show-detail-dark.png
 pixel-podcasts-shows-dark.png
 pixel-podcasts-shows-expanded-light.png
 pixel-podcasts-shows-large-text.png
+nothing-music-folded.png
+nothing-music-unfolded.png
+pixel-music-folded.png
+pixel-music-unfolded.png
