@@ -93,8 +93,10 @@ class ShowcaseActivity : ComponentActivity() {
 
 /** Retain one fixture session across configuration changes only. Exiting deliberately discards it. */
 internal class ShowcaseFixtureModels : ViewModel() {
-    private var musicState: MusicState? = null
-    private var podcastState: PodcastFixtureState? = null
+    var musicState: MusicState? = null
+        private set
+    var podcastState: PodcastFixtureState? = null
+        private set
 
     fun music(): MusicState = musicState ?: MusicState().also { musicState = it }
     fun podcasts(): PodcastFixtureState = podcastState ?: PodcastFixtureState().also { podcastState = it }
