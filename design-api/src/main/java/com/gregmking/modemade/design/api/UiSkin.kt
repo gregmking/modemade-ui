@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,11 +31,14 @@ enum class UiSymbol {
     Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, Output,
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
+    Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
 data class NavDestination(val label: String, val icon: UiSlot, val selectedIcon: UiSlot? = null)
-data class LabeledAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true, val icon: UiSlot? = null)
+/** [removes]: as a row swipe, takes the row out of its list, so the row leaves before the action runs. */
+data class LabeledAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true, val icon: UiSlot? = null,
+    val removes: Boolean = false)
 data class Choice(val label: String, val icon: UiSlot? = null, val iconOnly: Boolean = false)
 
 data class SeekRange(val start: Float, val end: Float)
@@ -61,6 +66,7 @@ interface UiSkin {
         accessory: UiSlot?,
         showHeader: Boolean,
         header: UiSlot?,
+        contentBehindDock: Boolean,
         content: UiSlot,
     )
 
@@ -126,6 +132,7 @@ interface UiSkin {
         interactionKey: Any?,
         titleMatchRanges: List<IntRange> = emptyList(),
         subtitleMatchRanges: List<IntRange> = emptyList(),
+        onLongClickLabel: String? = null,
     )
 
     @Composable
@@ -198,6 +205,7 @@ interface UiSkin {
         previous: LabeledAction?,
         next: LabeledAction?,
         interactionKey: Any?,
+        toggleEnabled: Boolean,
     )
 
     @Composable
@@ -227,6 +235,7 @@ interface UiSkin {
         symbol: UiSymbol,
         description: String?,
         modifier: Modifier,
+        tint: Color,
     )
 
     @Composable
@@ -249,6 +258,23 @@ interface UiSkin {
         modifier: Modifier,
         content: UiSlot,
     )
+
+    /** Just the switch. A null [onCheckedChange] draws it inside a row that does the toggling. */
+    @Composable
+    fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier, enabled: Boolean)
+
+    @Composable
+    fun Panel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp, content: @Composable ColumnScope.() -> Unit)
+
+    @Composable
+    fun TextField(
+        state: TextFieldState, label: String, modifier: Modifier, secret: Boolean, error: String?,
+        keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean,
+    )
+
+    /** Lets the grouped rows of a lazy list respond to each other's swipes. Draws nothing. */
+    @Composable
+    fun RowStack(content: UiSlot)
 
     @Composable
     fun SearchBar(

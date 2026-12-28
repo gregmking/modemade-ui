@@ -1,5 +1,8 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,8 +22,10 @@ fun AppScaffold(
     accessory: UiSlot? = null,
     showHeader: Boolean = true,
     header: UiSlot? = null,
+    /** The caller pads its pages by [LocalDockPadding], so a skin may let them show through its dock. */
+    contentBehindDock: Boolean = false,
     content: UiSlot,
-) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, content)
+) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, contentBehindDock, content)
 
 @Composable
 fun AppSurface(
@@ -85,7 +90,8 @@ fun AppListRow(
     interactionKey: Any? = null,
     titleMatchRanges: List<IntRange> = emptyList(),
     subtitleMatchRanges: List<IntRange> = emptyList(),
-) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges)
+    onLongClickLabel: String? = null,
+) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel)
 
 @Composable
 fun AppMediaTile(
@@ -162,7 +168,8 @@ fun AppMiniPlayer(
     previous: LabeledAction? = null,
     next: LabeledAction? = null,
     interactionKey: Any? = null,
-) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey)
+    toggleEnabled: Boolean = true,
+) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled)
 
 /** Optional before/after actions default to previous/next glyphs. Leading/trailing are independent supplemental modes (e.g. speed/queue), labels/icons caller-supplied. Time-based transport chronology is LTR even in RTL. */
 @Composable
@@ -192,7 +199,8 @@ fun AppSymbol(
     symbol: UiSymbol,
     description: String? = null,
     modifier: Modifier = Modifier,
-) = Modemade.skin.Symbol(symbol, description, modifier)
+    tint: Color = Color.Unspecified,
+) = Modemade.skin.Symbol(symbol, description, modifier, tint)
 
 /** Two related actions, primary and optional secondary; skin may use a connected pair or a responsive stacked arrangement. */
 @Composable
@@ -218,6 +226,13 @@ fun AppListGroup(
     content: UiSlot,
 ) = Modemade.skin.ListGroup(modifier, content)
 
+/**
+ * Wrap a LazyColumn of grouped rows in this so that neighbours respond to a swipe, as they do
+ * inside [AppListGroup]. Rows are matched by their GroupPosition.
+ */
+@Composable
+fun AppRowStack(content: UiSlot) = Modemade.skin.RowStack(content)
+
 /** Caller owns text field and search results. Skin owns search input and expanded presentation; result slot receives a close callback. No network or routing. */
 @Composable
 fun AppSearchBar(
@@ -231,3 +246,32 @@ fun AppSearchBar(
     openRequest: Long = 0L,
     results: @Composable (onClose: () -> Unit) -> Unit,
 ) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, results)
+
+/** Only the switch: pass a null [onCheckedChange] when the row around it toggles, so it isn't a second target. */
+@Composable
+fun AppSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    Modemade.skin.Switch(checked, onCheckedChange, modifier, enabled)
+
+/**
+ * A panel from the bottom edge for lists and choices; use [AppDialog] for a short question. It
+ * follows the finger, and closes by drag, Back, or a tap outside. [closeLabel] says so aloud.
+ */
+@Composable
+fun AppPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp = 640.dp, content: @Composable ColumnScope.() -> Unit) =
+    Modemade.skin.Panel(onDismiss, closeLabel, maxWidth, content)
+
+/**
+ * One line of text with a visible [label]. [secret] hides it and keeps it out of suggestions.
+ * [error] is shown under the field and read out. Put autofill semantics on [modifier].
+ */
+@Composable
+fun AppTextField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    secret: Boolean = false,
+    error: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: (() -> Unit)? = null,
+    enabled: Boolean = true,
+) = Modemade.skin.TextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled)

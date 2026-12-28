@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -50,6 +54,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -58,13 +63,17 @@ import com.gregmking.modemade.design.api.ArtworkShape
 import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
+import com.gregmking.modemade.design.api.Release
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.releaseOf
+import com.gregmking.modemade.design.api.rememberDragVelocity
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.longOnlyClick
 import com.gregmking.modemade.design.api.highlightedMatches
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
@@ -90,12 +99,27 @@ internal object MagneticPhysics {
 @Stable
 private class MaterialStack {
     var index by mutableIntStateOf(-1)
+    /** Groups of another size in the same list aren't neighbours, whatever their index. */
+    var count by mutableIntStateOf(0)
     var offset by mutableFloatStateOf(0f)
     var detached by mutableStateOf(false)
-    fun clear(row: Int) { if (index == row) { index = -1; offset = 0f; detached = false } }
+    fun holds(row: GroupPosition, away: Int = 0) = index == row.index + away && count == row.count
+    fun set(row: GroupPosition, offset: Float, detached: Boolean) {
+        index = row.index; count = row.count; this.offset = offset; this.detached = detached
+    }
+    fun clear(row: GroupPosition) { if (holds(row)) { index = -1; offset = 0f; detached = false } }
+    /** Checks who is near before reading the offset, so rows further away don't follow the drag. */
+    fun pullOn(row: GroupPosition): Float =
+        if (detached || count != row.count || abs(index - row.index) != 1) 0f
+        else MagneticPhysics.neighbor(index, offset, false, row.index)
 }
 
 private val LocalStack = staticCompositionLocalOf<MaterialStack?> { null }
+
+@Composable
+internal fun MaterialRowStack(content: UiSlot) {
+    CompositionLocalProvider(LocalStack provides remember { MaterialStack() }, content = content)
+}
 
 @Composable
 internal fun MaterialListGroup(modifier: Modifier, content: UiSlot) {
@@ -112,14 +136,14 @@ internal fun MaterialMediaRow(
     selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
     position: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape, overline: String?, trailingText: String?,
     current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
-    titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>,
+    titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?,
 ) {
     val colors = Modemade.tokens.colors
     val stack = LocalStack.current ?: remember { MaterialStack() }
-    val row = position.index
-    val detached = stack.index == row && stack.detached
-    val topExposed = position.index == 0 || detached || (stack.detached && stack.index == row - 1)
-    val bottomExposed = position.index == position.count - 1 || detached || (stack.detached && stack.index == row + 1)
+    val topExposed by remember(stack, position) { derivedStateOf {
+        position.index == 0 || stack.detached && (stack.holds(position) || stack.holds(position, -1)) } }
+    val bottomExposed by remember(stack, position) { derivedStateOf {
+        position.index == position.count - 1 || stack.detached && (stack.holds(position) || stack.holds(position, 1)) } }
     val top by animateDpAsState(if (topExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-top")
     val bottom by animateDpAsState(if (bottomExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-bottom")
     val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
@@ -139,8 +163,8 @@ internal fun MaterialMediaRow(
         Surface(shape = shape, color = fill, contentColor = if (selected == true) colors.onSelected else colors.onSurface) {
             Row(
                 Modifier.fillMaxWidth().then(
-                    if (onClick != null) Modifier.combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-                    else Modifier.longOnlyClick(enabled, onLongClick),
+                    if (onClick != null) Modifier.combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick)
+                    else Modifier.longOnlyClick(enabled, onLongClick, onLongClickLabel),
                 ).semantics {
                     selected?.let { this.selected = it }
                     rowDescription?.let { this.stateDescription = it }
@@ -148,6 +172,7 @@ internal fun MaterialMediaRow(
                         CustomAccessibilityAction(action.label) { action.onClick(); true }
                     }
                 }.heightIn(min = if (artwork != null) maxOf(56.dp, artworkSize + 16.dp) else 56.dp)
+                    .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = if (supportingContent != null) Alignment.Top else Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -159,7 +184,7 @@ internal fun MaterialMediaRow(
                         it()
                         if (current) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.52f)), contentAlignment = Alignment.Center) {
                             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) {
-                                MaterialSymbol(if (playing) UiSymbol.Equalizer else UiSymbol.Pause, modifier = Modifier.size(24.dp))
+                                MaterialPlayingBars(playing, Modifier.size(20.dp))
                             }
                         }
                     }
@@ -179,24 +204,30 @@ internal fun MaterialMediaRow(
                 if (liked) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides visibleOn(fill, listOf(colors.accent, colors.onSurface))) {
                     MaterialSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp))
                 }
-                trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText) }
+                trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText,
+                    // One width for every time, so the hearts beside them line up.
+                    textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 40.dp)) }
                 trailing?.invoke()
             }
         }
     }
-    MaterialMagneticRow(stack, row, shape, modifier, enabled, swipeStart, swipeEnd, interactionKey, rowContent)
+    MaterialMagneticRow(stack, position, shape, modifier, enabled, swipeStart, swipeEnd, interactionKey, rowContent)
 }
 
 @Composable
-private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.compose.ui.graphics.Shape,
+private fun MaterialMagneticRow(stack: MaterialStack, row: GroupPosition, shape: androidx.compose.ui.graphics.Shape,
     modifier: Modifier, enabled: Boolean, start: LabeledAction?, end: LabeledAction?, interactionKey: Any?, content: UiSlot) {
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val detachPx = with(density) { 64.dp.toPx() }
     val reattachPx = with(density) { 32.dp.toPx() }
+    val flingPx = with(density) { 800.dp.toPx() }
+    val velocity = rememberDragVelocity()
+    var widthPx by remember { mutableFloatStateOf(1f) }
     val scope = rememberCoroutineScope()
     val haptic by rememberUpdatedState(rememberUiHaptics())
     val spec = MaterialMotion.component<Float>()
+    val leave = MaterialMotion.fade<Float>()
     val latestStart by rememberUpdatedState(start)
     val latestEnd by rememberUpdatedState(end)
     val latestEnabled by rememberUpdatedState(enabled)
@@ -208,38 +239,74 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
     var detached by remember { mutableStateOf(false) }
     var armed by remember { mutableStateOf(false) }
     var fresh by remember { mutableFloatStateOf(0f) }
+    var leaving by remember { mutableStateOf(false) }
     val settle = remember { Animatable(0f) }
     val snap = remember { Animatable(0f) }
     fun actionFor(offset: Float) = if ((offset > 0f) != rtl) {
         if (active) sessionStart else latestStart
     } else if (active) sessionEnd else latestEnd
     fun live(): Float = if (active) MagneticPhysics.translation(raw, detached) + snap.value else settle.value
-    val neighbor by animateFloatAsState(MagneticPhysics.neighbor(stack.index, stack.offset, stack.detached, row),
-        spec, label = "row-neighbor")
+    val pull by remember(stack, row) { derivedStateOf { stack.pullOn(row) } }
+    val neighbor = animateFloatAsState(pull, spec, label = "row-neighbor")
     fun finish(commit: Boolean) {
         val shown = live()
         val action = actionFor(raw)
-        val act = commit && detached && armed && sign(fresh) == sign(raw) && latestEnabled && latestKey == interactionKey && action?.enabled == true
+        val toward = sign(raw)
+        val speed = if (commit) velocity.x else 0f
+        val release = if (sign(fresh) == toward) releaseOf(fresh, speed, flingPx) else Release.Settled
+        val pulled = detached && armed && sign(fresh) == toward && release != Release.FlungBack
+        val act = commit && (pulled || release == Release.FlungOut) && latestEnabled && latestKey == interactionKey && action?.enabled == true
+        if (act && !detached) haptic(UiHaptic.Detach)
         active = false
-        detached = false
         armed = false
         raw = 0f
         fresh = 0f
+        if (act && action.removes) {
+            leaving = true
+            detached = true
+            stack.set(row, shown, true)
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    snap.stop(); snap.snapTo(0f)
+                    settle.snapTo(shown)
+                    settle.animateTo(toward * widthPx, leave, initialVelocity = speed)
+                    // The list may have moved on during the flight; only this item may be removed.
+                    if (latestKey == interactionKey) {
+                        (if ((toward > 0f) != rtl) latestStart else latestEnd)?.takeIf { it.enabled && it.removes }?.onClick()
+                        // Normally the row is gone by now. If it was refused, bring it back.
+                        delay(500)
+                    }
+                    detached = false
+                    stack.clear(row)
+                    settle.animateTo(0f, spec)
+                } finally { leaving = false }
+            }
+            return
+        }
+        detached = false
         stack.clear(row)
-        if (act) action?.onClick()
+        if (act) action.onClick()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             snap.stop(); snap.snapTo(0f)
             settle.snapTo(shown)
-            settle.animateTo(0f, spec)
+            settle.animateTo(0f, spec, initialVelocity = speed)
         }
+    }
+    // A row reused for another item starts in place.
+    LaunchedEffect(interactionKey) {
+        if (leaving) { settle.snapTo(0f); detached = false; stack.clear(row) }
     }
     DisposableEffect(stack, row) { onDispose { stack.clear(row) } }
     val swipeEnabled = enabled && (start?.enabled == true || end?.enabled == true)
-    var box = modifier.fillMaxWidth()
+    var ignored by remember { mutableStateOf(false) }
+    var box = modifier.fillMaxWidth().onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+    if (swipeEnabled) box = box.then(velocity.modifier)
     if (swipeEnabled) box = box.pointerInput(stack, row, rtl, start?.enabled, end?.enabled, interactionKey) {
         try {
             detectHorizontalDragGestures(
-                onDragStart = {
+                onDragStart = start@{
+                    ignored = leaving
+                    if (ignored) return@start
                     sessionStart = latestStart; sessionEnd = latestEnd
                     val (initialRaw, initiallyDetached) = MagneticPhysics.resumeSwipe(settle.value, detachPx)
                     raw = initialRaw
@@ -248,10 +315,11 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
                     fresh = 0f
                     active = true
                     scope.launch(start = CoroutineStart.UNDISPATCHED) { settle.stop(); snap.snapTo(0f) }
-                    stack.index = row; stack.offset = settle.value; stack.detached = initiallyDetached
+                    stack.set(row, settle.value, initiallyDetached)
                 },
-                onHorizontalDrag = { change, delta ->
+                onHorizontalDrag = drag@{ change, delta ->
                     change.consume()
+                    if (ignored) return@drag
                     val old = MagneticPhysics.translation(raw, detached)
                     raw += delta
                     val previousFresh = fresh
@@ -267,26 +335,32 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
                         scope.launch(start = CoroutineStart.UNDISPATCHED) { snap.snapTo(jump); snap.animateTo(0f, spec) }
                     }
                     detached = nextDetached
-                    stack.index = row; stack.offset = target; stack.detached = detached
+                    stack.set(row, target, detached)
                 },
-                onDragEnd = { finish(true) },
-                onDragCancel = { finish(false) },
+                onDragEnd = { if (active) finish(true) },
+                onDragCancel = { if (active) finish(false) },
             )
         } finally {
             if (active) finish(false)
         }
     }
+    // Which side shows, not how far: only a change of side recomposes the row during a drag.
+    val side by remember { derivedStateOf { live().let { if (abs(it) > 1f) sign(it) else 0f } } }
     Box(box.clip(shape)) {
-        val offset = live()
-        val action = actionFor(offset)
-        if (abs(offset) > 1f && action != null) Box(
-            Modifier.matchParentSize().background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 24.dp),
-            contentAlignment = if (offset > 0) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight,
-        ) {
-            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
-                action.icon?.invoke() ?: Text(action.label)
+        val action = if (side == 0f) null else actionFor(side)
+        if (action != null) {
+            val scheme = MaterialTheme.colorScheme
+            Box(
+                Modifier.matchParentSize().graphicsLayer { alpha = (abs(live()) / (detachPx * 0.45f)).coerceIn(0f, 1f) }
+                    .background(if (action.removes) scheme.errorContainer else scheme.secondaryContainer).padding(horizontal = 24.dp),
+                contentAlignment = if (side > 0) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight,
+            ) {
+                CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides
+                    if (action.removes) scheme.onErrorContainer else scheme.onSecondaryContainer) {
+                    action.icon?.invoke() ?: Text(action.label)
+                }
             }
         }
-        Box(Modifier.fillMaxWidth().graphicsLayer { translationX = live() + neighbor }) { content() }
+        Box(Modifier.fillMaxWidth().graphicsLayer { translationX = live() + neighbor.value }) { content() }
     }
 }

@@ -61,4 +61,8 @@ Upstream's [exact LICENSE](https://github.com/lucide-icons/lucide/blob/d12716834
 | PlaylistsAdd | `icons/list-plus.svg` | `96fae02cc713f1ac111ca9454bf27859546d654c` | `modemade_n_list_plus` |
 | Equalizer | `icons/audio-lines.svg` | `bb80d6e56f9bcf32695ee6eca79a870b8fea5e0c` | `modemade_n_audio_lines` |
 
-Static validation: all 54 neutral symbols are exhaustively mapped to 47 vectors. All vector XMLs parsed successfully; every one of the 131 paths parsed as non-empty SVG geometry within 24×24 viewport including stroke bounds. Android compilation/rendering and contrast checks are part of the integrated showcase, not claimed from this static validation alone.
+## Original drawings
+
+These are simple Modemade shapes in the same 24×24 grid and 1.65 stroke, not taken from Lucide: Remove (`modemade_n_minus`), Muted (`modemade_n_muted`), Share (`modemade_n_share`), Delete (`modemade_n_delete`), OpenLink (`modemade_n_open_link`), QueueRemove (`modemade_n_list_remove`), DragHandle (`modemade_n_drag`), Refresh (`modemade_n_refresh`), Fullscreen (`modemade_n_fullscreen`), FullscreenExit (`modemade_n_fullscreen_exit`). Muted and QueueRemove reuse the outlines of the Lucide `volume-2` and `list-plus` files above, so the Lucide notice covers those two.
+
+Static validation: at the time of the Lucide import, 54 neutral symbols mapped to 47 vectors. All vector XMLs parsed successfully; every one of the 131 paths parsed as non-empty SVG geometry within 24×24 viewport including stroke bounds. Android compilation/rendering and contrast checks are part of the integrated showcase, not claimed from this static validation alone.

@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -112,7 +114,7 @@ object MaterialSkin : UiSkin {
     override fun Scaffold(
         title: String, destinations: List<NavDestination>, selectedIndex: Int,
         onNavigate: (Int) -> Unit, modifier: Modifier, navigationLayout: NavigationLayout,
-        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, content: UiSlot,
+        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, contentBehindDock: Boolean, content: UiSlot,
     ) {
         val colors = Modemade.tokens.colors
         val adaptiveWide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -246,7 +248,7 @@ object MaterialSkin : UiSkin {
         ) {
             Column(Modifier.weight(1f)) {
                 M3Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f))
-                detail?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                detail?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f)) }
             }
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)
         }
@@ -258,9 +260,9 @@ object MaterialSkin : UiSkin {
         groupPosition: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape,
         overline: String?, trailingText: String?, current: Boolean, playing: Boolean, liked: Boolean,
         swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
-        titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>) {
+        titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?) {
         MaterialMediaRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick,
-            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges)
+            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel)
     }
 
     @Composable
@@ -323,8 +325,8 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun MiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
         openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
-        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?) {
-        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey)
+        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean) {
+        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled)
     }
 
     @Composable
@@ -346,7 +348,7 @@ object MaterialSkin : UiSkin {
         }
     }
     @Composable
-    override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier) = MaterialSymbol(symbol, description, modifier)
+    override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier, tint: Color) = MaterialSymbol(symbol, description, modifier, tint)
 
     @Composable
     override fun ActionPair(primary: LabeledAction, secondary: LabeledAction?, modifier: Modifier) =
@@ -358,6 +360,22 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun ListGroup(modifier: Modifier, content: UiSlot) = MaterialListGroup(modifier, content)
+
+    @Composable
+    override fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier, enabled: Boolean) =
+        androidx.compose.material3.Switch(checked, onCheckedChange, modifier, enabled = enabled)
+
+    @Composable
+    override fun Panel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp, content: @Composable ColumnScope.() -> Unit) =
+        MaterialPanel(onDismiss, maxWidth, content)
+
+    @Composable
+    override fun TextField(state: TextFieldState, label: String, modifier: Modifier, secret: Boolean, error: String?,
+        keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean) =
+        MaterialTextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled)
+
+    @Composable
+    override fun RowStack(content: UiSlot) = MaterialRowStack(content)
 
     @Composable
     override fun SearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit,

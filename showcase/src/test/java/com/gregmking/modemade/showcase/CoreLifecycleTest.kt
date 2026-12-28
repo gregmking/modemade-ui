@@ -45,6 +45,11 @@ import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppListGroup
 import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppMiniPlayer
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.foundation.lazy.LazyColumn
+import com.gregmking.modemade.design.api.GroupPosition
+import com.gregmking.modemade.design.api.AppRowStack
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -267,6 +272,7 @@ open class CoreLifecycleTest {
             row.performTouchInput {
                 down(Offset(width * (0.5f - direction * 0.3f), center.y))
                 moveTo(Offset(width * (0.5f + direction * 0.15f), center.y))
+                advanceEventTime(200)
                 up()
             }
             rule.mainClock.advanceTimeByFrame()
@@ -275,7 +281,9 @@ open class CoreLifecycleTest {
             // Re-grab from the outward side, past touch slop but short of a fresh 64dp drag.
             row.performTouchInput {
                 down(Offset(width * (0.5f + direction * 0.12f), center.y))
+                // Held still before letting go: a flick would act on its own.
                 moveTo(Offset(width * (0.5f + direction * 0.24f), center.y))
+                advanceEventTime(200)
                 up()
             }
             rule.mainClock.advanceTimeByFrame()
@@ -315,6 +323,7 @@ open class CoreLifecycleTest {
                 moveTo(center + Offset(direction * width * .24f, 0f))
                 // 49dp on this fixture before touch slop: below detach, above reattach.
                 moveTo(center + Offset(direction * width * .12f, 0f))
+                advanceEventTime(200) // At rest: letting go isn't a flick back.
                 up()
             }
             rule.runOnIdle { assertEquals(index + 1, commits) }
@@ -425,12 +434,15 @@ open class CoreLifecycleTest {
                     next = LabeledAction("Next demo", { next++ }), previous = LabeledAction("Previous demo", { previous++ }, enabled = false), interactionKey = identity)
             }
         }
-        val card = rule.onNodeWithContentDescription("Open demo")
+        val card = rule.onNodeWithClickLabel("Open demo")
         card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)); cancel() }
         rule.runOnIdle { assertEquals(0, next); assertEquals(0, open) }
         rule.mainClock.autoAdvance = false
         card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)); up() }
         rule.mainClock.advanceTimeByFrame()
+        // The title leaves first, then the skip happens.
+        rule.runOnIdle { assertEquals(0, next) }
+        rule.mainClock.advanceTimeBy(250)
         rule.runOnIdle { assertEquals(1, next); assertEquals(0, open) }
         // Re-grab the moving text and pull slightly inward before the spring settles.
         card.performTouchInput { down(Offset(width * 0.4f, center.y)); moveTo(Offset(width * 0.55f, center.y)); up() }
@@ -449,6 +461,133 @@ open class CoreLifecycleTest {
         rule.runOnIdle { assertEquals(1, open) }
         card.performTouchInput { down(Offset(center.x, height * 0.9f)); moveTo(Offset(center.x, -height * 0.25f)); up() }
         rule.runOnIdle { assertEquals(2, open); assertEquals(1, next) }
+    }
+
+    /** A short push, let go while moving at about 1500dp a second. */
+    private fun androidx.compose.ui.test.TouchInjectionScope.flick(from: Offset, dp: Offset) {
+        down(from)
+        repeat(4) { moveBy(Offset(dp.x * density / 4, dp.y * density / 4), delayMillis = 8) }
+        up()
+    }
+
+    @Test
+    fun aShortFlickActsAndAFlickBackCancels() {
+        var commits = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppListRow("Flick row", onClick = {}, swipeStart = LabeledAction("Act", { commits++ }))
+            }
+        }
+        val row = rule.onNodeWithText("Flick row")
+        row.performTouchInput { flick(center, Offset(48f, 0f)) }
+        rule.runOnIdle { assertEquals(1, commits) }
+        row.performTouchInput {
+            down(Offset(width * .1f, center.y))
+            repeat(5) { moveBy(Offset(40f * density, 0f)) }
+            advanceEventTime(200)
+            repeat(4) { moveBy(Offset(-12f * density, 0f), delayMillis = 8) }
+            up()
+        }
+        rule.runOnIdle { assertEquals(1, commits) }
+    }
+
+    @Test
+    fun aRemovedRowLeavesBeforeItIsRemovedAndReturnsIfRefused() {
+        var removals = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppListRow("Leaving row", onClick = {}, swipeEnd = LabeledAction("Remove", { removals++ }, removes = true))
+            }
+        }
+        val row = rule.onNodeWithText("Leaving row", useUnmergedTree = true)
+        val home = row.fetchSemanticsNode().positionInRoot.x
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Leaving row").performTouchInput {
+            down(Offset(width * .9f, center.y)); moveTo(Offset(width * .2f, center.y)); up()
+        }
+        rule.mainClock.advanceTimeByFrame()
+        rule.runOnIdle { assertEquals(0, removals) }
+        var furthest = 0f
+        repeat(60) {
+            if (removals == 0) furthest = minOf(furthest, row.fetchSemanticsNode().positionInRoot.x - home)
+            rule.mainClock.advanceTimeByFrame()
+            rule.waitForIdle()
+        }
+        assertEquals(1, removals)
+        assertTrue("moved $furthest", furthest < -rule.onRoot().fetchSemanticsNode().size.width * .6f)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(1, removals)
+        assertEquals(home, row.fetchSemanticsNode().positionInRoot.x, 1f)
+    }
+
+    @Test
+    fun neighboursInALazyListFollowOnlyInTheMagneticSkin() {
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppRowStack {
+                    LazyColumn {
+                        items(4) { AppListRow("Row $it", onClick = {}, groupPosition = GroupPosition(it, 4),
+                            swipeStart = LabeledAction("Act", {})) }
+                        item { AppListRow("Other group", onClick = {}, groupPosition = GroupPosition(2, 3)) }
+                    }
+                }
+            }
+        }
+        fun x(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
+        val names = listOf("Row 0", "Row 2", "Row 3", "Other group")
+        val before = names.map(::x)
+        rule.onNodeWithText("Row 1").performTouchInput { down(center); moveBy(Offset(60f * density, 0f)) }
+        rule.waitForIdle()
+        val moved = names.map(::x).zip(before) { now, then -> now - then }
+        if (skin == MaterialSkin) { assertTrue("$moved", moved[0] > 2f && moved[1] > 2f) }
+        else assertEquals(listOf(0f, 0f), moved.take(2))
+        assertEquals(listOf(0f, 0f), moved.drop(2))
+        rule.onNodeWithText("Row 1").performTouchInput { cancel() }
+        rule.waitForIdle()
+        assertEquals(before, names.map(::x))
+    }
+
+    @Test
+    fun aFlickSkipsAndTheNextTitleComesInFromTheOtherSide() {
+        var title by mutableStateOf("First")
+        var open = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppMiniPlayer(title, null, {}, true, "Pause", "Open demo", {}, { open++ },
+                    next = LabeledAction("Next", { title = "Second" }), interactionKey = title)
+            }
+        }
+        fun x(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
+        val home = x("First")
+        val card = rule.onNodeWithClickLabel("Open demo")
+        rule.mainClock.autoAdvance = false
+        card.performTouchInput { flick(center, Offset(-48f, 0f)) }
+        var entered: Float? = null
+        repeat(40) {
+            rule.mainClock.advanceTimeByFrame(); rule.waitForIdle()
+            if (entered == null) rule.onAllNodesWithText("Second", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+                ?.let { if (it.positionInRoot.x != home) entered = it.positionInRoot.x - home }
+        }
+        assertEquals("Second", title)
+        assertTrue("entered from $entered", entered!! > 0f)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(home, x("Second"), 1f)
+        assertEquals(0, open)
+        card.performTouchInput { flick(center, Offset(0f, -24f)) }
+        rule.runOnIdle { assertEquals(1, open) }
+    }
+
+    @Test
+    fun theMiniPlayerIsNamedByWhatIsPlaying() {
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppMiniPlayer("Sample", "Artist", {}, false, "Play demo", "Open demo", {}, {})
+            }
+        }
+        rule.onNodeWithClickLabel("Open demo").assertTextContains("Sample").assertTextContains("Artist")
+            .assert(SemanticsMatcher.keyNotDefined(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription))
     }
 }
 

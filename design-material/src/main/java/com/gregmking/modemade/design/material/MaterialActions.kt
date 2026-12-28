@@ -54,11 +54,11 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
         val stack = LocalDensity.current.fontScale >= 1.3f || maxWidth < 300.dp
         if (stack || secondary == null) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button({ haptic(UiHaptic.Confirm); primary.onClick() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = primary.enabled) {
+                Button({ haptic(UiHaptic.Press); primary.onClick() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = primary.enabled) {
                     ActionContent(primary)
                 }
                 secondary?.let {
-                    FilledTonalButton({ haptic(UiHaptic.Confirm); it.onClick() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = it.enabled) {
+                    FilledTonalButton({ haptic(UiHaptic.Press); it.onClick() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = it.enabled) {
                         ActionContent(it)
                     }
                 }
@@ -71,10 +71,10 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
             val w1 by animateFloatAsState(1f + if (firstDown) 0.06f else if (secondDown) -0.06f else 0f, MaterialMotion.component(), label = "action-primary")
             val w2 by animateFloatAsState(1f + if (secondDown) 0.06f else if (firstDown) -0.06f else 0f, MaterialMotion.component(), label = "action-secondary")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = { haptic(UiHaptic.Confirm); primary.onClick() }, enabled = primary.enabled,
+                Button(onClick = { haptic(UiHaptic.Press); primary.onClick() }, enabled = primary.enabled,
                     shapes = ButtonShapes(RoundedCornerShape(28.dp, 8.dp, 8.dp, 28.dp), RoundedCornerShape(16.dp)),
                     interactionSource = first, modifier = Modifier.weight(w1).heightIn(min = 56.dp)) { ActionContent(primary) }
-                FilledTonalButton(onClick = { haptic(UiHaptic.Confirm); secondary.onClick() }, enabled = secondary.enabled,
+                FilledTonalButton(onClick = { haptic(UiHaptic.Press); secondary.onClick() }, enabled = secondary.enabled,
                     shapes = ButtonShapes(RoundedCornerShape(8.dp, 28.dp, 28.dp, 8.dp), RoundedCornerShape(16.dp)),
                     interactionSource = second, modifier = Modifier.weight(w2).heightIn(min = 56.dp)) { ActionContent(secondary) }
             }

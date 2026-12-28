@@ -1,5 +1,11 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -68,14 +74,20 @@ private fun MorphPlay(playing: Boolean, label: String, onClick: () -> Unit, enab
         MaterialMotion.component(), label = "play-morph",
     )
     FilledIconButton(
-        onClick = { haptic(UiHaptic.Confirm); onClick() },
+        onClick = { haptic(UiHaptic.Press); onClick() },
         enabled = enabled,
         shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
         interactionSource = interaction,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.size(width, height).semantics { contentDescription = label },
-    ) { MaterialSymbol(if (playing) UiSymbol.Pause else UiSymbol.Play, modifier = Modifier.size(icon)) }
+    ) {
+        val pop = MaterialMotion.component<Float>()
+        val fade = MaterialMotion.fade<Float>()
+        AnimatedContent(playing, label = "play-icon", transitionSpec = {
+            (fadeIn(fade) + scaleIn(pop, initialScale = 0.7f)) togetherWith (fadeOut(fade) + scaleOut(fade, targetScale = 0.7f))
+        }) { MaterialSymbol(if (it) UiSymbol.Pause else UiSymbol.Play, modifier = Modifier.size(icon)) }
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -133,33 +145,33 @@ internal fun MaterialTransport(playing: Boolean, toggleLabel: String, onToggle: 
 @Composable
 internal fun MaterialMiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
     openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
-    extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?) {
+    extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean) {
     val c = MaterialTheme.colorScheme
     val titleColor = visibleOn(c.primaryContainer, listOf(c.onPrimaryContainer, c.onSurface))
+    val artistColor = visibleOn(c.primaryContainer, listOf(c.onSurfaceVariant, titleColor))
     val progressColor = visibleOn(c.primaryContainer, listOf(c.primary, c.onPrimaryContainer, c.onSurface))
     val shape = RoundedCornerShape(22.dp)
     val actions = listOfNotNull(previous, next).filter { it.enabled }
-    val gesture = rememberMiniGestures(previous, next, onOpen, interactionKey, MaterialMotion.component<Float>())
+    val gesture = rememberMiniGestures(previous, next, onOpen, interactionKey, MaterialMotion.component<Float>(), shown = title)
     Surface(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), shape = shape, color = c.primaryContainer,
         contentColor = titleColor, shadowElevation = 2.dp) {
         Box {
             Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.weight(1f).clip(shape).then(gesture.modifier).combinedClickable(role = Role.Button, onClick = onOpen)
+                Row(Modifier.weight(1f).clip(shape).then(gesture.modifier).combinedClickable(role = Role.Button, onClickLabel = openLabel, onClick = onOpen)
                     .semantics {
-                        contentDescription = openLabel
                         if (actions.isNotEmpty()) customActions = actions.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
                     },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).graphicsLayer { translationX = gesture.offset(); translationY = gesture.lift() }) { artwork() }
-                    Column(Modifier.weight(1f).graphicsLayer { translationX = gesture.offset() * 0.6f; translationY = gesture.lift() }) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).graphicsLayer { translationX = gesture.offset(); translationY = gesture.lift(); alpha = gesture.alpha() }) { artwork() }
+                    Column(Modifier.weight(1f).graphicsLayer { translationX = gesture.offset() * 0.6f; translationY = gesture.lift(); alpha = gesture.alpha() }) {
                         Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = artistColor, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
                 extra?.let { TransportAction(it, UiSymbol.Next, true, 48.dp, 48.dp, tonal = true) }
-                MorphPlay(playing, toggleLabel, onToggle, true, 52.dp, 48.dp, 24.dp)
+                MorphPlay(playing, toggleLabel, onToggle, toggleEnabled, 52.dp, 48.dp, 24.dp)
             }
             if (progress != null) Box(
                 Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp).fillMaxWidth().height(3.dp)

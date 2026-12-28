@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.input.TextFieldState
@@ -18,8 +20,8 @@ object NothingSkin:UiSkin {
     @Composable override fun Theme(mode:ThemeMode,dynamicColor:Boolean,content:@Composable (UiTokens)->Unit)=NothingTheme(mode,dynamicColor,content)
     @Composable override fun ArtworkTheme(seed:Color?,dark:Boolean?,content:@Composable (UiTokens)->Unit)=NothingArtworkTheme(dark,content)
     @Composable override fun Scaffold(title:String,destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,
-        modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,content:UiSlot)=
-        NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,content)
+        modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,contentBehindDock:Boolean,content:UiSlot)=
+        NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,contentBehindDock,content)
 
     @Composable override fun Surface(modifier:Modifier,tone:SurfaceTone,content:UiSlot) {
         val c=Modemade.tokens.colors
@@ -36,9 +38,10 @@ object NothingSkin:UiSkin {
     @Composable override fun ListRow(title:String,modifier:Modifier,subtitle:String?,leading:UiSlot?,trailing:UiSlot?,selected:Boolean?,
         stateDescription:String?,enabled:Boolean,onClick:(()->Unit)?,onLongClick:(()->Unit)?,groupPosition:GroupPosition,artwork:UiSlot?,
         artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,current:Boolean,playing:Boolean,liked:Boolean,
-        swipeStart:LabeledAction?,swipeEnd:LabeledAction?,supportingContent:UiSlot?,interactionKey:Any?,titleMatchRanges:List<IntRange>,subtitleMatchRanges:List<IntRange>)=
+        swipeStart:LabeledAction?,swipeEnd:LabeledAction?,supportingContent:UiSlot?,interactionKey:Any?,titleMatchRanges:List<IntRange>,subtitleMatchRanges:List<IntRange>,
+        onLongClickLabel:String?)=
         NothingMediaRow(title,modifier,subtitle,leading,trailing,selected,stateDescription,enabled,onClick,onLongClick,groupPosition,artwork,
-            artworkSize,artworkShape,overline,trailingText,current,playing,liked,swipeStart,swipeEnd,supportingContent,interactionKey,titleMatchRanges,subtitleMatchRanges)
+            artworkSize,artworkShape,overline,trailingText,current,playing,liked,swipeStart,swipeEnd,supportingContent,interactionKey,titleMatchRanges,subtitleMatchRanges,onLongClickLabel)
 
     @Composable override fun MediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?)=
         NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick)
@@ -53,17 +56,26 @@ object NothingSkin:UiSkin {
     @Composable override fun Segmented(labels:List<String>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=
         NothingChoice(labels.map{Choice(it)},selectedIndex,onSelect,modifier)
     @Composable override fun MiniPlayer(title:String,subtitle:String?,artwork:UiSlot,playing:Boolean,toggleLabel:String,openLabel:String,
-        onToggle:()->Unit,onOpen:()->Unit,modifier:Modifier,progress:(()->Float?)?,extra:LabeledAction?,previous:LabeledAction?,next:LabeledAction?,interactionKey:Any?)=
-        NothingMiniPlayer(title,subtitle,artwork,playing,toggleLabel,openLabel,onToggle,onOpen,modifier,progress,extra,previous,next,interactionKey)
+        onToggle:()->Unit,onOpen:()->Unit,modifier:Modifier,progress:(()->Float?)?,extra:LabeledAction?,previous:LabeledAction?,next:LabeledAction?,interactionKey:Any?,toggleEnabled:Boolean)=
+        NothingMiniPlayer(title,subtitle,artwork,playing,toggleLabel,openLabel,onToggle,onOpen,modifier,progress,extra,previous,next,interactionKey,toggleEnabled)
     @Composable override fun Transport(playing:Boolean,toggleLabel:String,onToggle:()->Unit,modifier:Modifier,before:LabeledAction?,after:LabeledAction?,
         enabled:Boolean,leading:LabeledAction?,trailing:LabeledAction?)=
         NothingTransport(playing,toggleLabel,onToggle,modifier,before,after,enabled,leading,trailing)
     @Composable override fun Status(kind:StatusKind,title:String,modifier:Modifier,detail:String?,action:LabeledAction?)=
         NothingStatus(kind,title,modifier,detail,action)
-    @Composable override fun Symbol(symbol:UiSymbol,description:String?,modifier:Modifier)=NothingSymbol(symbol,description,modifier)
+    @Composable override fun Symbol(symbol:UiSymbol,description:String?,modifier:Modifier,tint:Color)=
+        NothingSymbol(symbol,description,modifier,tint.takeOrElse{LocalNothingInk.current})
     @Composable override fun ActionPair(primary:LabeledAction,secondary:LabeledAction?,modifier:Modifier)=NothingActionPair(primary,secondary,modifier)
     @Composable override fun Choice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=NothingChoice(options,selectedIndex,onSelect,modifier)
     @Composable override fun ListGroup(modifier:Modifier,content:UiSlot){Column(modifier.fillMaxWidth()){content()}}
+    @Composable override fun Switch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modifier,enabled:Boolean)=
+        NothingSwitch(checked,onCheckedChange,modifier,enabled)
+    @Composable override fun Panel(onDismiss:()->Unit,closeLabel:String,maxWidth:Dp,content:@Composable ColumnScope.()->Unit)=
+        NothingPanel(onDismiss,closeLabel,maxWidth,content)
+    @Composable override fun TextField(state:TextFieldState,label:String,modifier:Modifier,secret:Boolean,error:String?,
+        keyboardOptions:KeyboardOptions,onKeyboardAction:(()->Unit)?,enabled:Boolean)=
+        NothingTextField(state,label,modifier,secret,error,keyboardOptions,onKeyboardAction,enabled)
+    @Composable override fun RowStack(content:UiSlot)=content()
     @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,
         actions:UiSlot?,openRequest:Long,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,openRequest,results)
 }

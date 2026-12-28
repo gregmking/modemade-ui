@@ -1,10 +1,14 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -37,7 +41,7 @@ import com.gregmking.modemade.design.api.*
 @Composable
 internal fun NothingScaffold(title:String,destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,
     modifier:Modifier,navigationLayout:NavigationLayout, actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,
-    header:UiSlot?,content:UiSlot) {
+    header:UiSlot?,contentBehindDock:Boolean,content:UiSlot) {
     val c=Modemade.tokens.colors
     BoxWithConstraints(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
         val rail=destinations.isNotEmpty()&&(navigationLayout==NavigationLayout.Rail||
@@ -52,43 +56,62 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
                     actions?.invoke()
                 }
             }
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                if(rail)Box(Modifier.width(92.dp).fillMaxHeight().padding(start=8.dp,end=4.dp),contentAlignment=Alignment.Center) {
-                    Column(Modifier.shadow(2.dp,RoundedCornerShape(40.dp)).clip(RoundedCornerShape(40.dp))
-                        .background(c.surface).verticalScroll(rememberScrollState()).padding(6.dp).selectableGroup(),
-                        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                        destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.fillMaxWidth()) }
+            val under=contentBehindDock&&!rail
+            val frosted=rememberFrosted()
+            val backdrop=rememberGraphicsLayer().takeIf{under&&frosted}
+            var dockHeight by remember { mutableIntStateOf(0) }
+            val dockPadding=if(under)with(LocalDensity.current){dockHeight.toDp()} else 0.dp
+            // The page keeps its place in the composition when the window changes between rail and dock.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Row(Modifier.fillMaxSize().then(if(backdrop!=null)Modifier.dockBackdrop(backdrop) else Modifier)) {
+                    if(rail)Box(Modifier.width(92.dp).fillMaxHeight().padding(start=8.dp,end=4.dp),contentAlignment=Alignment.Center) {
+                        Column(Modifier.shadow(2.dp,RoundedCornerShape(40.dp)).clip(RoundedCornerShape(40.dp))
+                            .background(c.surface).verticalScroll(rememberScrollState()).padding(6.dp).selectableGroup(),
+                            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                            destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.fillMaxWidth()) }
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        CompositionLocalProvider(LocalDockPadding provides dockPadding,content=content)
                     }
                 }
-                Box(Modifier.weight(1f).fillMaxHeight()){content()}
+                if(under)NothingDock(backdrop,Modifier.align(Alignment.BottomCenter).onSizeChanged{dockHeight=it.height}) {
+                    accessory?.invoke()
+                    if(destinations.isNotEmpty())NothingTabs(destinations,selectedIndex,onNavigate,tabWidth)
+                }
             }
-            accessory?.let { Box(Modifier.fillMaxWidth()){it()} }
-            if(destinations.isNotEmpty()&&!rail) {
-                // Use spare space from shorter captions before ellipsizing a long translation.
-                val measurer = rememberTextMeasurer()
-                val density = LocalDensity.current
-                val caption = Modemade.tokens.typography.caption
-                val widths = destinations.map {
-                    val text = measurer.measure(it.label, style = caption, maxLines = 1).size.width
-                    with(density) { maxOf(48.dp.toPx(), text + 4.dp.toPx()) }
-                }
-                val available = with(density) { tabWidth.toPx() }
-                val minimum = with(density) { 48.dp.toPx() }
-                val extra = widths.sum() - minimum * widths.size
-                val weights = when {
-                    widths.max() * widths.size <= available || extra <= 0 -> List(widths.size) { 1f }
-                    widths.sum() <= available -> widths.map { it + (available - widths.sum()) / widths.size }
-                    else -> widths.map { minimum + (it - minimum) * (available - minimum * widths.size).coerceAtLeast(0f) / extra }
-                }
-                Row(Modifier.align(Alignment.CenterHorizontally).padding(horizontal=12.dp,vertical=8.dp)
-                    .widthIn(max=540.dp).fillMaxWidth().shadow(3.dp,RoundedCornerShape(40.dp))
+            if(!under) {
+                accessory?.let { Box(Modifier.fillMaxWidth()){it()} }
+                if(destinations.isNotEmpty()&&!rail)Box(Modifier.align(Alignment.CenterHorizontally).padding(horizontal=12.dp,vertical=8.dp)
+                    .widthIn(max=540.dp).shadow(3.dp,RoundedCornerShape(40.dp))
                     .clip(RoundedCornerShape(40.dp)).background(c.surface)
-                    .border(1.dp,c.outline.copy(alpha=.22f),RoundedCornerShape(40.dp)).padding(horizontal=6.dp,vertical=4.dp).selectableGroup(),
-                    verticalAlignment=Alignment.CenterVertically) {
-                    destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.weight(weights[i])) }
+                    .border(1.dp,c.outline.copy(alpha=.22f),RoundedCornerShape(40.dp))) {
+                    NothingTabs(destinations,selectedIndex,onNavigate,tabWidth)
                 }
             }
         }
+    }
+}
+@Composable
+private fun NothingTabs(destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,tabWidth:Dp) {
+    // Use spare space from shorter captions before ellipsizing a long translation.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val caption = Modemade.tokens.typography.caption
+    val widths = destinations.map {
+        val text = measurer.measure(it.label, style = caption, maxLines = 1).size.width
+        with(density) { maxOf(48.dp.toPx(), text + 4.dp.toPx()) }
+    }
+    val available = with(density) { tabWidth.toPx() }
+    val minimum = with(density) { 48.dp.toPx() }
+    val extra = widths.sum() - minimum * widths.size
+    val weights = when {
+        widths.max() * widths.size <= available || extra <= 0 -> List(widths.size) { 1f }
+        widths.sum() <= available -> widths.map { it + (available - widths.sum()) / widths.size }
+        else -> widths.map { minimum + (it - minimum) * (available - minimum * widths.size).coerceAtLeast(0f) / extra }
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal=6.dp,vertical=4.dp).selectableGroup(),verticalAlignment=Alignment.CenterVertically) {
+        destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.weight(weights[i])) }
     }
 }
 @Composable
@@ -96,9 +119,11 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
     val c=Modemade.tokens.colors
     val source=remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
+    val pressed by source.collectIsPressedAsState()
     val haptic=rememberUiHaptics()
     Column(modifier.heightIn(min=64.dp).clip(RoundedCornerShape(28.dp))
         .then(if(focused)Modifier.border(2.dp,c.onSurface,RoundedCornerShape(28.dp))else Modifier)
+        .then(if(pressed)Modifier.background(c.onSurface.copy(alpha=.08f))else Modifier)
         .selectable(selected,source,null,role=Role.Tab,onClick={if(!selected)haptic(UiHaptic.Select);onClick()})
         .padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
         Box(Modifier.size(40.dp).background(if(selected)c.selected else Color.Transparent,CircleShape),contentAlignment=Alignment.Center) {
@@ -119,7 +144,10 @@ internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,
     val c=Modemade.tokens.colors
     Row(modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        NothingClickable({expanded=true},Modifier.weight(1f).heightIn(min=52.dp),fill=c.raised,description=hint) {
+        NothingClickable({expanded=true},Modifier.weight(1f).heightIn(min=52.dp).semantics{
+            // What was typed is still there; say so, rather than only naming the field.
+            if(field.text.isNotEmpty())stateDescription=field.text.toString()
+        },fill=c.raised,description=hint) {
             Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 NothingSymbol(UiSymbol.Search)

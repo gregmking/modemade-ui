@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.material3.ColorScheme
@@ -43,7 +45,10 @@ internal fun ExpressiveArtworkTheme(
         typography = MaterialTheme.typography,
         shapes = MaterialTheme.shapes,
         motionScheme = MaterialTheme.motionScheme,
-    ) { content(materialTokens(MaterialTheme.colorScheme, useDark)) }
+    ) {
+        val scheme = MaterialTheme.colorScheme
+        CompositionLocalProvider(LocalContentColor provides scheme.onSurface) { content(materialTokens(scheme, useDark)) }
+    }
 }
 
 /**
