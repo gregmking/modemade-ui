@@ -13,9 +13,9 @@ class ContrastTest {
             Color(0xFF79747E), Color(0xFF938F99),
         )
         for (track in tracks) {
-            val highlight = visibleOn(track, Color(0xFF1C1B1F), Color(0xFFE6E1E5))
+            val highlight = visibleOn(track, listOf(Color(0xFF1C1B1F), Color(0xFFE6E1E5)))
             assertTrue(contrastRatio(highlight, track) >= 4.5f)
-            val dot = visibleOn(highlight, Color(0xFF1C1B1F), Color(0xFFE6E1E5))
+            val dot = visibleOn(highlight, listOf(Color(0xFF1C1B1F), Color(0xFFE6E1E5)))
             assertTrue(contrastRatio(dot, highlight) >= 4.5f)
         }
     }
@@ -24,7 +24,7 @@ class ContrastTest {
     fun fallbackPreservesContrastAcrossOpaqueDynamicBackgrounds() {
         for (red in 0..255 step 17) for (green in 0..255 step 17) for (blue in 0..255 step 17) {
             val background = Color(red, green, blue)
-            assertTrue(contrastRatio(visibleOn(background, background), background) >= 4.5f)
+            assertTrue(contrastRatio(visibleOn(background, listOf(background)), background) >= 4.5f)
         }
     }
 }

@@ -30,8 +30,8 @@ internal fun MaterialSeekBar(
     val colors = Modemade.tokens.colors
     val inactive = MaterialTheme.colorScheme.outline
     val active = colors.accent
-    val activeHighlight = visibleOn(active, colors.onAccent, colors.onSurface)
-    val inactiveHighlight = visibleOn(inactive, colors.onSurface, colors.onAccent)
+    val activeHighlight = visibleOn(active, listOf(colors.onAccent, colors.onSurface))
+    val inactiveHighlight = visibleOn(inactive, listOf(colors.onSurface, colors.onAccent))
     val validHighlights = highlights.mapNotNull(::normalizedSeekRange)
     val validMarks = marks.mapNotNull(::normalizedProgress)
     // Canvas is a Spacer; min-only constraints do not guarantee real draw/semantics bounds.
@@ -67,7 +67,7 @@ internal fun MaterialSeekBar(
                     val underneath = if (highlighted) {
                         if (played) activeHighlight else inactiveHighlight
                     } else if (played) active else inactive
-                    val dot = visibleOn(underneath, colors.onSurface, colors.onAccent, colors.accent)
+                    val dot = visibleOn(underneath, listOf(colors.onSurface, colors.onAccent, colors.accent))
                     drawCircle(dot, 2.5.dp.toPx(), Offset(at(mark), y))
                     // A separate high-contrast tick outside the track stays readable even when
                     // a dot overlaps an accent stripe or the current thumb.
