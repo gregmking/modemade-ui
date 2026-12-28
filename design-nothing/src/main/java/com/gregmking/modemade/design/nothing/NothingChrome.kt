@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -40,6 +42,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
     BoxWithConstraints(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
         val rail=destinations.isNotEmpty()&&(navigationLayout==NavigationLayout.Rail||
             navigationLayout==NavigationLayout.Auto&&maxWidth>=600.dp)
+        val tabWidth = minOf(maxWidth - 24.dp, 540.dp) - 12.dp
         Column(Modifier.fillMaxSize()) {
             if(showHeader) {
                 if(header!=null)Box(Modifier.fillMaxWidth()){header()}
@@ -61,12 +64,28 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
             }
             accessory?.let { Box(Modifier.fillMaxWidth()){it()} }
             if(destinations.isNotEmpty()&&!rail) {
+                // Use spare space from shorter captions before ellipsizing a long translation.
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val caption = Modemade.tokens.typography.caption
+                val widths = destinations.map {
+                    val text = measurer.measure(it.label, style = caption, maxLines = 1).size.width
+                    with(density) { maxOf(48.dp.toPx(), text + 4.dp.toPx()) }
+                }
+                val available = with(density) { tabWidth.toPx() }
+                val minimum = with(density) { 48.dp.toPx() }
+                val extra = widths.sum() - minimum * widths.size
+                val weights = when {
+                    widths.max() * widths.size <= available || extra <= 0 -> List(widths.size) { 1f }
+                    widths.sum() <= available -> widths.map { it + (available - widths.sum()) / widths.size }
+                    else -> widths.map { minimum + (it - minimum) * (available - minimum * widths.size).coerceAtLeast(0f) / extra }
+                }
                 Row(Modifier.align(Alignment.CenterHorizontally).padding(horizontal=12.dp,vertical=8.dp)
                     .widthIn(max=540.dp).fillMaxWidth().shadow(3.dp,RoundedCornerShape(40.dp))
                     .clip(RoundedCornerShape(40.dp)).background(c.surface)
                     .border(1.dp,c.outline.copy(alpha=.22f),RoundedCornerShape(40.dp)).padding(horizontal=6.dp,vertical=4.dp).selectableGroup(),
                     verticalAlignment=Alignment.CenterVertically) {
-                    destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.weight(1f)) }
+                    destinations.forEachIndexed { i,d->NothingNavItem(d,i==selectedIndex,{onNavigate(i)},Modifier.weight(weights[i])) }
                 }
             }
         }
@@ -88,7 +107,8 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
                 (if(selected)d.selectedIcon?:d.icon else d.icon).invoke()
             }
         }
-        NothingText(d.label,role=TextRole.Caption,maxLines=2,align=TextAlign.Center)
+        // Keep the full semantic label when the scaled caption exceeds the tab width.
+        NothingText(d.label,role=TextRole.Caption,maxLines=1,align=TextAlign.Center)
     }
 }
 @Composable

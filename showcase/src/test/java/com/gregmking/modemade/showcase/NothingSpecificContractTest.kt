@@ -1,5 +1,8 @@
 package com.gregmking.modemade.showcase
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.gregmking.modemade.design.api.PlaybackTimeRow
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -61,6 +64,42 @@ import org.robolectric.annotation.Config
 @Config(sdk=[36],application=Application::class,qualifiers="w411dp-h914dp-420dpi")
 class NothingSpecificContractTest {
     @get:Rule val rule=createComposeRule()
+
+    @Test fun narrowScaledTabsKeepTheirFullSemanticLabelWithoutSplittingWords() {
+        val labels = listOf("Artists", "Albums", "Songs", "Library")
+        var selected = -1
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) {
+                    AppScaffold("", labels.map { NavDestination(it, {}) }, 0, { selected = it },
+                        modifier = Modifier.width(320.dp), showHeader = false) {}
+                }
+            }
+        }
+        labels.forEachIndexed { index, label ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            rule.onNodeWithText(label, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals(1, layouts.single().lineCount)
+            rule.onNodeWithText(label).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
+            rule.runOnIdle { assertEquals(index, selected) }
+        }
+    }
+
+    @Test fun timeRowKeepsElapsedLeftAndMinusLeadingInRtl() {
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) {
+                    PlaybackTimeRow({ AppText("1:18") }, { AppText("\u22122:54") })
+                }
+            }
+        }
+        val elapsed = rule.onNodeWithText("1:18").fetchSemanticsNode()
+        val remaining = rule.onNodeWithText("\u22122:54")
+        assertTrue(elapsed.boundsInRoot.right < remaining.fetchSemanticsNode().boundsInRoot.left)
+        val layouts = mutableListOf<TextLayoutResult>()
+        remaining.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue(layouts.single().getBoundingBox(0).left < layouts.single().getBoundingBox(1).left)
+    }
 
     @Test fun textButtonAndAllTextTonesContrastOnSelectedSurface() {
         var mode by mutableStateOf(ThemeMode.Light)

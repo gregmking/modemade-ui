@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.material
 
+import com.gregmking.modemade.design.api.rememberWavePhase
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -9,15 +10,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
@@ -33,10 +27,8 @@ import com.gregmking.modemade.design.api.SeekRange
 import com.gregmking.modemade.design.api.normalizedProgress
 import com.gregmking.modemade.design.api.normalizedSeekRange
 import com.gregmking.modemade.design.api.rememberSeekInteraction
-import kotlin.coroutines.coroutineContext
 import kotlin.math.PI
 import kotlin.math.sin
-import kotlinx.coroutines.flow.collectLatest
 
 /** Refrain/Earnest-inspired wave while playing; straight idle/scrubbing, tall gapped handle. */
 @Composable
@@ -54,29 +46,10 @@ internal fun MaterialSeekBar(
     val inactiveHighlight = visibleOn(inactive, listOf(colors.onSurface, colors.onAccent))
     val validHighlights = remember(highlights) { highlights.mapNotNull(::normalizedSeekRange) }
     val validMarks = remember(marks) { marks.mapNotNull(::normalizedProgress) }
-    var motionEnabled by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        val scale = coroutineContext[MotionDurationScale]
-        snapshotFlow { scale?.scaleFactor ?: 1f }.collectLatest { motionEnabled = it > 0f }
-    }
-    val waving = playing && interaction.enabled && !interaction.scrubbing && motionEnabled
+    val waving = playing && interaction.enabled && !interaction.scrubbing
     val amplitude = animateFloatAsState(if (waving) 1f else 0f, MaterialMotion.color(), label = "seek-wave")
     val handleWidth by animateDpAsState(if (interaction.scrubbing) 8.dp else 4.dp, MaterialMotion.component(), label = "seek-handle")
-    val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(waving) {
-        val durationScale = coroutineContext[MotionDurationScale]
-        // Animator duration scale 0 means a stationary waveform, not a tight busy loop.
-        if ((durationScale?.scaleFactor ?: 1f) == 0f) return@LaunchedEffect
-        var last = -1L
-        while (waving || amplitude.value > 0.01f) {
-            if ((durationScale?.scaleFactor ?: 1f) == 0f) { motionEnabled = false; break }
-            withFrameNanos { now ->
-                val scale = (durationScale?.scaleFactor ?: 1f).coerceAtLeast(0.1f)
-                if (last >= 0L) phase.floatValue = (phase.floatValue + (now - last) / (1.2e9f * scale)) % 1f
-                last = now
-            }
-        }
-    }
+    val phase = rememberWavePhase(waving)
     val path = remember { Path() }
     Box(modifier.fillMaxWidth().widthIn(min = 48.dp).heightIn(min = 48.dp).then(interaction.modifier)) {
         Canvas(Modifier.matchParentSize()) {
