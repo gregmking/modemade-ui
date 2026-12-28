@@ -85,4 +85,6 @@
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>
     </plurals>
+    <string name="music_close_panel">Close panel</string>
+    <string name="music_nothing_artwork_info">Artwork stays in full color. Interface colors follow the showcase theme.</string>
 </resources>
