@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode { System, Light, Dark }
 
@@ -29,5 +30,13 @@ fun ModemadeTheme(
 ) {
     skin.Theme(mode, dynamicColor) { tokens ->
         CompositionLocalProvider(LocalSkin provides skin, LocalTokens provides tokens, content = content)
+    }
+}
+
+/** A nested artwork color scope is independent of the wallpaper preference and uses caller-supplied color, not app data or image loading. */
+@Composable
+fun AppArtworkTheme(seed: Color?, dark: Boolean? = null, enabled: Boolean = true, content: UiSlot) {
+    if (!enabled || seed == null) content() else {
+        Modemade.skin.ArtworkTheme(seed, dark) { tokens -> CompositionLocalProvider(LocalTokens provides tokens, content = content) }
     }
 }

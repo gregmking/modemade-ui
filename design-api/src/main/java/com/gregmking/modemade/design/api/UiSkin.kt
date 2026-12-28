@@ -1,7 +1,10 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 
 typealias UiSlot = @Composable () -> Unit
 
@@ -11,23 +14,37 @@ enum class TextTone { Content, Secondary, Accent, Error }
 enum class ButtonKind { Primary, Secondary, Text }
 enum class StatusKind { Empty, Loading, Error }
 enum class NavigationLayout { Auto, Bottom, Rail }
+enum class ArtworkShape { Rounded, Circle }
 
-/** Index-based UI navigation only; the consumer owns routes and any back stack. */
-data class NavDestination(val label: String, val icon: UiSlot)
+/** Adjacent rows with one explicit group. No domain identifiers or routing. */
+data class GroupPosition(val index: Int, val count: Int) {
+    init { require(count > 0 && index in 0 until count) }
+    companion object { val Single = GroupPosition(0, 1) }
+}
+
+/** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
+enum class UiSymbol {
+    Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
+    Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Back, More,
+    Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, Output,
+    Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
+    SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
+}
+
+/** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
+data class NavDestination(val label: String, val icon: UiSlot, val selectedIcon: UiSlot? = null)
 data class LabeledAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true, val icon: UiSlot? = null)
+data class Choice(val label: String, val icon: UiSlot? = null, val iconOnly: Boolean = false)
 
-/** A highlighted region of the normalized timeline (e.g. a chapter or other app-defined region). */
 data class SeekRange(val start: Float, val end: Float)
 
-/**
- * A small semantic rendering contract. Skin implementations may change layout, typography,
- * shapes, and motion independently, but must preserve actions, state, and accessibility.
- * Strings, artwork, data and callbacks always belong to the consumer.
- */
+/** Small skin-owned semantic renderer; layouts may genuinely differ between implementations. */
 interface UiSkin {
     @Composable
     fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit)
 
+    @Composable
+    fun ArtworkTheme(seed: Color?, dark: Boolean?, content: @Composable (UiTokens) -> Unit)
 
     @Composable
     fun Scaffold(
@@ -39,6 +56,8 @@ interface UiSkin {
         navigationLayout: NavigationLayout,
         actions: UiSlot?,
         accessory: UiSlot?,
+        showHeader: Boolean,
+        header: UiSlot?,
         content: UiSlot,
     )
 
@@ -89,6 +108,17 @@ interface UiSkin {
         enabled: Boolean,
         onClick: (() -> Unit)?,
         onLongClick: (() -> Unit)?,
+        groupPosition: GroupPosition,
+        artwork: UiSlot?,
+        artworkSize: Dp,
+        artworkShape: ArtworkShape,
+        overline: String?,
+        trailingText: String?,
+        current: Boolean,
+        playing: Boolean,
+        liked: Boolean,
+        swipeStart: LabeledAction?,
+        swipeEnd: LabeledAction?,
     )
 
     @Composable
@@ -99,6 +129,7 @@ interface UiSkin {
         modifier: Modifier,
         subtitle: String?,
         enabled: Boolean,
+        onLongClick: (() -> Unit)?,
     )
 
     @Composable
@@ -132,6 +163,8 @@ interface UiSkin {
         highlights: List<SeekRange>,
         interactionKey: Any?,
         onPreviewChange: ((Float?) -> Unit)?,
+        playing: Boolean,
+        onTouchChange: ((Boolean) -> Unit)?,
     )
 
     @Composable
@@ -153,6 +186,10 @@ interface UiSkin {
         onToggle: () -> Unit,
         onOpen: () -> Unit,
         modifier: Modifier,
+        progress: (() -> Float?)?,
+        extra: LabeledAction?,
+        previous: LabeledAction?,
+        next: LabeledAction?,
     )
 
     @Composable
@@ -164,6 +201,8 @@ interface UiSkin {
         before: LabeledAction?,
         after: LabeledAction?,
         enabled: Boolean,
+        leading: LabeledAction?,
+        trailing: LabeledAction?,
     )
 
     @Composable
@@ -173,5 +212,45 @@ interface UiSkin {
         modifier: Modifier,
         detail: String?,
         action: LabeledAction?,
+    )
+
+    @Composable
+    fun Symbol(
+        symbol: UiSymbol,
+        description: String?,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun ActionPair(
+        primary: LabeledAction,
+        secondary: LabeledAction?,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun Choice(
+        options: List<Choice>,
+        selectedIndex: Int,
+        onSelect: (Int) -> Unit,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun ListGroup(
+        modifier: Modifier,
+        content: UiSlot,
+    )
+
+    @Composable
+    fun SearchBar(
+        field: TextFieldState,
+        hint: String,
+        backLabel: String,
+        clearLabel: String,
+        onSearch: () -> Unit,
+        modifier: Modifier,
+        actions: UiSlot?,
+        results: @Composable (onClose: () -> Unit) -> Unit,
     )
 }

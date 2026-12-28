@@ -6,4 +6,7 @@ import android.content.Context
 object MaterialNotices {
     fun googleSansFlexLicense(context: Context): String =
         context.resources.openRawResource(R.raw.license_google_sans_flex_ofl).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    fun materialSymbolsLicense(context: Context): String =
+        context.resources.openRawResource(R.raw.license_material_symbols_apache_2_0).bufferedReader(Charsets.UTF_8).use { it.readText() }
 }
+

@@ -37,6 +37,6 @@ dependencies {
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.foundation)
+    api(libs.androidx.compose.foundation)
     testImplementation(libs.junit)
 }

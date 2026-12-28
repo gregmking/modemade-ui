@@ -38,5 +38,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.material.color.utilities)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.compose.material3.adaptive)
     testImplementation(libs.junit)
 }

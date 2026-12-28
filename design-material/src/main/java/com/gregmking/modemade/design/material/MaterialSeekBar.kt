@@ -23,7 +23,7 @@ import com.gregmking.modemade.design.api.rememberSeekInteraction
 internal fun MaterialSeekBar(
     position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
     enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
-    interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?,
+    interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?,
 ) {
     val inset = 12.dp
     val interaction = rememberSeekInteraction(position, label, onCommit, enabled, positionLabel, inset, interactionKey, onPreviewChange)

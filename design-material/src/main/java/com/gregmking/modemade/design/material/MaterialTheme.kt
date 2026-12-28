@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.ColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -93,10 +95,16 @@ internal fun ExpressiveTheme(mode: ThemeMode, dynamicColor: Boolean, content: @C
         motionScheme = MotionScheme.expressive(),
         typography = expressiveTypography,
     ) {
-        val type = MaterialTheme.typography
-        val shape = MaterialTheme.shapes
-        content(
-            UiTokens(
+        content(materialTokens(scheme, dark))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun materialTokens(scheme: ColorScheme, dark: Boolean): UiTokens {
+    val type = MaterialTheme.typography
+    val shape = MaterialTheme.shapes
+    return UiTokens(
                 colors = UiColors(
                     page = if (dark) scheme.surface else scheme.surfaceContainerLow,
                     onPage = scheme.onSurface,
@@ -113,10 +121,8 @@ internal fun ExpressiveTheme(mode: ThemeMode, dynamicColor: Boolean, content: @C
                     error = scheme.error,
                 ),
                 typography = UiTypography(type.displaySmall, type.headlineLarge, type.titleLarge, type.bodyLarge, type.bodyMedium, type.labelLarge),
-                shapes = UiShapes(shape.large, shape.extraLarge, shape.medium),
+                shapes = UiShapes(shape.large, shape.extraLarge, RoundedCornerShape(20.dp)),
                 spacing = UiSpacing(8.dp, 12.dp, 16.dp, 20.dp, 48.dp),
                 motion = UiMotion(120.milliseconds, 220.milliseconds, 320.milliseconds),
-            ),
-        )
-    }
+    )
 }

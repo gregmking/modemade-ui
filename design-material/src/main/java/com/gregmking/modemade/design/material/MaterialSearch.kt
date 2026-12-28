@@ -1,0 +1,60 @@
+package com.gregmking.modemade.design.material
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.material3.AppBarWithSearch
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExpandedFullScreenSearchBar
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.style.TextOverflow
+import com.gregmking.modemade.design.api.UiSlot
+import com.gregmking.modemade.design.api.UiSymbol
+import kotlinx.coroutines.launch
+
+/** Native expanding Material search. Query and results belong to the consuming screen. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String,
+    onSearch: () -> Unit, modifier: Modifier, actions: UiSlot?, results: @Composable (onClose: () -> Unit) -> Unit) {
+    val state = rememberSearchBarState()
+    val scope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val close = { keyboard?.hide(); scope.launch { state.animateToCollapsed() }; Unit }
+    val input: UiSlot = {
+        val expanded = state.currentValue == SearchBarValue.Expanded
+        SearchBarDefaults.InputField(
+            textFieldState = field,
+            searchBarState = state,
+            onSearch = { keyboard?.hide(); onSearch() },
+            placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            leadingIcon = {
+                if (expanded) IconButton(onClick = close, shapes = IconButtonDefaults.shapes()) { MaterialSymbol(UiSymbol.Back, backLabel) }
+                else MaterialSymbol(UiSymbol.Search)
+            },
+            trailingIcon = {
+                if (expanded && field.text.isNotEmpty()) IconButton(onClick = { field.clearText() }, shapes = IconButtonDefaults.shapes()) {
+                    MaterialSymbol(UiSymbol.Close, clearLabel)
+                }
+            },
+        )
+    }
+    AppBarWithSearch(
+        state = state, inputField = input, modifier = modifier,
+        actions = { actions?.invoke() },
+        colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = Color.Transparent),
+        windowInsets = WindowInsets(0),
+    )
+    ExpandedFullScreenSearchBar(state = state, inputField = input) { results(close) }
+}

@@ -118,7 +118,7 @@ internal fun ShowcaseContent() {
     }
 
     ModemadeTheme(MaterialSkin, mode = ThemeMode.entries[modeIndex], dynamicColor = dynamicColors) {
-        val destinations = destinationLabels.mapIndexed { index, label -> NavDestination(label) { NavigationGlyph(index) } }
+        val destinations = destinationLabels.mapIndexed { index, label -> NavDestination(label, icon = { NavigationGlyph(index) }) }
         AppScaffold(
             title = stringResource(R.string.showcase_title),
             destinations = destinations,

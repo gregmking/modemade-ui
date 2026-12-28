@@ -1,9 +1,36 @@
 package com.gregmking.modemade.design.material
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.window.core.layout.WindowSizeClass
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
+import com.gregmking.modemade.design.api.ArtworkShape
+import com.gregmking.modemade.design.api.GroupPosition
+import com.gregmking.modemade.design.api.Choice
+import com.gregmking.modemade.design.api.UiSymbol
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,28 +50,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold as M3Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.Surface as M3Surface
 import androidx.compose.material3.Switch
@@ -56,9 +70,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -68,7 +79,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.LayoutDirection
 import com.gregmking.modemade.design.api.ButtonKind
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
@@ -94,15 +104,21 @@ object MaterialSkin : UiSkin {
     }
 
     @Composable
+    override fun ArtworkTheme(seed: Color?, dark: Boolean?, content: @Composable (UiTokens) -> Unit) {
+        ExpressiveArtworkTheme(seed, dark, content = content)
+    }
+
+    @Composable
     override fun Scaffold(
         title: String, destinations: List<NavDestination>, selectedIndex: Int,
         onNavigate: (Int) -> Unit, modifier: Modifier, navigationLayout: NavigationLayout,
-        actions: UiSlot?, accessory: UiSlot?, content: UiSlot,
+        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, content: UiSlot,
     ) {
         val colors = Modemade.tokens.colors
+        val adaptiveWide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
         BoxWithConstraints(modifier.fillMaxSize()) {
             val rail = destinations.isNotEmpty() && when (navigationLayout) {
-                NavigationLayout.Auto -> maxWidth >= 600.dp
+                NavigationLayout.Auto -> adaptiveWide && maxWidth >= 600.dp
                 NavigationLayout.Bottom -> false
                 NavigationLayout.Rail -> true
             }
@@ -111,11 +127,17 @@ object MaterialSkin : UiSkin {
                 containerColor = colors.page,
                 contentColor = colors.onPage,
                 topBar = {
-                    TopAppBar(
-                        title = { M3Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        actions = { actions?.invoke() },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.page, titleContentColor = colors.onPage),
-                    )
+                    if (showHeader) {
+                        if (header != null) {
+                            Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) { header() }
+                        } else {
+                            TopAppBar(
+                                title = { M3Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                actions = { actions?.invoke() },
+                                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.page, titleContentColor = colors.onPage),
+                            )
+                        }
+                    }
                 },
                 bottomBar = {
                     if (accessory != null || bottom) Column {
@@ -124,13 +146,14 @@ object MaterialSkin : UiSkin {
                                 .then(if (bottom) Modifier else Modifier.navigationBarsPadding()),
                         ) { accessory() }
                         if (bottom) {
-                            NavigationBar {
+                            ShortNavigationBar {
                                 destinations.forEachIndexed { index, destination ->
-                                    NavigationBarItem(
-                                        selected = index == selectedIndex,
+                                    val selected = index == selectedIndex
+                                    ShortNavigationBarItem(
+                                        selected = selected,
                                         onClick = { onNavigate(index) },
-                                        icon = destination.icon,
-                                        label = { M3Text(destination.label) },
+                                        icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
+                                        label = { M3Text(destination.label, maxLines = 2) },
                                     )
                                 }
                             }
@@ -140,13 +163,14 @@ object MaterialSkin : UiSkin {
             ) { padding ->
                 Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                     if (rail) {
-                        NavigationRail(windowInsets = WindowInsets(0, 0, 0, 0)) {
+                        WideNavigationRail(colors = WideNavigationRailDefaults.colors(containerColor = colors.page), arrangement = Arrangement.Center) {
                             destinations.forEachIndexed { index, destination ->
-                                NavigationRailItem(
-                                    selected = index == selectedIndex,
-                                    onClick = { onNavigate(index) },
-                                    icon = destination.icon,
-                                    label = { M3Text(destination.label) },
+                                val selected = index == selectedIndex
+                                WideNavigationRailItem(
+                                    selected = selected, onClick = { onNavigate(index) },
+                                    icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
+                                    label = { M3Text(destination.label, maxLines = 2) },
+                                    railExpanded = false,
                                 )
                             }
                         }
@@ -227,44 +251,32 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun ListRow(title: String, modifier: Modifier, subtitle: String?, leading: UiSlot?, trailing: UiSlot?,
-        selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?) {
-        val colors = Modemade.tokens.colors
-        var rowModifier = modifier.fillMaxWidth().clip(Modemade.tokens.shapes.surface)
-        if (selected != null || stateDescription != null) {
-            rowModifier = rowModifier.semantics {
-                selected?.let { this.selected = it }
-                stateDescription?.let { this.stateDescription = it }
-            }
-        }
-        if (onClick != null) rowModifier = rowModifier.combinedClickable(
-            enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick,
-        )
-        ListItem(
-            headlineContent = { M3Text(title) },
-            modifier = rowModifier,
-            supportingContent = if (subtitle != null) { { M3Text(subtitle) } } else null,
-            leadingContent = leading,
-            trailingContent = trailing,
-            colors = ListItemDefaults.colors(
-                containerColor = if (selected == true) colors.selected else colors.surface,
-                headlineColor = if (selected == true) colors.onSelected else colors.onSurface,
-                supportingColor = if (selected == true) colors.onSelected else colors.secondaryText,
-            ),
-        )
+        selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
+        groupPosition: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape,
+        overline: String?, trailingText: String?, current: Boolean, playing: Boolean, liked: Boolean,
+        swipeStart: LabeledAction?, swipeEnd: LabeledAction?) {
+        MaterialMediaRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick,
+            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd)
     }
 
     @Composable
-    override fun MediaTile(title: String, artwork: UiSlot, onClick: () -> Unit, modifier: Modifier, subtitle: String?, enabled: Boolean) {
+    override fun MediaTile(title: String, artwork: UiSlot, onClick: () -> Unit, modifier: Modifier, subtitle: String?, enabled: Boolean, onLongClick: (() -> Unit)?) {
+        val interactions = remember { MutableInteractionSource() }
+        val pressed by interactions.collectIsPressedAsState()
+        val scale by animateFloatAsState(if (pressed) 0.97f else 1f, MaterialMotion.component(), label = "tile-press")
         M3Surface(
-            onClick = onClick, enabled = enabled, modifier = modifier.semantics { role = Role.Button },
-            shape = Modemade.tokens.shapes.surface,
-            color = Modemade.tokens.colors.surface,
-            contentColor = Modemade.tokens.colors.onSurface,
+            modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+            shape = RoundedCornerShape(20.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
         ) {
-            Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(Modemade.tokens.shapes.artwork)) { artwork() }
-                M3Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = Modemade.tokens.colors.secondaryText) }
+            Column(
+                Modifier.combinedClickable(interactionSource = interactions, indication = LocalIndication.current,
+                    enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick).padding(bottom = 16.dp),
+            ) {
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp))) { artwork() }
+                M3Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 4.dp, top = 10.dp))
+                subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodySmall, color = Modemade.tokens.colors.secondaryText,
+                    modifier = Modifier.padding(start = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -295,71 +307,26 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun SeekBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
         enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
-        interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?) {
-        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange)
+        interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?) {
+        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange)
     }
 
     @Composable
     override fun Segmented(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
-        if (labels.isEmpty()) return
-        SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-            labels.forEachIndexed { index, label ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(index, labels.size),
-                    onClick = { onSelect(index) },
-                    selected = index == selectedIndex,
-                    label = { M3Text(label) },
-                )
-            }
-        }
+        MaterialChoice(labels.map { Choice(it) }, selectedIndex, onSelect, modifier)
     }
 
     @Composable
     override fun MiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
-        openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier) {
-        val shape = Modemade.tokens.shapes.surface
-        M3Surface(modifier.padding(horizontal = 8.dp, vertical = 4.dp), shape = shape,
-            color = Modemade.tokens.colors.raised, contentColor = Modemade.tokens.colors.onRaised) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.weight(1f).clip(shape).combinedClickable(role = Role.Button, onClick = onOpen)
-                        .semantics { contentDescription = openLabel }
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(Modifier.size(48.dp).clip(Modemade.tokens.shapes.artwork)) { artwork() }
-                    Column(Modifier.weight(1f)) {
-                        M3Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    }
-                }
-                IconButton(onClick = onToggle, modifier = Modifier.size(48.dp).semantics { contentDescription = toggleLabel }) {
-                    TransportGlyph(if (playing) Glyph.Pause else Glyph.Play)
-                }
-            }
-        }
+        openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
+        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?) {
+        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next)
     }
 
     @Composable
     override fun Transport(playing: Boolean, toggleLabel: String, onToggle: () -> Unit, modifier: Modifier,
-        before: LabeledAction?, after: LabeledAction?, enabled: Boolean) {
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically) {
-            before?.let {
-                IconButton(onClick = it.onClick, enabled = enabled && it.enabled, modifier = Modifier.size(48.dp).semantics { contentDescription = it.label }) {
-                    it.icon?.invoke() ?: TransportGlyph(Glyph.Previous)
-                }
-            }
-            FilledIconButton(onClick = onToggle, enabled = enabled,
-                modifier = Modifier.size(72.dp).semantics { contentDescription = toggleLabel }) {
-                TransportGlyph(if (playing) Glyph.Pause else Glyph.Play, size = 32.dp)
-            }
-            after?.let {
-                IconButton(onClick = it.onClick, enabled = enabled && it.enabled, modifier = Modifier.size(48.dp).semantics { contentDescription = it.label }) {
-                    it.icon?.invoke() ?: TransportGlyph(Glyph.Next)
-                }
-            }
-        }
+        before: LabeledAction?, after: LabeledAction?, enabled: Boolean, leading: LabeledAction?, trailing: LabeledAction?) {
+        MaterialTransport(playing, toggleLabel, onToggle, modifier, before, after, enabled, leading, trailing)
     }
 
     @Composable
@@ -374,42 +341,22 @@ object MaterialSkin : UiSkin {
             action?.let { M3Button(it.onClick, enabled = it.enabled) { M3Text(it.label) } }
         }
     }
-}
+    @Composable
+    override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier) = MaterialSymbol(symbol, description, modifier)
 
-private enum class Glyph { Play, Pause, Previous, Next }
+    @Composable
+    override fun ActionPair(primary: LabeledAction, secondary: LabeledAction?, modifier: Modifier) =
+        MaterialActionPair(primary, secondary, modifier)
 
-/** Simple original geometric transport glyphs. Button semantics carry the caller's labels. */
-@Composable
-private fun TransportGlyph(glyph: Glyph, size: androidx.compose.ui.unit.Dp = 24.dp) {
-    val color = LocalContentColor.current
-    Canvas(Modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        fun x(fraction: Float): Float = w * fraction
-        fun y(fraction: Float): Float = h * fraction
-        fun triangle(left: Float, right: Float) {
-            val path = Path().apply {
-                moveTo(x(left), y(0.16f)); lineTo(x(right), y(0.5f)); lineTo(x(left), y(0.84f)); close()
-            }
-            drawPath(path, color)
-        }
-        when (glyph) {
-            Glyph.Play -> triangle(0.27f, 0.82f)
-            Glyph.Pause -> {
-                drawRect(color, Offset(x(0.24f), y(0.18f)), Size(x(0.18f), y(0.64f)))
-                drawRect(color, Offset(x(0.58f), y(0.18f)), Size(x(0.18f), y(0.64f)))
-            }
-            Glyph.Previous, Glyph.Next -> {
-                // Navigation chrome mirrors in RTL, so align the glyph with that direction.
-                val preceding = (glyph == Glyph.Previous) != (layoutDirection == LayoutDirection.Rtl)
-                if (preceding) {
-                    triangle(0.76f, 0.28f)
-                    drawRect(color, Offset(x(0.16f), y(0.16f)), Size(x(0.09f), y(0.68f)))
-                } else {
-                    triangle(0.24f, 0.72f)
-                    drawRect(color, Offset(x(0.75f), y(0.16f)), Size(x(0.09f), y(0.68f)))
-                }
-            }
-        }
-    }
+    @Composable
+    override fun Choice(options: List<Choice>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) =
+        MaterialChoice(options, selectedIndex, onSelect, modifier)
+
+    @Composable
+    override fun ListGroup(modifier: Modifier, content: UiSlot) = MaterialListGroup(modifier, content)
+
+    @Composable
+    override fun SearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit,
+        modifier: Modifier, actions: UiSlot?, results: @Composable (onClose: () -> Unit) -> Unit) =
+        MaterialSearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, results)
 }
