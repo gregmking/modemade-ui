@@ -7,6 +7,8 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextInput
 import com.gregmking.modemade.design.api.AppSearchBar
+import com.gregmking.modemade.design.api.ConsumeSearchOpenRequest
+import kotlinx.coroutines.CompletableDeferred
 import android.view.WindowInsetsController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -57,6 +59,31 @@ open class CoreLifecycleTest {
     @get:Rule val rule = createComposeRule()
 
     @Test
+    fun resettingAcceptedSearchEventDoesNotCancelItsSuspendedExpansion() {
+        var request by mutableStateOf(0L)
+        var accepted by mutableStateOf(false)
+        var finished by mutableStateOf(false)
+        var openings = 0
+        val expansion = CompletableDeferred<Unit>()
+        rule.setContent {
+            ConsumeSearchOpenRequest(request) {
+                openings++
+                accepted = true
+                expansion.await()
+                finished = true
+            }
+        }
+        rule.runOnIdle { request = 1L }
+        rule.waitUntil(5_000) { accepted }
+        rule.runOnIdle { request = 0L; assertTrue(!finished) }
+        rule.waitForIdle()
+        expansion.complete(Unit)
+        rule.waitUntil(5_000) { finished }
+        rule.runOnIdle { request = 1L }
+        rule.runOnIdle { assertEquals(1, openings) }
+    }
+
+    @Test
     fun programmaticSearchOpensOnceFocusesAndPreservesCallerQuery() {
         var request by mutableStateOf(0L)
         var title by mutableStateOf("Find media")
@@ -73,14 +100,9 @@ open class CoreLifecycleTest {
             }
         }
         rule.onNodeWithText("Matches ()").assertDoesNotExist()
-        rule.mainClock.autoAdvance = false
         rule.runOnIdle { request = 1L }
-        rule.mainClock.advanceTimeByFrame()
-        rule.mainClock.advanceTimeByFrame()
-        // The event is accepted, but the Material spring has not finished yet.
+        rule.onNodeWithText("Matches ()").assertIsDisplayed()
         rule.runOnIdle { request = 0L }
-        rule.mainClock.advanceTimeBy(1000L)
-        rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Matches ()").assertIsDisplayed()
         rule.onNode(hasSetTextAction() and isFocused()).performTextInput("north")
         rule.onNodeWithText("Matches (north)").assertIsDisplayed().performClick()
