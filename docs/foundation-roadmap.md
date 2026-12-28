@@ -2,8 +2,8 @@
 
 Baseline reference: [Refrain v1.9.3](https://github.com/gregmking/Refrain/tree/v1.9.3) and [Earnest v1.4.4](https://github.com/gregmking/Earnest/tree/v1.4.4). Those apps remain independent and operational.
 
-- [ ] 1. Repository scaffolds, core Gradle/Android configuration, CI and technical decisions.
-- [ ] 2. Narrow semantic design contracts and Material 3 Expressive implementation. Check actual component usage against consumer requirements before abstracting. Review scope and sample renders before expanding.
+- [x] 1. Repository scaffolds, core Gradle/Android configuration, CI and technical decisions.
+- [ ] 2. Narrow semantic design contracts and Material 3 Expressive implementation. The contract/Material prototype and actual fixture Showcase are implemented on the Stage 2 branch; review scope and rendered evidence before merging/expanding.
 - [ ] 3. Nothing-inspired implementation and interactive showcase. Review visual identity, typography/asset licensing, original control designs and contrast with Greg before broadening component coverage.
 - [ ] 4. Music vertical slice, both styles: library scan/browse and Now Playing, selection, play/pause, seek and queue.
 - [ ] 5. Podcasts vertical slice, both styles: feed/episode browse and Now Playing using fixture data and real playback.

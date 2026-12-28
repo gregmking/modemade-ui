@@ -1,0 +1,227 @@
+package com.gregmking.modemade.design.api
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Skin-owned app chrome. Content is inside the safe inset and chrome bounds, owns IME handling/scrolling. Empty destinations omit navigation. For a custom header within safe insets provide header, or hide it and compose in the feature screen; full-screen overlays can omit scaffold. */
+@Composable
+fun AppScaffold(
+    title: String,
+    destinations: List<NavDestination>,
+    selectedIndex: Int,
+    onNavigate: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    navigationLayout: NavigationLayout = NavigationLayout.Auto,
+    actions: UiSlot? = null,
+    accessory: UiSlot? = null,
+    showHeader: Boolean = true,
+    header: UiSlot? = null,
+    content: UiSlot,
+) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, content)
+
+@Composable
+fun AppSurface(
+    modifier: Modifier = Modifier,
+    tone: SurfaceTone = SurfaceTone.Surface,
+    content: UiSlot,
+) = Modemade.skin.Surface(modifier, tone, content)
+
+@Composable
+fun AppText(
+    text: String,
+    modifier: Modifier = Modifier,
+    role: TextRole = TextRole.Body,
+    tone: TextTone = TextTone.Content,
+    maxLines: Int = Int.MAX_VALUE,
+) = Modemade.skin.Text(text, modifier, role, tone, maxLines)
+
+@Composable
+fun AppButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    kind: ButtonKind = ButtonKind.Primary,
+    enabled: Boolean = true,
+) = Modemade.skin.Button(label, onClick, modifier, kind, enabled)
+
+@Composable
+fun AppToggle(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    enabled: Boolean = true,
+) = Modemade.skin.Toggle(label, checked, onCheckedChange, modifier, detail, enabled)
+
+/** Group positions describe adjacent rows, not app identity. Omit onClick for non-clickable rows. Artwork, trailing actions, swipe actions and selected/current/liked/playing are distinct. Provide localized stateDescription for current/liked/playing; trailing actions remain independent. */
+@Composable
+fun AppListRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    leading: UiSlot? = null,
+    trailing: UiSlot? = null,
+    selected: Boolean? = null,
+    stateDescription: String? = null,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    groupPosition: GroupPosition = GroupPosition.Single,
+    artwork: UiSlot? = null,
+    artworkSize: Dp = 56.dp,
+    artworkShape: ArtworkShape = ArtworkShape.Rounded,
+    overline: String? = null,
+    trailingText: String? = null,
+    current: Boolean = false,
+    playing: Boolean = false,
+    liked: Boolean = false,
+    swipeStart: LabeledAction? = null,
+    swipeEnd: LabeledAction? = null,
+    supportingContent: UiSlot? = null,
+    interactionKey: Any? = null,
+) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey)
+
+@Composable
+fun AppMediaTile(
+    title: String,
+    artwork: UiSlot,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+) = Modemade.skin.MediaTile(title, artwork, onClick, modifier, subtitle, enabled, onLongClick)
+
+@Composable
+fun AppDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    dismissLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) = Modemade.skin.Dialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss)
+
+/** Continuous normalized 0..1 setting; consumer owns value. */
+@Composable
+fun AppSlider(
+    value: Float,
+    label: String,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) = Modemade.skin.Slider(value, label, onValueChange, modifier, enabled)
+
+/** Normalized position (null/non-finite unavailable), LTR chronology. One commit on successful release/key/accessibility action; stable interactionKey retires sessions. onPreviewChange returns normalized touch preview or null; onTouchChange independently reports pointer ownership. playing is rendering state, not a media command. */
+@Composable
+fun AppSeekBar(
+    position: () -> Float?,
+    label: String,
+    onCommit: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    positionLabel: ((Float) -> String?)? = null,
+    marks: List<Float> = emptyList(),
+    highlights: List<SeekRange> = emptyList(),
+    interactionKey: Any? = null,
+    onPreviewChange: ((Float?) -> Unit)? = null,
+    playing: Boolean = false,
+    onTouchChange: ((Boolean) -> Unit)? = null,
+) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange)
+
+@Composable
+fun AppSegmented(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = Modemade.skin.Segmented(labels, selectedIndex, onSelect, modifier)
+
+@Composable
+fun AppMiniPlayer(
+    title: String,
+    subtitle: String?,
+    artwork: UiSlot,
+    playing: Boolean,
+    toggleLabel: String,
+    openLabel: String,
+    onToggle: () -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    progress: (() -> Float?)? = null,
+    extra: LabeledAction? = null,
+    previous: LabeledAction? = null,
+    next: LabeledAction? = null,
+    interactionKey: Any? = null,
+) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey)
+
+/** Optional before/after actions default to previous/next glyphs. Leading/trailing are independent supplemental modes (e.g. speed/queue), labels/icons caller-supplied. Time-based transport chronology is LTR even in RTL. */
+@Composable
+fun AppTransport(
+    playing: Boolean,
+    toggleLabel: String,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    before: LabeledAction? = null,
+    after: LabeledAction? = null,
+    enabled: Boolean = true,
+    leading: LabeledAction? = null,
+    trailing: LabeledAction? = null,
+) = Modemade.skin.Transport(playing, toggleLabel, onToggle, modifier, before, after, enabled, leading, trailing)
+
+@Composable
+fun AppStatus(
+    kind: StatusKind,
+    title: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    action: LabeledAction? = null,
+) = Modemade.skin.Status(kind, title, modifier, detail, action)
+
+@Composable
+fun AppSymbol(
+    symbol: UiSymbol,
+    description: String? = null,
+    modifier: Modifier = Modifier,
+) = Modemade.skin.Symbol(symbol, description, modifier)
+
+/** Two related actions, primary and optional secondary; skin may use a connected pair or a responsive stacked arrangement. */
+@Composable
+fun AppActionPair(
+    primary: LabeledAction,
+    secondary: LabeledAction? = null,
+    modifier: Modifier = Modifier,
+) = Modemade.skin.ActionPair(primary, secondary, modifier)
+
+/** A single choice among a small list of options; caller owns selection, labels and icons. */
+@Composable
+fun AppChoice(
+    options: List<Choice>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = Modemade.skin.Choice(options, selectedIndex, onSelect, modifier)
+
+/** Scope connected/grouped rows with independent row actions; app owns data and selection. */
+@Composable
+fun AppListGroup(
+    modifier: Modifier = Modifier,
+    content: UiSlot,
+) = Modemade.skin.ListGroup(modifier, content)
+
+/** Caller owns text field and search results. Skin owns search input and expanded presentation; result slot receives a close callback. No network or routing. */
+@Composable
+fun AppSearchBar(
+    field: TextFieldState,
+    hint: String,
+    backLabel: String,
+    clearLabel: String,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: UiSlot? = null,
+    results: @Composable (onClose: () -> Unit) -> Unit,
+) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, results)

@@ -1,0 +1,222 @@
+package com.gregmking.modemade.showcase
+
+import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.AppButton
+import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppSeekBar
+import com.gregmking.modemade.design.api.AppSegmented
+import com.gregmking.modemade.design.api.AppToggle
+import com.gregmking.modemade.design.api.AppTransport
+import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.ModemadeTheme
+import com.gregmking.modemade.design.api.ThemeMode
+import com.gregmking.modemade.design.material.MaterialSkin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.math.roundToInt
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class ComponentContractTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test
+    fun seekCommitsOnlyOnReleaseAndAccessibilityActionAndNotOnCancel() {
+        var progress by mutableStateOf<Float?>(0.25f)
+        val commits = mutableListOf<Float>()
+        val previews = mutableListOf<Float?>()
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                AppSeekBar(position = { progress }, label = "Seek demo", onCommit = {
+                    commits += it
+                    progress = it
+                }, positionLabel = { "Preview ${(it * 100).roundToInt()}" }, onPreviewChange = { previews += it })
+            }
+        }
+        val seek = rule.onNodeWithContentDescription("Seek demo")
+        seek.assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        seek.performTouchInput {
+            down(Offset(width * 0.2f, center.y))
+            moveTo(Offset(width * 0.75f, center.y))
+        }
+        var preview = 0f
+        rule.runOnIdle { assertTrue(commits.isEmpty()); preview = previews.last()!! }
+        seek.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Preview ${(preview * 100).roundToInt()}"))
+        seek.performTouchInput { cancel() }
+        rule.runOnIdle { assertTrue(commits.isEmpty()); assertNull(previews.last()) }
+        seek.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Preview 25"))
+
+        seek.performTouchInput {
+            down(Offset(width * 0.2f, center.y))
+            moveTo(Offset(width * 0.55f, center.y))
+            moveTo(Offset(width * 0.8f, center.y))
+            up()
+        }
+        rule.runOnIdle {
+            assertEquals(1, commits.size)
+            assertTrue(commits.single() > 0.7f)
+            assertNull(previews.last())
+        }
+        seek.performSemanticsAction(SemanticsActions.SetProgress) { it(0.4f) }
+        rule.runOnIdle {
+            assertEquals(2, commits.size)
+            assertEquals(0.4f, commits.last(), 0.001f)
+        }
+        seek.performSemanticsAction(SemanticsActions.RequestFocus)
+        seek.assertIsFocused()
+        seek.performKeyInput { keyDown(Key.DirectionRight); keyUp(Key.DirectionRight) }
+        rule.runOnIdle {
+            assertEquals(3, commits.size)
+            assertEquals(0.45f, commits.last(), 0.001f)
+            progress = null
+        }
+        seek.assertIsNotEnabled()
+    }
+
+    @Test
+    fun changingMediaIdentityDuringDragCancelsOldSession() {
+        var identity by mutableStateOf("first")
+        val commits = mutableListOf<String>()
+        val previews = mutableListOf<Float?>()
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                val current = identity
+                AppSeekBar({ 0.3f }, "Identity seek", { commits += current },
+                    interactionKey = current, onPreviewChange = { previews += it })
+            }
+        }
+        val seek = rule.onNodeWithContentDescription("Identity seek")
+        seek.performTouchInput {
+            down(Offset(width * 0.2f, center.y))
+            moveTo(Offset(width * 0.7f, center.y))
+        }
+        rule.runOnIdle {
+            assertTrue(previews.last() != null)
+            identity = "second"
+        }
+        rule.waitForIdle()
+        seek.performTouchInput { up() }
+        rule.runOnIdle {
+            assertTrue(commits.isEmpty())
+            assertNull(previews.last())
+        }
+        seek.performTouchInput {
+            down(Offset(width * 0.6f, center.y))
+            up()
+        }
+        rule.runOnIdle { assertEquals(listOf("second"), commits) }
+    }
+
+    @Test
+    fun rtlTimelineStillAdvancesLeftToRight() {
+        var committed = -1f
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                    AppSeekBar({ 0.1f }, "RTL seek", { committed = it })
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("RTL seek").performTouchInput {
+            down(Offset(width * 0.78f, center.y))
+            up()
+        }
+        rule.runOnIdle { assertTrue(committed > 0.7f) }
+    }
+
+    @Test
+    fun rowAndTrailingActionHaveIndependentSemanticsAndCallbacks() {
+        var rows = 0
+        var trailing = 0
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                Column {
+                    AppListRow("Not clickable")
+                    AppListRow("Open item", stateDescription = "Playing", onClick = { rows++ },
+                        trailing = { AppButton("Like", { trailing++ }) })
+                }
+            }
+        }
+        rule.onNodeWithText("Not clickable").assertHasNoClickAction()
+        rule.onNodeWithText("Open item").assertHasClickAction().performClick()
+        rule.onNodeWithText("Like").assertHasClickAction().performClick()
+        rule.runOnIdle {
+            assertEquals(1, rows)
+            assertEquals(1, trailing)
+        }
+    }
+
+    @Test
+    fun controlsExposeSelectedAndDisabledStateAndMinimumSize() {
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) {
+                Column {
+                    AppToggle("On option", true, {})
+                    AppButton("Unavailable", {}, enabled = false)
+                    AppSegmented(listOf("One", "Two"), 1, {})
+                    AppTransport(false, "Play item", {}, before = LabeledAction("Previous item", {}, false),
+                        after = LabeledAction("Next item", {}))
+                }
+            }
+        }
+        rule.onNodeWithText("On option").assertIsOn()
+        rule.onNodeWithText("Unavailable").assertIsNotEnabled()
+        rule.onNodeWithText("Two").assertIsSelected()
+        rule.onNodeWithContentDescription("Previous item").assertIsNotEnabled()
+        for (label in listOf("Play item", "Previous item", "Next item")) {
+            rule.onNodeWithContentDescription(label).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+        }
+    }
+
+    @Test
+    fun showcaseNavigationSelectionAndSimulatedPlayback() {
+        rule.setContent { ShowcaseContent() }
+        rule.onNodeWithText("Library").assertIsSelected()
+        rule.onNodeWithText("Northbound").performClick()
+        rule.onNodeWithContentDescription("Open player for Northbound").performClick()
+        rule.onNodeWithText("Player").assertIsSelected()
+        rule.onNodeWithText("Northbound").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Pause").performClick()
+        rule.onNodeWithContentDescription("Play").assertIsDisplayed()
+        rule.onNodeWithText("Components").performClick()
+        rule.onNodeWithText("Component catalog").assertIsDisplayed()
+        rule.onNodeWithText("Dark").performClick()
+        rule.onNodeWithText("Dark").assertIsSelected()
+    }
+}

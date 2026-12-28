@@ -1,0 +1,259 @@
+package com.gregmking.modemade.design.api
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+
+typealias UiSlot = @Composable () -> Unit
+
+enum class SurfaceTone { Page, Surface, Raised, Selected }
+enum class TextRole { Display, Headline, Title, Body, Supporting, Label, Caption, Section, Numeric }
+enum class TextTone { Content, Secondary, Accent, Error }
+enum class ButtonKind { Primary, Secondary, Text }
+enum class StatusKind { Empty, Loading, Error }
+enum class NavigationLayout { Auto, Bottom, Rail }
+enum class ArtworkShape { Rounded, Circle }
+
+/** Adjacent rows with one explicit group. No domain identifiers or routing. */
+data class GroupPosition(val index: Int, val count: Int) {
+    init { require(count > 0 && index in 0 until count) }
+    companion object { val Single = GroupPosition(0, 1) }
+}
+
+/** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
+enum class UiSymbol {
+    Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
+    Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Back, ChevronRight, More,
+    Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, Output,
+    Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
+    SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
+}
+
+/** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
+data class NavDestination(val label: String, val icon: UiSlot, val selectedIcon: UiSlot? = null)
+data class LabeledAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true, val icon: UiSlot? = null)
+data class Choice(val label: String, val icon: UiSlot? = null, val iconOnly: Boolean = false)
+
+data class SeekRange(val start: Float, val end: Float)
+
+/** Small skin-owned semantic renderer; layouts may genuinely differ between implementations. */
+interface UiSkin {
+    @Composable
+    fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit)
+
+    @Composable
+    fun ArtworkTheme(seed: Color?, dark: Boolean?, content: @Composable (UiTokens) -> Unit)
+
+    @Composable
+    fun Scaffold(
+        title: String,
+        destinations: List<NavDestination>,
+        selectedIndex: Int,
+        onNavigate: (Int) -> Unit,
+        modifier: Modifier,
+        navigationLayout: NavigationLayout,
+        actions: UiSlot?,
+        accessory: UiSlot?,
+        showHeader: Boolean,
+        header: UiSlot?,
+        content: UiSlot,
+    )
+
+    @Composable
+    fun Surface(
+        modifier: Modifier,
+        tone: SurfaceTone,
+        content: UiSlot,
+    )
+
+    @Composable
+    fun Text(
+        text: String,
+        modifier: Modifier,
+        role: TextRole,
+        tone: TextTone,
+        maxLines: Int,
+    )
+
+    @Composable
+    fun Button(
+        label: String,
+        onClick: () -> Unit,
+        modifier: Modifier,
+        kind: ButtonKind,
+        enabled: Boolean,
+    )
+
+    @Composable
+    fun Toggle(
+        label: String,
+        checked: Boolean,
+        onCheckedChange: (Boolean) -> Unit,
+        modifier: Modifier,
+        detail: String?,
+        enabled: Boolean,
+    )
+
+    @Composable
+    fun ListRow(
+        title: String,
+        modifier: Modifier,
+        subtitle: String?,
+        leading: UiSlot?,
+        trailing: UiSlot?,
+        selected: Boolean?,
+        stateDescription: String?,
+        enabled: Boolean,
+        onClick: (() -> Unit)?,
+        onLongClick: (() -> Unit)?,
+        groupPosition: GroupPosition,
+        artwork: UiSlot?,
+        artworkSize: Dp,
+        artworkShape: ArtworkShape,
+        overline: String?,
+        trailingText: String?,
+        current: Boolean,
+        playing: Boolean,
+        liked: Boolean,
+        swipeStart: LabeledAction?,
+        swipeEnd: LabeledAction?,
+        supportingContent: UiSlot?,
+        interactionKey: Any?,
+    )
+
+    @Composable
+    fun MediaTile(
+        title: String,
+        artwork: UiSlot,
+        onClick: () -> Unit,
+        modifier: Modifier,
+        subtitle: String?,
+        enabled: Boolean,
+        onLongClick: (() -> Unit)?,
+    )
+
+    @Composable
+    fun Dialog(
+        title: String,
+        message: String,
+        confirmLabel: String,
+        dismissLabel: String,
+        onConfirm: () -> Unit,
+        onDismiss: () -> Unit,
+    )
+
+    @Composable
+    fun Slider(
+        value: Float,
+        label: String,
+        onValueChange: (Float) -> Unit,
+        modifier: Modifier,
+        enabled: Boolean,
+    )
+
+    @Composable
+    fun SeekBar(
+        position: () -> Float?,
+        label: String,
+        onCommit: (Float) -> Unit,
+        modifier: Modifier,
+        enabled: Boolean,
+        positionLabel: ((Float) -> String?)?,
+        marks: List<Float>,
+        highlights: List<SeekRange>,
+        interactionKey: Any?,
+        onPreviewChange: ((Float?) -> Unit)?,
+        playing: Boolean,
+        onTouchChange: ((Boolean) -> Unit)?,
+    )
+
+    @Composable
+    fun Segmented(
+        labels: List<String>,
+        selectedIndex: Int,
+        onSelect: (Int) -> Unit,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun MiniPlayer(
+        title: String,
+        subtitle: String?,
+        artwork: UiSlot,
+        playing: Boolean,
+        toggleLabel: String,
+        openLabel: String,
+        onToggle: () -> Unit,
+        onOpen: () -> Unit,
+        modifier: Modifier,
+        progress: (() -> Float?)?,
+        extra: LabeledAction?,
+        previous: LabeledAction?,
+        next: LabeledAction?,
+        interactionKey: Any?,
+    )
+
+    @Composable
+    fun Transport(
+        playing: Boolean,
+        toggleLabel: String,
+        onToggle: () -> Unit,
+        modifier: Modifier,
+        before: LabeledAction?,
+        after: LabeledAction?,
+        enabled: Boolean,
+        leading: LabeledAction?,
+        trailing: LabeledAction?,
+    )
+
+    @Composable
+    fun Status(
+        kind: StatusKind,
+        title: String,
+        modifier: Modifier,
+        detail: String?,
+        action: LabeledAction?,
+    )
+
+    @Composable
+    fun Symbol(
+        symbol: UiSymbol,
+        description: String?,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun ActionPair(
+        primary: LabeledAction,
+        secondary: LabeledAction?,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun Choice(
+        options: List<Choice>,
+        selectedIndex: Int,
+        onSelect: (Int) -> Unit,
+        modifier: Modifier,
+    )
+
+    @Composable
+    fun ListGroup(
+        modifier: Modifier,
+        content: UiSlot,
+    )
+
+    @Composable
+    fun SearchBar(
+        field: TextFieldState,
+        hint: String,
+        backLabel: String,
+        clearLabel: String,
+        onSearch: () -> Unit,
+        modifier: Modifier,
+        actions: UiSlot?,
+        results: @Composable (onClose: () -> Unit) -> Unit,
+    )
+}
