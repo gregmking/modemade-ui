@@ -81,7 +81,8 @@ fun AppListRow(
     liked: Boolean = false,
     swipeStart: LabeledAction? = null,
     swipeEnd: LabeledAction? = null,
-) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd)
+    supportingContent: UiSlot? = null,
+) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent)
 
 @Composable
 fun AppMediaTile(

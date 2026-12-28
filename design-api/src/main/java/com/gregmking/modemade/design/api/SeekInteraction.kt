@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,9 +54,11 @@ internal class SeekDraft {
 }
 
 data class SeekInteraction(
-    val fraction: Float,
+    /** Read during draw/semantics so frequent playback ticks need not recompose the track. */
+    val fraction: () -> Float,
     val enabled: Boolean,
     val focused: Boolean,
+    val scrubbing: Boolean,
     val modifier: Modifier,
 )
 
@@ -78,28 +81,33 @@ fun rememberSeekInteraction(
     trackInset: Dp,
     interactionKey: Any? = null,
     onPreviewChange: ((Float?) -> Unit)? = null,
+    onTouchChange: ((Boolean) -> Unit)? = null,
 ): SeekInteraction {
-    val current = normalizedProgress(position())
-    val canSeek = enabled && current != null
+    val latestPosition by rememberUpdatedState(position)
+    val available by remember { derivedStateOf { normalizedProgress(latestPosition()) != null } }
+    val canSeek = enabled && available
     val latestCommit by rememberUpdatedState(onCommit)
-    val latestPosition by rememberUpdatedState(current)
+    val latestTouch by rememberUpdatedState(onTouchChange)
     val latestKey by rememberUpdatedState(interactionKey)
     val latestPreview by rememberUpdatedState(onPreviewChange)
     val draft = remember(canSeek, interactionKey) { SeekDraft() }
     var focused by remember { mutableStateOf(false) }
-    val progress = if (canSeek) draft.fraction ?: current!! else current ?: 0f
+    val scrubbing by remember(draft) { derivedStateOf { draft.fraction != null } }
+    val progress = { if (canSeek) draft.fraction ?: normalizedProgress(latestPosition()) ?: 0f else normalizedProgress(latestPosition()) ?: 0f }
+    val haptic = rememberUiHaptics()
 
     var input = Modifier.semantics {
         contentDescription = label
-        progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+        val displayed = progress()
+        progressBarRangeInfo = ProgressBarRangeInfo(displayed, 0f..1f)
         // Format the displayed fraction, including the touch preview, not stale playback time.
-        if (current != null) positionLabel?.invoke(progress)?.let { stateDescription = it }
+        if (available) positionLabel?.invoke(displayed)?.let { stateDescription = it }
         if (!canSeek) {
             disabled()
         } else {
             setProgress { requested ->
                 val target = normalizedProgress(requested)
-                if (target == null || target == latestPosition) false
+                if (target == null || target == normalizedProgress(latestPosition())) false
                 else {
                     draft.cancel()
                     latestCommit(target)
@@ -109,6 +117,16 @@ fun rememberSeekInteraction(
         }
     }
     if (canSeek) {
+        if (onTouchChange != null) input = input.pointerInput(draft, interactionKey, onTouchChange != null) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val touch = latestTouch
+                touch?.invoke(true)
+                try {
+                    do { val event = awaitPointerEvent(PointerEventPass.Initial) } while (event.changes.any { it.pressed })
+                } finally { touch?.invoke(false) }
+            }
+        }
         input = input
             .onKeyEvent { event ->
                 val direction = when (event.key) {
@@ -118,7 +136,7 @@ fun rememberSeekInteraction(
                 }
                 if (direction == 0) false else {
                     if (event.type == KeyEventType.KeyDown) {
-                        val start = latestPosition ?: 0f
+                        val start = normalizedProgress(latestPosition()) ?: 0f
                         val target = (start + direction * 0.05f).coerceIn(0f, 1f)
                         if (target != start) latestCommit(target)
                     }
@@ -135,11 +153,16 @@ fun rememberSeekInteraction(
                     val down = awaitFirstDown(requireUnconsumed = true)
                     val start = down.position
                     var dragging = false
+                    var previousStep = -1
                     // Snapshot callbacks for this touch session; a changed key invalidates it.
                     val commit = latestCommit
                     val preview = latestPreview
                     fun report(x: Float) {
-                        draft.update(fractionAt(x))
+                        val fraction = fractionAt(x)
+                        draft.update(fraction)
+                        val step = (fraction * 20).toInt()
+                        if (dragging && previousStep >= 0 && step != previousStep) haptic(UiHaptic.ScrubTick)
+                        previousStep = step
                         preview?.invoke(draft.fraction)
                     }
                     try {
@@ -156,7 +179,10 @@ fun rememberSeekInteraction(
                                             change.position.y < 0f || change.position.y > size.height)) break
                                 report(change.position.x)
                                 change.consume()
-                                if (latestKey == interactionKey) draft.finish()?.let(commit)
+                                if (latestKey == interactionKey) {
+                                    if (!dragging) haptic(UiHaptic.Select)
+                                    draft.finish()?.let(commit)
+                                }
                                 break
                             }
                             if (dragging || dx > viewConfiguration.touchSlop) {
@@ -177,5 +203,5 @@ fun rememberSeekInteraction(
                 }
             }
     }
-    return SeekInteraction(progress, canSeek, canSeek && focused, input)
+    return SeekInteraction(progress, canSeek, canSeek && focused, scrubbing, input)
 }

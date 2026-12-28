@@ -90,7 +90,7 @@ private val LocalStack = staticCompositionLocalOf<MaterialStack?> { null }
 internal fun MaterialListGroup(modifier: Modifier, content: UiSlot) {
     val stack = remember { MaterialStack() }
     CompositionLocalProvider(LocalStack provides stack) {
-        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) { content() }
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Modemade.tokens.spacing.groupGap)) { content() }
     }
 }
 
@@ -100,7 +100,7 @@ internal fun MaterialMediaRow(
     title: String, modifier: Modifier, subtitle: String?, leading: UiSlot?, trailing: UiSlot?,
     selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
     position: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape, overline: String?, trailingText: String?,
-    current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?,
+    current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?,
 ) {
     val colors = Modemade.tokens.colors
     val stack = LocalStack.current ?: remember { MaterialStack() }
@@ -108,8 +108,8 @@ internal fun MaterialMediaRow(
     val detached = stack.index == row && stack.detached
     val topExposed = position.index == 0 || detached || (stack.detached && stack.index == row - 1)
     val bottomExposed = position.index == position.count - 1 || detached || (stack.detached && stack.index == row + 1)
-    val top by animateDpAsState(if (topExposed) 16.dp else 4.dp, MaterialMotion.component(), label = "row-top")
-    val bottom by animateDpAsState(if (bottomExposed) 16.dp else 4.dp, MaterialMotion.component(), label = "row-bottom")
+    val top by animateDpAsState(if (topExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-top")
+    val bottom by animateDpAsState(if (bottomExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-bottom")
     val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
     val fill by animateColorAsState(when {
         selected == true -> colors.selected
@@ -137,7 +137,7 @@ internal fun MaterialMediaRow(
                     }
                 }.heightIn(min = if (artwork != null) maxOf(56.dp, artworkSize + 16.dp) else 56.dp)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = if (supportingContent != null) Alignment.Top else Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 leading?.invoke()
@@ -156,6 +156,7 @@ internal fun MaterialMediaRow(
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
                     Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (selected == true) colors.onSelected else colors.secondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    supportingContent?.invoke()
                 }
                 if (liked) MaterialSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp))
                 trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText) }

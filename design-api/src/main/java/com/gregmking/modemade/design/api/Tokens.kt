@@ -1,9 +1,12 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlin.time.Duration
 
 /** Semantic, skin-owned values. Consumers use names rather than assuming a palette or font. */
@@ -30,13 +33,24 @@ data class UiTypography(
     val body: TextStyle,
     val supporting: TextStyle,
     val label: TextStyle,
+    val caption: TextStyle = supporting,
+    val section: TextStyle = title,
+    val numeric: TextStyle = supporting.copy(fontFeatureSettings = "tnum"),
 )
 
-data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape)
+data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape, val groupOuter: Dp = 16.dp, val groupInner: Dp = 4.dp)
 
-data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp)
+data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp, val groupGap: Dp = 2.dp)
 
-data class UiMotion(val short: Duration, val standard: Duration, val emphasized: Duration)
+data class UiMotion(
+    val short: Duration,
+    val standard: Duration,
+    val emphasized: Duration,
+    val surfaceSpec: FiniteAnimationSpec<Float> = tween(emphasized.inWholeMilliseconds.toInt()),
+    val componentSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
+    val effectsSpec: FiniteAnimationSpec<Float> = tween(standard.inWholeMilliseconds.toInt()),
+    val fadeSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
+)
 
 data class UiTokens(
     val colors: UiColors,

@@ -210,6 +210,9 @@ object MaterialSkin : UiSkin {
             TextRole.Body -> type.body
             TextRole.Supporting -> type.supporting
             TextRole.Label -> type.label
+            TextRole.Caption -> type.caption
+            TextRole.Section -> type.section
+            TextRole.Numeric -> type.numeric
         }
         val color = when (tone) {
             TextTone.Content -> LocalContentColor.current
@@ -254,9 +257,9 @@ object MaterialSkin : UiSkin {
         selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
         groupPosition: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape,
         overline: String?, trailingText: String?, current: Boolean, playing: Boolean, liked: Boolean,
-        swipeStart: LabeledAction?, swipeEnd: LabeledAction?) {
+        swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?) {
         MaterialMediaRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick,
-            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd)
+            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent)
     }
 
     @Composable

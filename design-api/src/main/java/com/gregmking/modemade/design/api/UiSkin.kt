@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.Dp
 typealias UiSlot = @Composable () -> Unit
 
 enum class SurfaceTone { Page, Surface, Raised, Selected }
-enum class TextRole { Display, Headline, Title, Body, Supporting, Label }
+enum class TextRole { Display, Headline, Title, Body, Supporting, Label, Caption, Section, Numeric }
 enum class TextTone { Content, Secondary, Accent, Error }
 enum class ButtonKind { Primary, Secondary, Text }
 enum class StatusKind { Empty, Loading, Error }
@@ -119,6 +119,7 @@ interface UiSkin {
         liked: Boolean,
         swipeStart: LabeledAction?,
         swipeEnd: LabeledAction?,
+        supportingContent: UiSlot?,
     )
 
     @Composable
