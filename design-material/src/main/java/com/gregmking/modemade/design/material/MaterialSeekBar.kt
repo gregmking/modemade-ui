@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +28,12 @@ internal fun MaterialSeekBar(
     val inset = 12.dp
     val interaction = rememberSeekInteraction(position, label, onCommit, enabled, positionLabel, inset, interactionKey, onPreviewChange)
     val colors = Modemade.tokens.colors
+    val inactive = MaterialTheme.colorScheme.outline
+    val active = colors.accent
+    val activeHighlight = visibleOn(active, colors.onAccent, colors.onSurface)
+    val inactiveHighlight = visibleOn(inactive, colors.onSurface, colors.onAccent)
+    val validHighlights = highlights.mapNotNull(::normalizedSeekRange)
+    val validMarks = marks.mapNotNull(::normalizedProgress)
     // Canvas is a Spacer; min-only constraints do not guarantee real draw/semantics bounds.
     // Measure a hit-area Box first and draw in its match-parent-size child.
     Box(modifier.fillMaxWidth().widthIn(min = 48.dp).heightIn(min = 48.dp).then(interaction.modifier)) {
@@ -36,17 +43,37 @@ internal fun MaterialSeekBar(
             val y = size.height / 2f
             fun at(fraction: Float) = start + (end - start) * fraction
             val stroke = 8.dp.toPx()
-            val active = colors.accent.copy(alpha = if (interaction.enabled) 1f else 0.38f)
-            drawLine(colors.outline, Offset(start, y), Offset(end, y), stroke, cap = StrokeCap.Round)
+            val alpha = if (interaction.enabled) 1f else 0.38f
+            val fraction = interaction.fraction
+            val thumb = at(fraction)
+            drawLine(inactive.copy(alpha = alpha), Offset(start, y), Offset(end, y), stroke, cap = StrokeCap.Round)
+            if (fraction > 0f) drawLine(active.copy(alpha = alpha), Offset(start, y), Offset(thumb, y), stroke, cap = StrokeCap.Round)
             if (interaction.enabled) {
-                highlights.mapNotNull(::normalizedSeekRange).forEach { range ->
-                    drawLine(colors.selected, Offset(at(range.start), y), Offset(at(range.end), y), stroke, cap = StrokeCap.Round)
+                // Narrow contrasting stripes distinguish highlights by shape as well as color.
+                // Split at elapsed position so either underlying track has a visible stripe.
+                validHighlights.forEach { range ->
+                    val playedEnd = minOf(range.end, fraction)
+                    if (range.start < playedEnd) {
+                        drawLine(activeHighlight, Offset(at(range.start), y), Offset(at(playedEnd), y), 3.dp.toPx())
+                    }
+                    val unplayedStart = maxOf(range.start, fraction)
+                    if (unplayedStart < range.end) {
+                        drawLine(inactiveHighlight, Offset(at(unplayedStart), y), Offset(at(range.end), y), 3.dp.toPx())
+                    }
                 }
-            }
-            val thumb = at(interaction.fraction)
-            if (interaction.fraction > 0f) drawLine(active, Offset(start, y), Offset(thumb, y), stroke, cap = StrokeCap.Round)
-            if (interaction.enabled) {
-                marks.mapNotNull(::normalizedProgress).forEach { mark -> drawCircle(colors.onSurface, 2.dp.toPx(), Offset(at(mark), y)) }
+                validMarks.forEach { mark ->
+                    val played = mark <= fraction
+                    val highlighted = validHighlights.any { mark in it.start..it.end }
+                    val underneath = if (highlighted) {
+                        if (played) activeHighlight else inactiveHighlight
+                    } else if (played) active else inactive
+                    val dot = visibleOn(underneath, colors.onSurface, colors.onAccent, colors.accent)
+                    drawCircle(dot, 2.5.dp.toPx(), Offset(at(mark), y))
+                    // A separate high-contrast tick outside the track stays readable even when
+                    // a dot overlaps an accent stripe or the current thumb.
+                    drawLine(colors.onSurface, Offset(at(mark), y - 16.dp.toPx()), Offset(at(mark), y - 7.dp.toPx()),
+                        2.dp.toPx(), cap = StrokeCap.Round)
+                }
                 drawCircle(active, 9.dp.toPx(), Offset(thumb, y))
                 if (interaction.focused) {
                     drawCircle(colors.onSurface, 11.dp.toPx(), Offset(thumb, y), style = Stroke(2.dp.toPx()))
