@@ -162,7 +162,9 @@ internal fun MaterialMediaRow(
                     subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (selected == true) colors.onSelected else colors.secondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     supportingContent?.invoke()
                 }
-                if (liked) MaterialSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp))
+                if (liked) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides visibleOn(fill, listOf(colors.accent, colors.onSurface))) {
+                    MaterialSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp))
+                }
                 trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText) }
                 trailing?.invoke()
             }
@@ -208,10 +210,10 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: Int, shape: androidx.
         armed = false
         raw = 0f
         stack.clear(row)
+        if (act) action?.onClick()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             snap.stop(); snap.snapTo(0f)
             settle.snapTo(shown)
-            if (act) action?.onClick()
             settle.animateTo(0f, spec)
         }
     }

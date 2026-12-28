@@ -90,7 +90,11 @@ private class MusicState {
     // The previous-button stack describes play order, not listening recency.
     val recent = mutableStateListOf(current)
     val liked = mutableStateListOf(0, 5, 19)
-    private var playOrder = tracksInAlbum(0)
+    // Keep the originating album/list order separate from shuffled traversal.
+    private var sourceOrder = tracksInAlbum(0)
+    // Explicit Play Next / reorder entries stay at their current pending slots when
+    // shuffling automatic entries. These markers are retired when an entry leaves Up Next.
+    private val manualPending = mutableSetOf<Int>()
     val track get() = musicFixtureTracks[current]
     val canPrevious get() = history.isNotEmpty() || position > 0f
     val canNext get() = queue.isNotEmpty() || repeat == 1
@@ -108,12 +112,14 @@ private class MusicState {
     fun select(id: Int, context: List<Int>) {
         if (id !in musicFixtureTracks.indices) return
         val order = context.distinct().filter { it in musicFixtureTracks.indices }.let { if (id in it) it else listOf(id) + it }
-        playOrder = if (shuffle) listOf(id) + order.filter { it != id }.shuffled() else order
-        val index = playOrder.indexOf(id)
+        sourceOrder = order
+        val playbackOrder = if (shuffle) listOf(id) + order.filter { it != id }.shuffled() else order
+        val index = playbackOrder.indexOf(id)
         history.clear()
-        history.addAll(playOrder.take(index))
+        history.addAll(playbackOrder.take(index))
         queue.clear()
-        queue.addAll(playOrder.drop(index + 1))
+        manualPending.clear()
+        queue.addAll(playbackOrder.drop(index + 1))
         activate(id)
     }
     fun playGroup(ids: List<Int>, shuffled: Boolean = false) {
@@ -124,39 +130,56 @@ private class MusicState {
     fun togglePlaying() { if (!playing && position >= 1f) position = 0f; playing = !playing }
     fun toggleShuffle() {
         shuffle = !shuffle
-        val pending = if (shuffle) queue.shuffled() else queue.sortedBy { playOrder.indexOf(it).let { index -> if (index < 0) Int.MAX_VALUE else index } }
-        queue.clear(); queue.addAll(pending)
+        // Reorder only entries that are still pending, never restore already played/removed
+        // tracks. Explicitly positioned entries retain their slots and are not shuffled.
+        val automaticSlots = queue.indices.filter { queue[it] !in manualPending && queue[it] in sourceOrder }
+        val automatic = automaticSlots.map { queue[it] }
+        val ordered = if (shuffle) automatic.shuffled() else automatic.sortedBy { sourceOrder.indexOf(it) }
+        automaticSlots.forEachIndexed { index, slot -> queue[slot] = ordered[index] }
     }
     fun toggleLike(id: Int) { if (!liked.remove(id)) liked.add(id) }
     fun enqueue(id: Int) {
-        if (id != current) { queue.remove(id); queue.add(0, id) }
+        if (id != current) {
+            queue.remove(id)
+            queue.add(0, id)
+            manualPending.add(id)
+        }
     }
     fun moveQueue(index: Int, by: Int) {
         val target = index + by
-        if (index in queue.indices && target in queue.indices) { val id = queue.removeAt(index); queue.add(target, id) }
+        if (index in queue.indices && target in queue.indices && index != target) {
+            val id = queue.removeAt(index)
+            queue.add(target, id)
+            // Preserve the explicitly reordered interval, including its displaced neighbors.
+            for (slot in minOf(index, target)..maxOf(index, target)) manualPending.add(queue[slot])
+        }
     }
+    fun removeQueued(id: Int) { queue.remove(id); manualPending.remove(id) }
     fun chooseQueued(id: Int) {
         val index = queue.indexOf(id)
         if (index < 0) return
         history.add(current)
         history.addAll(queue.take(index))
-        kotlin.repeat(index + 1) { queue.removeAt(0) }
+        kotlin.repeat(index + 1) { manualPending.remove(queue.removeAt(0)) }
         activate(id)
     }
     fun previous() {
         if ((position * track.seconds) > 3f || history.isEmpty()) { position = 0f; return }
         val id = history.removeAt(history.lastIndex)
-        queue.remove(current); queue.add(0, current); activate(id)
+        queue.remove(current); queue.add(0, current); manualPending.add(current); activate(id)
     }
     fun next(automatic: Boolean = false) {
         if (automatic && repeat == 2) { position = 0f; return }
         if (queue.isEmpty() && repeat == 1) {
-            queue.addAll(playOrder.filter { it != current }.let { if (shuffle) it.shuffled() else it })
+            manualPending.clear()
+            queue.addAll(sourceOrder.filter { it != current }.let { if (shuffle) it.shuffled() else it })
             if (queue.isEmpty()) { position = 0f; return }
         }
         if (queue.isEmpty()) { playing = false; return }
         history.add(current)
-        activate(queue.removeAt(0))
+        val next = queue.removeAt(0)
+        manualPending.remove(next)
+        activate(next)
     }
     private fun activate(id: Int) {
         current = id; position = 0f; preview = null; touching = false; playing = true
@@ -598,8 +621,10 @@ private fun MusicPlayer(state: MusicState, onClose: () -> Unit) {
                     Box(Modifier.fillMaxSize().background(c.surfaceDim.copy(alpha = if (state.lyrics) 0.96f else 0.87f)))
                 }
                 BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                    val wide = maxWidth >= 600.dp && maxWidth > maxHeight
-                    val compact = maxHeight < 620.dp || LocalDensity.current.fontScale >= 1.3f
+                    val playerWidth = maxWidth
+                    val playerHeight = maxHeight
+                    val wide = playerWidth >= 600.dp && playerWidth > playerHeight
+                    val compact = playerHeight < 620.dp || LocalDensity.current.fontScale >= 1.3f
                     val artwork: @Composable (Modifier) -> Unit = { modifier ->
                         val scale by animateFloatAsState(if (state.playing) 1f else 0.94f, label = "music-cover-scale")
                         AnimatedContent(track.albumIndex, modifier = modifier, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "music-artwork") { album ->
@@ -626,7 +651,7 @@ private fun MusicPlayer(state: MusicState, onClose: () -> Unit) {
                             MusicPlayerHeader(state, onClose)
                             if (state.lyrics) Box(Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 280.dp)) { MusicLyrics(state) }
                             else Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                                artwork(Modifier.widthIn(max = if (maxHeight < 460.dp) 116.dp else 240.dp).fillMaxWidth().aspectRatio(1f))
+                                artwork(Modifier.widthIn(max = if (playerHeight < 460.dp) 116.dp else 240.dp).fillMaxWidth().aspectRatio(1f))
                             }
                             MusicPlayerControls(state)
                         }
@@ -796,7 +821,7 @@ private fun MusicQueue(state: MusicState) {
                     ids.forEachIndexed { index, id ->
                         key(id) {
                             val track = musicFixtureTracks[id]
-                            val remove = LabeledAction(stringResource(R.string.music_remove), { state.queue.remove(id) }, icon = { AppSymbol(UiSymbol.Close) })
+                            val remove = LabeledAction(stringResource(R.string.music_remove), { state.removeQueued(id) }, icon = { AppSymbol(UiSymbol.Close) })
                             var more by remember { mutableStateOf(false) }
                             AppListRow(track.title, subtitle = track.album.artist, artwork = { MusicFixtureArtwork(track.album, Modifier.fillMaxSize()) },
                                 artworkSize = 48.dp, groupPosition = GroupPosition(index, ids.size), trailingText = musicTime(track.seconds),
@@ -807,7 +832,7 @@ private fun MusicQueue(state: MusicState) {
                                         DropdownMenu(more, { more = false }) {
                                             DropdownMenuItem(text = { Text(stringResource(R.string.music_move_up)) }, onClick = { more = false; state.moveQueue(state.queue.indexOf(id), -1) }, enabled = index > 0)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.music_move_down)) }, onClick = { more = false; state.moveQueue(state.queue.indexOf(id), 1) }, enabled = index < ids.lastIndex)
-                                            DropdownMenuItem(text = { Text(stringResource(R.string.music_remove)) }, onClick = { more = false; state.queue.remove(id) })
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.music_remove)) }, onClick = { more = false; state.removeQueued(id) })
                                         }
                                     }
                                 },

@@ -27,6 +27,7 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.Search -> R.drawable.modemade_ic_search
         UiSymbol.Settings -> R.drawable.modemade_ic_settings
         UiSymbol.Back -> R.drawable.modemade_ic_arrow_back
+        UiSymbol.ChevronRight -> R.drawable.modemade_ic_chevron_right
         UiSymbol.More -> R.drawable.modemade_ic_more_vert
         UiSymbol.Grid -> R.drawable.modemade_ic_grid_view
         UiSymbol.List -> R.drawable.modemade_ic_view_list

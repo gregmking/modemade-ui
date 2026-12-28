@@ -25,7 +25,7 @@ data class GroupPosition(val index: Int, val count: Int) {
 /** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
 enum class UiSymbol {
     Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
-    Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Back, More,
+    Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Back, ChevronRight, More,
     Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, Output,
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,

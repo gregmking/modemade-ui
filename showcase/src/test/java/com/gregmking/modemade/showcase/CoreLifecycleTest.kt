@@ -109,20 +109,36 @@ class CoreLifecycleTest {
         var next = 0
         var previous = 0
         var open = 0
+        var identity by mutableStateOf("one")
         rule.setContent {
             ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
                 AppMiniPlayer("Sample", null, {}, false, "Play demo", "Open demo", {}, { open++ },
-                    next = LabeledAction("Next demo", { next++ }), previous = LabeledAction("Previous demo", { previous++ }, enabled = false))
+                    next = LabeledAction("Next demo", { next++ }), previous = LabeledAction("Previous demo", { previous++ }, enabled = false), interactionKey = identity)
             }
         }
         val card = rule.onNodeWithContentDescription("Open demo")
         card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)); cancel() }
         rule.runOnIdle { assertEquals(0, next); assertEquals(0, open) }
+        rule.mainClock.autoAdvance = false
         card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)); up() }
+        rule.mainClock.advanceTimeByFrame()
         rule.runOnIdle { assertEquals(1, next); assertEquals(0, open) }
+        // Re-grab the moving text and pull slightly inward before the spring settles.
+        card.performTouchInput { down(Offset(width * 0.4f, center.y)); moveTo(Offset(width * 0.55f, center.y)); up() }
+        rule.mainClock.advanceTimeByFrame()
+        rule.runOnIdle { assertEquals(1, next); assertEquals(0, previous); assertEquals(0, open) }
+        rule.mainClock.autoAdvance = true
         card.performTouchInput { down(Offset(width * 0.15f, center.y)); moveTo(Offset(width * 0.85f, center.y)); up() }
         rule.runOnIdle { assertEquals(0, previous); assertEquals(0, open) }
-        card.performClick()
+        card.performTouchInput { down(Offset(width * 0.85f, center.y)); moveTo(Offset(width * 0.15f, center.y)) }
+        rule.runOnIdle { identity = "two" }
+        rule.waitForIdle()
+        card.performTouchInput { up() }
+        rule.runOnIdle { assertEquals(1, next); assertEquals(0, open) }
+        // Real touch tap (not semantic action) and independent upward swipe-open.
+        card.performTouchInput { down(center); up() }
         rule.runOnIdle { assertEquals(1, open) }
+        card.performTouchInput { down(Offset(center.x, height * 0.9f)); moveTo(Offset(center.x, -height * 0.25f)); up() }
+        rule.runOnIdle { assertEquals(2, open); assertEquals(1, next) }
     }
 }

@@ -955,15 +955,17 @@ private fun PodcastPlayer(state: PodcastFixtureState) {
                     Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    val wide = maxWidth >= 600.dp && maxWidth > maxHeight
-                    val compact = maxHeight < 620.dp || LocalDensity.current.fontScale >= 1.3f
+                    val availableWidth = maxWidth
+                    val availableHeight = maxHeight
+                    val wide = availableWidth >= 600.dp && availableWidth > availableHeight
+                    val compact = availableHeight < 620.dp || LocalDensity.current.fontScale >= 1.3f
                     val controls: @Composable () -> Unit = { PodcastPlayerControls(state, displayed, scrub, { scrub = it }, { touching = it }) }
                     val top: @Composable () -> Unit = { PodcastPlayerTopBar(state, touching) }
                     if (wide) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                             Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                                PodcastMediaStage(state, minOf(maxWidth / 2 - 48.dp, maxHeight - 48.dp, 420.dp), displayed)
+                                PodcastMediaStage(state, minOf(availableWidth / 2 - 48.dp, availableHeight - 48.dp, 420.dp), displayed)
                             }
                             Column(Modifier.weight(1f).widthIn(max = 560.dp).verticalScroll(rememberScrollState())) {
                                 top(); controls()
@@ -973,7 +975,7 @@ private fun PodcastPlayer(state: PodcastFixtureState) {
                         Column(Modifier.widthIn(max = 560.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             top()
-                            PodcastMediaStage(state, minOf(maxWidth - 48.dp, 240.dp), displayed)
+                            PodcastMediaStage(state, minOf(availableWidth - 48.dp, 240.dp), displayed)
                             controls()
                         }
                     } else {

@@ -45,18 +45,19 @@ internal fun rememberMiniGestures(previous: LabeledAction?, next: LabeledAction?
     var modifier: Modifier = Modifier
     if (previous?.enabled == true || next?.enabled == true) modifier = modifier.pointerInput(key, previous?.enabled, next?.enabled) {
         var raw = 0f
+        var fresh = 0f
         var latched = false
         var prev: LabeledAction? = null
         var forward: LabeledAction? = null
         fun finish(commit: Boolean) {
             val shown = offset()
-            val action = if (raw < 0f) forward else prev
+            val action = if (fresh < 0f) forward else prev
             val fire = commit && latched && latestKey == key && action?.enabled == true
             xActive = false
-            raw = 0f; latched = false
+            raw = 0f; fresh = 0f; latched = false
+            if (fire) action?.onClick()
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 settleX.snapTo(shown)
-                if (fire) action?.onClick()
                 settleX.animateTo(0f, spring)
             }
         }
@@ -64,17 +65,20 @@ internal fun rememberMiniGestures(previous: LabeledAction?, next: LabeledAction?
             detectHorizontalDragGestures(
                 onDragStart = {
                     prev = latestPrev; forward = latestNext
-                    x = settleX.value; raw = x; latched = false; xActive = true
+                    x = settleX.value; raw = x; fresh = 0f; latched = false; xActive = true
                     scope.launch(start = CoroutineStart.UNDISPATCHED) { settleX.stop() }
                 },
                 onHorizontalDrag = { change, delta ->
-                    change.consume(); raw += delta
-                    val action = if (raw < 0f) forward else prev
-                    val allowed = action?.enabled == true
+                    change.consume(); raw += delta; fresh += delta
+                    val visualAction = if (raw < 0f) forward else prev
+                    val action = if (fresh < 0f) forward else prev
+                    val allowed = visualAction?.enabled == true
                     val threshold = (size.width * 0.3f).coerceAtLeast(48.dp.toPx())
                     x = if (allowed) raw.coerceIn(-size.width.toFloat(), size.width.toFloat()) else
                         sign(raw) * (abs(raw) * 0.15f).coerceAtMost(20.dp.toPx())
-                    val crossed = allowed && abs(raw) >= threshold
+                    // Re-grabbing an in-flight settle resumes visual offset, but cannot inherit
+                    // a previous gesture's earned threshold/action. Fresh movement owns commit.
+                    val crossed = action?.enabled == true && abs(fresh) >= threshold
                     if (crossed && !latched) haptic(UiHaptic.Threshold)
                     latched = crossed
                 },
@@ -91,9 +95,9 @@ internal fun rememberMiniGestures(previous: LabeledAction?, next: LabeledAction?
             val shown = lift()
             val fire = commit && latched && latestKey == key
             yActive = false; raw = 0f; latched = false
+            if (fire) open()
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 settleY.snapTo(shown)
-                if (fire) open()
                 settleY.animateTo(0f, spring)
             }
         }

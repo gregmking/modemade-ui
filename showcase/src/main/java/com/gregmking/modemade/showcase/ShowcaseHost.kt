@@ -71,13 +71,13 @@ internal fun ShowcaseHost(
                     AppText(stringResource(R.string.fixture_host_detail), tone = TextTone.Secondary)
                     AppListGroup {
                         AppListRow(stringResource(R.string.fixture_music), subtitle = stringResource(R.string.fixture_music_detail),
-                            leading = { AppSymbol(UiSymbol.Albums) }, trailing = { AppSymbol(UiSymbol.Next) },
+                            leading = { AppSymbol(UiSymbol.Albums) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
                             groupPosition = GroupPosition(0, 3), onClick = { fixture = 1 })
                         AppListRow(stringResource(R.string.fixture_podcasts), subtitle = stringResource(R.string.fixture_podcasts_detail),
-                            leading = { AppSymbol(UiSymbol.Headphones) }, trailing = { AppSymbol(UiSymbol.Next) },
+                            leading = { AppSymbol(UiSymbol.Headphones) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
                             groupPosition = GroupPosition(1, 3), onClick = { fixture = 2 })
                         AppListRow(stringResource(R.string.fixture_catalog), subtitle = stringResource(R.string.fixture_catalog_detail),
-                            leading = { AppSymbol(UiSymbol.Grid) }, trailing = { AppSymbol(UiSymbol.Next) },
+                            leading = { AppSymbol(UiSymbol.Grid) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
                             groupPosition = GroupPosition(2, 3), onClick = { fixture = 3 })
                     }
                     AppText(stringResource(R.string.appearance), role = TextRole.Title)

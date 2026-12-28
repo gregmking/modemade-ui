@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -124,6 +125,26 @@ class ShowcaseRenderTest {
         rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
         settle()
         capture("pixel-podcasts-player-large-text")
+    }
+
+    @Test
+    fun largeTextActualMusicPlayer() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
+                ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture {} }
+            }
+        }
+        settle()
+        capture("pixel-music-albums-large-text")
+        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        settle()
+        capture("pixel-music-player-large-text")
+        rule.onNodeWithContentDescription("Seek playback").performScrollTo()
+        settle()
+        rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        capture("pixel-music-controls-large-text")
     }
 
     private fun capture(name: String) {
