@@ -27,7 +27,7 @@ fun rememberUiHaptics(): (UiHaptic) -> Unit {
                 UiHaptic.Select -> HapticFeedbackType.SegmentTick
                 UiHaptic.ScrubTick -> HapticFeedbackType.SegmentFrequentTick
                 UiHaptic.Threshold, UiHaptic.Detach -> HapticFeedbackType.GestureThresholdActivate
-                UiHaptic.Reattach -> HapticFeedbackType.GestureThresholdDeactivate
+                UiHaptic.Reattach -> HapticFeedbackType.SegmentTick
                 UiHaptic.Confirm -> HapticFeedbackType.Confirm
             })
         }
