@@ -19,6 +19,20 @@ class NothingContrastTest {
             assertTrue(contrast(c.onSelected,c.selected)>=4.5f)
         }
     }
+    @Test fun transparentContentUsesItsEnclosingFill() {
+        for (dark in listOf(false, true)) for (wallpaper in listOf(null, Color(0xFF005A30), Color(0xFFFFE39B))) {
+            val c = nothingTokens(dark, wallpaper).colors
+            for (preferred in listOf(c.onSurface, c.secondaryText, c.accent, c.error)) {
+                val ink = contrastingInk(preferred, c.selected, c.onSelected)
+                assertTrue("selected $preferred → $ink", contrast(ink, c.selected) >= 4.5f)
+            }
+            for (bg in listOf(c.page, c.surface, c.raised)) {
+                for (preferred in listOf(c.onSurface, c.secondaryText, c.accent, c.error))
+                    assertEquals(preferred, contrastingInk(preferred, bg, c.onSurface))
+            }
+        }
+    }
+
     @Test fun unusableWallpaperContrastFallsBackButValidAccentIsHonored() {
         assertEquals(nothingTokens(false).colors.accent,nothingTokens(false,Color.White).colors.accent)
         assertEquals(nothingTokens(true).colors.accent,nothingTokens(true,Color.Black).colors.accent)

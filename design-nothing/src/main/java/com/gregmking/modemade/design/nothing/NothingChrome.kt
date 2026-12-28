@@ -83,7 +83,8 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
         .selectable(selected,source,null,role=Role.Tab,onClick={if(!selected)haptic(UiHaptic.Select);onClick()})
         .padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
         Box(Modifier.size(40.dp).background(if(selected)c.selected else Color.Transparent,CircleShape),contentAlignment=Alignment.Center) {
-            CompositionLocalProvider(LocalNothingInk provides if(selected)c.onSelected else c.onSurface) {
+            CompositionLocalProvider(LocalNothingInk provides if(selected)c.onSelected else c.onSurface,
+                LocalNothingFill provides if(selected)c.selected else c.surface) {
                 (if(selected)d.selectedIcon?:d.icon else d.icon).invoke()
             }
         }

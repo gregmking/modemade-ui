@@ -42,12 +42,13 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
         TextRole.Section -> t.section
         TextRole.Numeric -> t.numeric
     }
-    val color = when(tone) {
+    val requested = when(tone) {
         TextTone.Content -> LocalNothingInk.current
         TextTone.Secondary -> c.secondaryText
         TextTone.Accent -> c.accent
         TextTone.Error -> c.error
     }
+    val color = contrastingInk(requested, LocalNothingFill.current, LocalNothingInk.current)
     BasicText(text, modifier, style.copy(color = color, textAlign = align ?: style.textAlign),
         maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
@@ -63,15 +64,16 @@ internal fun NothingClickable(onClick: () -> Unit, modifier: Modifier = Modifier
     val focused by interaction.collectIsFocusedAsState()
     val haptic = rememberUiHaptics()
     val colors = Modemade.tokens.colors
-    val baseInk = if(enabled) ink else colors.secondaryText
+    val background = if (fill == Color.Transparent) LocalNothingFill.current else fill
+    val baseInk = contrastingInk(if(enabled) ink else colors.secondaryText, background, LocalNothingInk.current)
     Box(modifier.defaultMinSize(48.dp,48.dp).clip(shape).background(fill)
-        .then(if(pressed && enabled) Modifier.background(ink.copy(alpha=.12f)) else Modifier)
+        .then(if(pressed && enabled) Modifier.background(baseInk.copy(alpha=.12f)) else Modifier)
         .then(if(focused && enabled) Modifier.border(2.dp, baseInk, shape) else Modifier)
         .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button,
             onClick = { haptic(UiHaptic.Select); onClick() }, onLongClick = onLongClick)
         .then(if(description != null) Modifier.semantics { contentDescription = description } else Modifier),
         contentAlignment=Alignment.Center) {
-        CompositionLocalProvider(LocalNothingInk provides baseInk, content = content)
+        CompositionLocalProvider(LocalNothingInk provides baseInk, LocalNothingFill provides background, content = content)
     }
 }
 @Composable
@@ -79,7 +81,7 @@ internal fun NothingAction(action: LabeledAction, fallback: UiSymbol? = null,
     modifier: Modifier = Modifier, enabled: Boolean = true, filled: Boolean = false) {
     val c=Modemade.tokens.colors
     NothingClickable(action.onClick,modifier,enabled&&action.enabled,
-        fill=if(filled) c.selected else Color.Transparent, ink=if(filled) c.onSelected else c.onSurface,
+        fill=if(filled) c.selected else Color.Transparent, ink=if(filled) c.onSelected else LocalNothingInk.current,
         description=action.label) {
         val icon=action.icon
         if(icon != null) icon()
@@ -91,7 +93,11 @@ internal fun NothingAction(action: LabeledAction, fallback: UiSymbol? = null,
 internal fun NothingButton(label: String, onClick:()->Unit, modifier:Modifier, kind:ButtonKind, enabled:Boolean) {
     val c=Modemade.tokens.colors
     val fill=when(kind){ButtonKind.Primary -> if(enabled)c.selected else c.raised;ButtonKind.Secondary -> c.raised;ButtonKind.Text -> Color.Transparent}
-    val ink=if(kind==ButtonKind.Primary&&enabled)c.onSelected else c.onSurface
+    val ink=when {
+        kind==ButtonKind.Text -> LocalNothingInk.current
+        kind==ButtonKind.Primary&&enabled -> c.onSelected
+        else -> c.onSurface
+    }
     NothingClickable(onClick,modifier,enabled,fill=fill,ink=ink) {
         NothingText(label,Modifier.padding(horizontal=20.dp,vertical=12.dp),TextRole.Label,align=TextAlign.Center)
     }
@@ -144,7 +150,7 @@ internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)
                     .selectable(selected,source,null,role=Role.RadioButton,onClick={if(!selected){haptic(UiHaptic.Select);onSelect(i)}})
                     .semantics { if(option.iconOnly) contentDescription=option.label }
                     .padding(horizontal=8.dp,vertical=8.dp),contentAlignment=Alignment.Center) {
-                    CompositionLocalProvider(LocalNothingInk provides ink) {
+                    CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides fill) {
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             option.icon?.invoke()
                             if(!option.iconOnly||option.icon==null) NothingText(option.label,role=TextRole.Label,align=TextAlign.Center)

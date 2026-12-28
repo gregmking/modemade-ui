@@ -1,6 +1,5 @@
 package com.gregmking.modemade.design.nothing
 
-import android.view.WindowInsetsController
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,7 +7,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -20,6 +18,14 @@ import com.gregmking.modemade.design.api.*
 import kotlin.time.Duration.Companion.milliseconds
 
 internal val LocalNothingInk = staticCompositionLocalOf { Color.Black }
+internal val LocalNothingFill = staticCompositionLocalOf { Color.White }
+
+internal fun contrastingInk(preferred: Color, background: Color, fallback: Color): Color =
+    when {
+        contrast(preferred, background) >= 4.5f -> preferred
+        contrast(fallback, background) >= 4.5f -> fallback
+        else -> highContrastInk(background)
+    }
 private val LocalNothingBase = staticCompositionLocalOf<UiTokens> { error("NothingSkin requires a theme") }
 private val LocalNothingDynamic = staticCompositionLocalOf { false }
 private fun sans(weight: Int) = Font(R.font.geist_sans, FontWeight(weight),
@@ -76,14 +82,9 @@ internal fun NothingTheme(mode: ThemeMode, dynamicColor: Boolean, content: @Comp
     val dark = when(mode) { ThemeMode.System -> isSystemInDarkTheme(); ThemeMode.Dark -> true; ThemeMode.Light -> false }
     val seed = if(dynamicColor) wallpaperAccent(dark) else null
     val tokens = remember(dark,seed){ nothingTokens(dark,seed) }
-    val view=LocalView.current
-    if(!view.isInEditMode) DisposableEffect(view,dark) {
-        val mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        view.windowInsetsController?.setSystemBarsAppearance(if(dark) 0 else mask,mask)
-        onDispose { }
-    }
+    ThemeSystemBarIcons(dark)
     CompositionLocalProvider(LocalNothingBase provides tokens,LocalNothingDynamic provides dynamicColor,
-        LocalNothingInk provides tokens.colors.onPage){ content(tokens) }
+        LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page){ content(tokens) }
 }
 
 /** Ignore artwork seed by design: art remains full color, surrounding chrome remains quiet. */
@@ -94,5 +95,5 @@ internal fun NothingArtworkTheme(dark: Boolean?, content: @Composable (UiTokens)
     val accent = if(LocalNothingDynamic.current) wallpaperAccent(useDark) else null
     val tokens = remember(useDark,accent){ nothingTokens(useDark,accent) }
     // No global system bar writes from nested player or art scopes.
-    CompositionLocalProvider(LocalNothingInk provides tokens.colors.onPage){ content(tokens) }
+    CompositionLocalProvider(LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page){ content(tokens) }
 }

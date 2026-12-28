@@ -56,12 +56,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Verify complete host-rendered showcase
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = set(Path("showcase/render-manifest.txt").read_text().splitlines())
+          renders = Path("showcase/build/showcase-renders")
+          actual = {p.name for p in renders.glob("*.png")}
+          assert len(expected) == 34 and actual == expected, (expected - actual, actual - expected)
+          for name in expected:
+              data = (renders / name).read_bytes()
+              assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 24, name
+          PY
+
       - name: Keep host-rendered showcase screens
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: modemade-showcase-renders
-          path: '**/build/showcase-renders/*.png'
+          path: showcase/build/showcase-renders/*.png
           if-no-files-found: error
           retention-days: 14
 

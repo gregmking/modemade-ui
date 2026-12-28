@@ -51,6 +51,7 @@ internal fun ShowcaseHost(
     podcasts: @Composable (() -> Unit, Boolean) -> Unit,
     initialDynamicColor: Boolean = true,
     initialNothing: Boolean = false,
+    onLeaveFixture: () -> Unit = {},
 ) {
     var fixture by rememberSaveable { mutableIntStateOf(0) }
     var mode by rememberSaveable { mutableIntStateOf(0) }
@@ -61,15 +62,16 @@ internal fun ShowcaseHost(
     val skin=if(nothing)NothingSkin else MaterialSkin
     var notices by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    BackHandler(enabled = fixture != 0) { fixture = 0 }
+    val exit = { onLeaveFixture(); fixture = 0 }
+    BackHandler(enabled = fixture != 0, onBack = exit)
     ModemadeTheme(skin, ThemeMode.entries[mode], dynamicColor) {
         when (fixture) {
-            1 -> music({ fixture = 0 },nothing)
-            2 -> podcasts({ fixture = 0 },nothing)
+            1 -> music(exit,nothing)
+            2 -> podcasts(exit,nothing)
             3 -> {
                 // The component reference remains a separate route, not part of app navigation.
-                BackHandler { fixture = 0 }
-                ShowcaseContent(catalogOnly = true, onExit = { fixture = 0 }, skin=skin)
+                BackHandler(onBack = exit)
+                ShowcaseContent(catalogOnly = true, onExit = exit, skin=skin)
             }
             else -> AppSurface(Modifier.fillMaxSize(), SurfaceTone.Page) {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),

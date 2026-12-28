@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -77,8 +79,39 @@ class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit, nothing = nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit, nothing = nothing) }) }
+        val fixtures = ViewModelProvider(this)[ShowcaseFixtureModels::class.java]
+        fixtures.releaseGesture()
+        setContent { ShowcaseSessionContent(fixtures) }
     }
+}
+
+/** The production host and controllably sized host tests use the same session wiring. */
+@Composable
+internal fun ShowcaseSessionContent(fixtures: ShowcaseFixtureModels, initialDynamicColor: Boolean = true) {
+    ShowcaseHost(
+        music = { exit, nothing -> MusicFixture(exit, nothing, fixtures.music()) },
+        podcasts = { exit, nothing -> PodcastsFixture(exit, nothing, fixtures.podcasts()) },
+        onLeaveFixture = fixtures::clear,
+        initialDynamicColor = initialDynamicColor,
+    )
+}
+
+/** Retain one fixture session across configuration changes only. Exiting deliberately discards it. */
+internal class ShowcaseFixtureModels : ViewModel() {
+    var musicState: MusicState? = null
+        private set
+    var podcastState: PodcastFixtureState? = null
+        private set
+
+    fun music(): MusicState = musicState ?: MusicState().also { musicState = it }
+    fun podcasts(): PodcastFixtureState = podcastState ?: PodcastFixtureState().also { podcastState = it }
+    fun clear() {
+        musicState = null
+        podcastState = null
+    }
+
+    // A cancelled pointer stream must not leave the simulated player paused for scrubbing.
+    fun releaseGesture() { musicState?.let { it.touching = false; it.preview = null } }
 }
 
 private data class DemoTrack(@StringRes val title: Int, @StringRes val artist: Int, val art: Int)

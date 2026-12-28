@@ -1,6 +1,5 @@
 package com.gregmking.modemade.design.material
 
-import android.view.WindowInsetsController
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -14,9 +13,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -24,6 +21,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.ThemeSystemBarIcons
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiColors
 import com.gregmking.modemade.design.api.UiMotion
@@ -81,15 +79,7 @@ internal fun ExpressiveTheme(mode: ThemeMode, dynamicColor: Boolean, content: @C
     }
     // Match theme preference independently of the device setting. Only update when the theme
     // actually changes; screens with their own chrome can manage it while they are visible.
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        DisposableEffect(view, dark) {
-            val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            view.windowInsetsController?.setSystemBarsAppearance(if (dark) 0 else mask, mask)
-            onDispose { }
-        }
-    }
+    ThemeSystemBarIcons(dark)
     MaterialExpressiveTheme(
         colorScheme = scheme,
         motionScheme = MotionScheme.expressive(),

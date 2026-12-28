@@ -1,12 +1,20 @@
 package com.gregmking.modemade.showcase
 
 import android.app.Application
+import android.view.WindowInsetsController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -105,6 +113,171 @@ open class CoreLifecycleTest {
         rule.runOnIdle { assertTrue(commits.isEmpty()) }
         row.performTouchInput { down(Offset(width * 0.15f, center.y)); moveTo(Offset(width * 0.75f, center.y)); up() }
         rule.runOnIdle { assertEquals(listOf("two"), commits) }
+    }
+
+    @Test
+    fun rowRegrabRequiresFreshThresholdInBothDirections() {
+        val commits = mutableListOf<String>()
+        val haptics = mutableListOf<UiHaptic>()
+        rule.setContent {
+            ProvideUiHaptics({ haptics += it }) {
+                ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                    AppListRow("Regrab row", onClick = {},
+                        swipeStart = LabeledAction("Start", { commits += "start" }),
+                        swipeEnd = LabeledAction("End", { commits += "end" }))
+                }
+            }
+        }
+        val row = rule.onNodeWithText("Regrab row")
+        for ((direction, name) in listOf(1f to "start", -1f to "end")) {
+            rule.mainClock.autoAdvance = false
+            row.performTouchInput {
+                down(Offset(width * (0.5f - direction * 0.3f), center.y))
+                moveTo(Offset(width * (0.5f + direction * 0.15f), center.y))
+                up()
+            }
+            rule.mainClock.advanceTimeByFrame()
+            val first = commits.size
+            rule.runOnIdle { assertEquals(name, commits.last()); assertTrue(first > 0) }
+            // Re-grab from the outward side, past touch slop but short of a fresh 64dp drag.
+            row.performTouchInput {
+                down(Offset(width * (0.5f + direction * 0.12f), center.y))
+                moveTo(Offset(width * (0.5f + direction * 0.24f), center.y))
+                up()
+            }
+            rule.mainClock.advanceTimeByFrame()
+            rule.runOnIdle { assertEquals(first, commits.size) }
+            // A full fresh gesture is permitted even while the previous displacement settles.
+            row.performTouchInput {
+                down(center)
+                moveTo(center + Offset(direction * width * .65f, 0f))
+                up()
+            }
+            rule.mainClock.advanceTimeByFrame()
+            rule.runOnIdle { assertEquals(first + 1, commits.size); assertEquals(name, commits.last()) }
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
+        }
+        rule.runOnIdle {
+            assertTrue(if (skin == MaterialSkin) UiHaptic.Detach in haptics && UiHaptic.Threshold !in haptics
+                else UiHaptic.Threshold in haptics && UiHaptic.Detach !in haptics)
+        }
+    }
+
+    @Test
+    fun materialRowRemainsArmedUntilFreshReattachThreshold() {
+        if (skin != MaterialSkin) return // Nothing deliberately uses a non-magnetic threshold.
+        var commits = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppListRow("Hysteresis row", onClick = {},
+                    swipeStart = LabeledAction("Start", { commits++ }),
+                    swipeEnd = LabeledAction("End", { commits++ }))
+            }
+        }
+        val row = rule.onNodeWithText("Hysteresis row")
+        for ((index, direction) in listOf(1f, -1f).withIndex()) {
+            row.performTouchInput {
+                down(center)
+                moveTo(center + Offset(direction * width * .24f, 0f))
+                // 49dp on this fixture before touch slop: below detach, above reattach.
+                moveTo(center + Offset(direction * width * .12f, 0f))
+                up()
+            }
+            rule.runOnIdle { assertEquals(index + 1, commits) }
+            row.performTouchInput {
+                down(center)
+                moveTo(center + Offset(direction * width * .24f, 0f))
+                moveTo(center + Offset(direction * width * .04f, 0f))
+                up()
+            }
+            rule.runOnIdle { assertEquals(index + 1, commits) }
+        }
+    }
+
+    @Test
+    fun rowDetachmentAndReattachmentEmitSeparateMaterialCues() {
+        val events = mutableListOf<UiHaptic>()
+        var commits = 0
+        rule.setContent {
+            ProvideUiHaptics({ events += it }) {
+                ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                    AppListRow("Cue row", onClick = {},
+                        swipeStart = LabeledAction("Act", { commits++ }))
+                }
+            }
+        }
+        val row = rule.onNodeWithText("Cue row")
+        row.performTouchInput {
+            val origin = Offset(width * .15f, center.y)
+            down(origin)
+            moveTo(Offset(width * .65f, center.y))
+            moveTo(origin)
+            up()
+        }
+        rule.runOnIdle {
+            assertEquals(0, commits)
+            assertEquals(if (skin == MaterialSkin) listOf(UiHaptic.Detach, UiHaptic.Reattach) else listOf(UiHaptic.Threshold), events)
+        }
+    }
+
+    @Test
+    fun longOnlyRowHasNoInventedClickAndKeepsTrailingActionIndependent() {
+        var count = 0
+        var trailing = 0
+        var enabled by mutableStateOf(true)
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppListRow("Long only", enabled = enabled, onLongClick = { count++ },
+                    trailing = { AppButton("Trailing", { trailing++ }) })
+            }
+        }
+        val row = rule.onNodeWithText("Long only")
+        row.assertHasNoClickAction()
+        row.performSemanticsAction(SemanticsActions.OnLongClick)
+        row.performTouchInput { longClick(Offset(width * .2f, center.y)) }
+        rule.onNodeWithText("Trailing").performClick()
+        rule.runOnIdle { assertEquals(2, count); assertEquals(1, trailing); enabled = false }
+        row.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnLongClick))
+        row.performTouchInput { longClick(Offset(width * .2f, center.y)) }
+        rule.runOnIdle { assertEquals(2, count) }
+    }
+
+    @Test
+    fun nestedOpposingThemesRestoreOnlyOwnedSystemBarBits() {
+        val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        val unrelated = 1 shl 2 // Android low-profile appearance flag (not public SDK API).
+        var parentDark by mutableStateOf(false)
+        var child by mutableStateOf(false)
+        lateinit var controller: WindowInsetsController
+        rule.setContent {
+            controller = requireNotNull(LocalView.current.windowInsetsController)
+            ModemadeTheme(skin, if (parentDark) ThemeMode.Dark else ThemeMode.Light, dynamicColor = false) {
+                if (child) ModemadeTheme(skin, if (parentDark) ThemeMode.Light else ThemeMode.Dark, dynamicColor = false) {
+                    AppButton("Nested", {})
+                } else AppButton("Parent", {})
+            }
+        }
+        rule.runOnIdle {
+            controller.setSystemBarsAppearance(unrelated, unrelated)
+            assertEquals(mask, controller.systemBarsAppearance and mask)
+            child = true
+        }
+        rule.runOnIdle {
+            assertEquals(0, controller.systemBarsAppearance and mask)
+            assertEquals(unrelated, controller.systemBarsAppearance and unrelated)
+            child = false
+        }
+        rule.runOnIdle {
+            assertEquals(mask, controller.systemBarsAppearance and mask)
+            parentDark = true
+        }
+        rule.runOnIdle { assertEquals(0, controller.systemBarsAppearance and mask); child = true }
+        rule.runOnIdle { assertEquals(mask, controller.systemBarsAppearance and mask); child = false }
+        rule.runOnIdle {
+            assertEquals(0, controller.systemBarsAppearance and mask)
+            assertEquals(unrelated, controller.systemBarsAppearance and unrelated)
+        }
     }
 
     @Test
