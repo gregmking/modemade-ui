@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.rememberMiniGestures
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
@@ -138,7 +139,7 @@ internal fun MaterialMiniPlayer(title: String, subtitle: String?, artwork: UiSlo
     val progressColor = visibleOn(c.primaryContainer, listOf(c.primary, c.onPrimaryContainer, c.onSurface))
     val shape = RoundedCornerShape(22.dp)
     val actions = listOfNotNull(previous, next).filter { it.enabled }
-    val gesture = rememberMiniGestures(previous, next, onOpen, interactionKey)
+    val gesture = rememberMiniGestures(previous, next, onOpen, interactionKey, MaterialMotion.component<Float>())
     Surface(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), shape = shape, color = c.primaryContainer,
         contentColor = titleColor, shadowElevation = 2.dp) {
         Box {

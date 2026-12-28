@@ -66,6 +66,9 @@ import com.gregmking.modemade.design.api.SurfaceTone
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import com.gregmking.modemade.design.api.ThemeMode
+import com.gregmking.modemade.design.api.UiSkin
+import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.nothing.NothingNotices
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.material.MaterialNotices
 import kotlin.math.roundToInt
@@ -74,7 +77,7 @@ class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ShowcaseHost(music = { MusicFixture(it) }, podcasts = { PodcastsFixture(it) }) }
+        setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit, nothing = nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit, nothing = nothing) }) }
     }
 }
 
@@ -87,7 +90,7 @@ private val tracks = listOf(
 
 /** Representative media layouts; all content and callbacks are fictional local fixture state. */
 @Composable
-internal fun ShowcaseContent(catalogOnly: Boolean = false, onExit: (() -> Unit)? = null) {
+internal fun ShowcaseContent(catalogOnly: Boolean = false, onExit: (() -> Unit)? = null, skin: UiSkin = MaterialSkin) {
     var screen by rememberSaveable { mutableIntStateOf(if (catalogOnly) 2 else 0) }
     var trackIndex by rememberSaveable { mutableIntStateOf(0) }
     var playing by rememberSaveable { mutableStateOf(false) }
@@ -117,7 +120,7 @@ internal fun ShowcaseContent(catalogOnly: Boolean = false, onExit: (() -> Unit)?
         liked = false
     }
 
-    ModemadeTheme(MaterialSkin, mode = ThemeMode.entries[modeIndex], dynamicColor = dynamicColors) {
+    ModemadeTheme(skin, mode = ThemeMode.entries[modeIndex], dynamicColor = dynamicColors) {
         val destinations = destinationLabels.mapIndexed { index, label -> NavDestination(label, icon = { NavigationGlyph(index) }) }
         AppScaffold(
             title = stringResource(if (catalogOnly) R.string.fixture_catalog else R.string.showcase_title),
@@ -220,9 +223,9 @@ internal fun ShowcaseContent(catalogOnly: Boolean = false, onExit: (() -> Unit)?
                         }
                         AppText(stringResource(R.string.unavailable_seek), role = TextRole.Title)
                         AppSeekBar({ null }, stringResource(R.string.unavailable_seek), {})
-                        AppButton(stringResource(R.string.font_license), { showLicense = !showLicense }, kind = ButtonKind.Text)
+                        AppButton(stringResource(if(skin==NothingSkin)R.string.geist_license else R.string.font_license), { showLicense = !showLicense }, kind = ButtonKind.Text)
                         if (showLicense) {
-                            val license = remember(context) { MaterialNotices.googleSansFlexLicense(context) }
+                            val license = remember(context) { if(skin==NothingSkin)NothingNotices.geistLicense(context) else MaterialNotices.googleSansFlexLicense(context) }
                             AppSurface(Modifier.fillMaxWidth()) { AppText(license, Modifier.padding(16.dp), role = TextRole.Supporting) }
                         }
                     }

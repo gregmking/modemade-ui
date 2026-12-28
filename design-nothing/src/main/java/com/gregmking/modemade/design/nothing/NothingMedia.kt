@@ -1,0 +1,188 @@
+package com.gregmking.modemade.design.nothing
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.*
+import kotlin.math.abs
+
+@Composable
+internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,leading:UiSlot?,trailing:UiSlot?,
+    selected:Boolean?,description:String?,enabled:Boolean,onClick:(()->Unit)?,onLongClick:(()->Unit)?,
+    position:GroupPosition,artwork:UiSlot?,artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,
+    current:Boolean,playing:Boolean,liked:Boolean,swipeStart:LabeledAction?,swipeEnd:LabeledAction?,
+    supportingContent:UiSlot?,interactionKey:Any?) {
+    val c=Modemade.tokens.colors
+    val top=if(position.index==0)12.dp else 0.dp
+    val bottom=if(position.index==position.count-1)12.dp else 0.dp
+    val shape=RoundedCornerShape(top,top,bottom,bottom)
+    val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
+    val latestStart by rememberUpdatedState(swipeStart)
+    val latestEnd by rememberUpdatedState(swipeEnd)
+    val latestEnabled by rememberUpdatedState(enabled)
+    val latestKey by rememberUpdatedState(interactionKey)
+    val haptic by rememberUpdatedState(rememberUiHaptics())
+    var raw by remember(interactionKey){mutableFloatStateOf(0f)}
+    var held by remember(interactionKey){mutableStateOf(false)}
+    val settled by animateFloatAsState(if(held)raw else 0f,Modemade.tokens.motion.componentSpec,label="nothing-row")
+    val actions=listOfNotNull(swipeStart,swipeEnd).filter{it.enabled}
+    val swipe=if(enabled&&actions.isNotEmpty())Modifier.pointerInput(interactionKey,rtl,swipeStart?.enabled,swipeEnd?.enabled) {
+        var start:LabeledAction?=null
+        var end:LabeledAction?=null
+        var armed=false
+        fun action()=if((raw>0f)!=rtl)start else end
+        try {
+            detectHorizontalDragGestures(onDragStart={
+                start=latestStart;end=latestEnd;raw=0f;held=true;armed=false
+            },onHorizontalDrag={change,delta->
+                change.consume()
+                raw+=delta
+                if(action()?.enabled!=true)raw=0f
+                val crossed=abs(raw)>=64.dp.toPx()
+                if(crossed&&!armed)haptic(UiHaptic.Threshold)
+                armed=crossed
+            },onDragEnd={
+                val commit=action()
+                val fire=armed&&latestEnabled&&latestKey==interactionKey&&commit?.enabled==true
+                held=false;raw=0f;armed=false
+                if(fire)commit?.onClick()
+            },onDragCancel={held=false;raw=0f;armed=false})
+        } finally {held=false;raw=0f}
+    }else Modifier
+    val fill=if(selected==true)c.raised else c.surface
+    Box(modifier.fillMaxWidth().clip(shape).then(swipe)) {
+        val translation=if(held)raw else settled
+        val action=if((translation>0)!=rtl)swipeStart else swipeEnd
+        if(abs(translation)>1f&&action!=null)
+            Box(Modifier.matchParentSize().background(c.selected).padding(horizontal=16.dp),
+                contentAlignment=if(translation>0)AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight) {
+                CompositionLocalProvider(LocalNothingInk provides c.onSelected){action.icon?.invoke()?:NothingText(action.label,role=TextRole.Label)}
+            }
+        val metadata=Modifier.semantics {
+            selected?.let { this.selected=it }
+            description?.let {stateDescription=it}
+            if(enabled&&actions.isNotEmpty())customActions=actions.map{a->CustomAccessibilityAction(a.label){a.onClick();true}}
+        }
+        val rowContent:UiSlot = {
+            Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=12.dp,vertical=10.dp),
+                horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=if(supportingContent==null)Alignment.CenterVertically else Alignment.Top) {
+                leading?.invoke()
+                artwork?.let{
+                    Box(Modifier.size(artworkSize).clip(if(artworkShape==ArtworkShape.Circle)CircleShape else RoundedCornerShape(8.dp))) {
+                        it()
+                        if(current) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha=.55f)),contentAlignment=Alignment.Center) {
+                            NothingSymbol(if(playing)UiSymbol.Equalizer else UiSymbol.Pause,tint=Color.White)
+                        }
+                    }
+                }
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                    overline?.let{NothingText(it,role=TextRole.Caption,tone=TextTone.Secondary)}
+                    NothingText(title,role=TextRole.Body,tone=if(current)TextTone.Accent else if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=2)
+                    subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=2)}
+                    supportingContent?.invoke()
+                }
+                if(liked)NothingSymbol(UiSymbol.LikeFilled,modifier=Modifier.size(18.dp),tint=c.accent)
+                trailingText?.let{NothingText(it,role=TextRole.Numeric,tone=TextTone.Secondary)}
+                trailing?.invoke()
+            }
+        }
+        Box(Modifier.fillMaxWidth().graphicsLayer{translationX=translation.coerceIn(-size.width/2,size.width/2)}.background(fill)
+            .drawBehind {
+                if(position.index<position.count-1)drawLine(c.outline.copy(alpha=.22f),
+                    androidx.compose.ui.geometry.Offset(12.dp.toPx(),size.height-0.5.dp.toPx()),
+                    androidx.compose.ui.geometry.Offset(size.width-12.dp.toPx(),size.height-0.5.dp.toPx()),1.dp.toPx())
+            }) {
+            if(onClick!=null)NothingClickable(onClick,metadata,enabled,shape,ink=c.onSurface,onLongClick=onLongClick,content=rowContent)
+            else Box(metadata.fillMaxWidth().semantics(mergeDescendants=true){}) { rowContent() }
+        }
+    }
+}
+@Composable
+internal fun NothingMediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?) {
+    val c=Modemade.tokens.colors
+    NothingClickable(onClick,modifier,enabled,RoundedCornerShape(10.dp),ink=c.onPage,onLongClick=onLongClick) {
+        Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp))){artwork()}
+            NothingText(title,role=TextRole.Section,maxLines=2)
+            subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=2)}
+        }
+    }
+}
+@Composable
+internal fun NothingTransport(playing:Boolean,label:String,onToggle:()->Unit,modifier:Modifier,before:LabeledAction?,after:LabeledAction?,
+    enabled:Boolean,leading:LabeledAction?,trailing:LabeledAction?) {
+    val c=Modemade.tokens.colors
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
+            val inline=maxWidth >= 272.dp
+            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    if(inline)leading?.let{NothingAction(it,UiSymbol.Shuffle,enabled=enabled)}
+                    before?.let{NothingAction(it,UiSymbol.Previous,Modifier.size(48.dp),enabled)}
+                    NothingClickable(onToggle,Modifier.size(76.dp),enabled,CircleShape,if(enabled)c.selected else c.raised,
+                        if(enabled)c.onSelected else c.secondaryText,label) {
+                        NothingSymbol(if(playing)UiSymbol.Pause else UiSymbol.Play,modifier=Modifier.size(36.dp))
+                    }
+                    after?.let{NothingAction(it,UiSymbol.Next,Modifier.size(48.dp),enabled)}
+                    if(inline)trailing?.let{NothingAction(it,UiSymbol.Queue,enabled=enabled)}
+                }
+                if(!inline&&(leading!=null||trailing!=null))Row(horizontalArrangement=Arrangement.spacedBy(24.dp)){
+                    leading?.let{NothingAction(it,UiSymbol.Shuffle,enabled=enabled)}
+                    trailing?.let{NothingAction(it,UiSymbol.Queue,enabled=enabled)}
+                }
+            }
+        }
+    }
+}
+@Composable
+internal fun NothingMiniPlayer(title:String,subtitle:String?,artwork:UiSlot,playing:Boolean,toggleLabel:String,openLabel:String,
+    onToggle:()->Unit,onOpen:()->Unit,modifier:Modifier,progress:(()->Float?)?,extra:LabeledAction?,
+    previous:LabeledAction?,next:LabeledAction?,interactionKey:Any?) {
+    val c=Modemade.tokens.colors
+    val shape=RoundedCornerShape(16.dp)
+    val gestures=rememberMiniGestures(previous,next,onOpen,interactionKey,Modemade.tokens.motion.componentSpec)
+    val actions=listOfNotNull(previous,next).filter{it.enabled}
+    Box(modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp).clip(shape).background(c.surface).border(1.dp,c.outline.copy(alpha=.24f),shape)) {
+        Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(horizontal=8.dp,vertical=6.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            NothingClickable(onOpen,Modifier.weight(1f).then(gestures.modifier).semantics{
+                if(actions.isNotEmpty())customActions=actions.map{CustomAccessibilityAction(it.label){it.onClick();true}}
+            },shape=RoundedCornerShape(12.dp),description=openLabel) {
+                Row(Modifier.fillMaxWidth().graphicsLayer{translationX=gestures.offset();translationY=gestures.lift()},
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))){artwork()}
+                    Column(Modifier.weight(1f)) {
+                        NothingText(title,role=TextRole.Section,maxLines=1)
+                        subtitle?.let{NothingText(it,role=TextRole.Caption,tone=TextTone.Secondary,maxLines=1)}
+                    }
+                }
+            }
+            extra?.let{NothingAction(it,UiSymbol.Next,Modifier.size(48.dp))}
+            NothingClickable(onToggle,Modifier.size(48.dp),fill=c.selected,ink=c.onSelected,description=toggleLabel) {
+                NothingSymbol(if(playing)UiSymbol.Pause else UiSymbol.Play)
+            }
+        }
+        if(progress!=null)Box(Modifier.align(Alignment.BottomCenter).padding(horizontal=12.dp).fillMaxWidth().height(2.dp).background(c.outline)
+            .drawBehind{
+                val fraction=normalizedProgress(progress())?:0f
+                if(fraction>0)drawRect(c.accent,size=size.copy(width=size.width*fraction))
+            })
+    }
+}

@@ -56,6 +56,7 @@ kotlin {
 dependencies {
     implementation(project(":design-api"))
     implementation(project(":design-material"))
+    implementation(project(":design-nothing"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)

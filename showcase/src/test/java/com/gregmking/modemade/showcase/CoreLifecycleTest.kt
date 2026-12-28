@@ -26,6 +26,8 @@ import com.gregmking.modemade.design.api.ProvideUiHaptics
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.material.MaterialSkin
+import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.api.UiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -36,7 +38,8 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
-class CoreLifecycleTest {
+open class CoreLifecycleTest {
+    protected open val skin: UiSkin = MaterialSkin
     @get:Rule val rule = createComposeRule()
 
     @Test
@@ -44,7 +47,7 @@ class CoreLifecycleTest {
         var seed by mutableStateOf<Color?>(null)
         var enabled by mutableStateOf(true)
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 AppArtworkTheme(seed, enabled = enabled) {
                     var count by remember { mutableIntStateOf(0) }
                     AppButton("Remembered $count", { count++ })
@@ -69,7 +72,7 @@ class CoreLifecycleTest {
         rule.setContent {
             val handler: (UiHaptic) -> Unit = if (changed) { { event -> latest.add(event); Unit } } else { { event -> old.add(event); Unit } }
             ProvideUiHaptics(handler) {
-                ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                     AppSeekBar({ 0.25f }, "Policy seek", {}, onTouchChange = { touches += it })
                 }
             }
@@ -87,7 +90,7 @@ class CoreLifecycleTest {
         var identity by mutableStateOf("one")
         val commits = mutableListOf<String>()
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 val key = identity
                 AppListGroup {
                     AppListRow("Swipe row", onClick = {}, swipeStart = LabeledAction("Act", { commits += key }), interactionKey = key)
@@ -111,7 +114,7 @@ class CoreLifecycleTest {
         var open = 0
         var identity by mutableStateOf("one")
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 AppMiniPlayer("Sample", null, {}, false, "Play demo", "Open demo", {}, { open++ },
                     next = LabeledAction("Next demo", { next++ }), previous = LabeledAction("Previous demo", { previous++ }, enabled = false), interactionKey = identity)
             }
@@ -141,4 +144,10 @@ class CoreLifecycleTest {
         card.performTouchInput { down(Offset(center.x, height * 0.9f)); moveTo(Offset(center.x, -height * 0.25f)); up() }
         rule.runOnIdle { assertEquals(2, open); assertEquals(1, next) }
     }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class NothingCoreLifecycleTest: CoreLifecycleTest() {
+    override val skin:UiSkin=NothingSkin
 }

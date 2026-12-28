@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/license_geist_ofl,@raw/license_geist_legacy_ofl,@raw/license_lucide_isc_mit" />

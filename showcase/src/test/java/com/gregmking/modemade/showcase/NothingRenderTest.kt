@@ -1,0 +1,158 @@
+package com.gregmking.modemade.showcase
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.ModemadeTheme
+import com.gregmking.modemade.design.api.ThemeMode
+import com.gregmking.modemade.design.nothing.NothingSkin
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Actual application-like fixture screens on a controlled host frame clock, not mockups/goldens. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-notnight-420dpi")
+class NothingRenderTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun settle() {
+        // Playing fixtures have real time-based visual animation; no unbounded auto-advance.
+        rule.mainClock.advanceTimeBy(450L)
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun compactLightMusicFromActualHost() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false, initialNothing = true) }
+        settle()
+        capture("nothing-fixture-selector-light")
+        rule.onNodeWithText("Modemade Music").performClick()
+        settle()
+        rule.onNodeWithText("Field Notes").assertIsDisplayed()
+        capture("nothing-music-albums-light")
+        rule.onNodeWithText("Field Notes").performClick()
+        settle()
+        capture("nothing-music-album-detail-light")
+        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        settle()
+        rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithContentDescription("Pause").assertIsDisplayed()
+        capture("nothing-music-player-light-playing")
+        rule.onNodeWithContentDescription("Pause").performClick()
+        settle()
+        rule.onNodeWithContentDescription("Play").assertIsDisplayed()
+        capture("nothing-music-player-light-paused")
+    }
+
+    @Test
+    fun compactDarkPodcastsFromActualHost() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false, initialNothing = true) }
+        settle()
+        rule.onNodeWithText("Dark").performClick()
+        settle()
+        rule.onNodeWithText("Modemade Podcasts").performClick()
+        settle()
+        rule.onNodeWithText("Paper Trail").assertIsDisplayed()
+        capture("nothing-podcasts-shows-dark")
+        rule.onNodeWithText("Paper Trail").performClick()
+        settle()
+        capture("nothing-podcasts-show-detail-dark")
+        rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
+        settle()
+        rule.onNodeWithContentDescription("Seek through episode").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        capture("nothing-podcasts-player-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
+    fun expandedMusicUsesAdaptiveChromeAndPlayer() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({},nothing=true) } }
+        settle()
+        capture("nothing-music-albums-expanded-dark")
+        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        settle()
+        rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed()
+        capture("nothing-music-player-expanded-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
+    fun expandedPodcastsUsesAdaptiveChromeAndPlayer() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({},nothing=true) } }
+        settle()
+        capture("nothing-podcasts-shows-expanded-light")
+        rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
+        settle()
+        rule.onNodeWithContentDescription("Seek through episode").assertIsDisplayed()
+        capture("nothing-podcasts-player-expanded-light")
+    }
+
+    @Test
+    fun largeTextActualPodcastsPlayer() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
+                ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({},nothing=true) }
+            }
+        }
+        settle()
+        capture("nothing-podcasts-shows-large-text")
+        rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
+        settle()
+        capture("nothing-podcasts-player-large-text")
+    }
+
+    @Test
+    fun largeTextActualMusicPlayer() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
+                ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({},nothing=true) }
+            }
+        }
+        settle()
+        capture("nothing-music-albums-large-text")
+        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        settle()
+        capture("nothing-music-player-large-text")
+        rule.onNodeWithContentDescription("Seek playback").performScrollTo()
+        settle()
+        rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        capture("nothing-music-controls-large-text")
+    }
+
+    private fun capture(name: String) {
+        rule.waitForIdle()
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        assertTrue(bitmap.width > 0 && bitmap.height > 0)
+        val output = File("build/showcase-renders/$name.png")
+        output.parentFile?.mkdirs()
+        output.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    }
+}
