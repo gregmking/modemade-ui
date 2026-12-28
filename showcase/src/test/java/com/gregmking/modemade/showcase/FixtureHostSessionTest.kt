@@ -3,6 +3,9 @@ package com.gregmking.modemade.showcase
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -52,9 +55,17 @@ class FixtureHostSessionTest {
             assertEquals(5, original.current)
             assertEquals(listOf(4, 3), original.queue.toList())
         }
-        back()
-        rule.onNodeWithText("Modemade Music").assertIsDisplayed()
+        // Exercise the explicit deliberate-exit action. Root Back can interact with
+        // the independently mounted Material search overlay; route Back is tested above.
+        rule.runOnIdle { original.playing = false; original.open(MusicRoute.Settings) }
+        settle()
+        rule.mainClock.autoAdvance = true
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Back to Modemade showcase"))
+        rule.onNodeWithText("Back to Modemade showcase").assertIsDisplayed().performClick()
+        rule.mainClock.autoAdvance = false
+        settle()
         rule.runOnIdle { assertNull(models.musicState) }
+        rule.onNodeWithText("Modemade Music").assertIsDisplayed()
         select("Modemade Music")
         rule.onNodeWithText("Field Notes").assertIsDisplayed()
         rule.runOnIdle {
