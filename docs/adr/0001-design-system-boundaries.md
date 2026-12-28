@@ -1,6 +1,6 @@
 # ADR 0001 — Shared design system and consumer boundaries
 
-**Status:** accepted scope for the foundation; Stage 3 implements two independent renderers using the [component contracts](../component-contracts.md); consumer integration remains deferred.
+**Status:** accepted and implemented foundation scope: two independent renderers use the [component contracts](../component-contracts.md). Consumer repos own their integrations and pin shared UI revisions.
 
 ## Context
 
