@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextInput
 import com.gregmking.modemade.design.api.AppSearchBar
+import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.ConsumeSearchOpenRequest
 import kotlinx.coroutines.CompletableDeferred
 import android.view.WindowInsetsController
@@ -66,19 +67,23 @@ open class CoreLifecycleTest {
         var openings = 0
         val expansion = CompletableDeferred<Unit>()
         rule.setContent {
-            ConsumeSearchOpenRequest(request) {
-                openings++
-                accepted = true
-                expansion.await()
-                finished = true
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                ConsumeSearchOpenRequest(request) {
+                    openings++
+                    accepted = true
+                    expansion.await()
+                    finished = true
+                }
+                AppText("Accepted $accepted, finished $finished")
             }
         }
+        rule.onNodeWithText("Accepted false, finished false").assertIsDisplayed()
         rule.runOnIdle { request = 1L }
-        rule.waitUntil(5_000) { accepted }
+        rule.onNodeWithText("Accepted true, finished false").assertIsDisplayed()
         rule.runOnIdle { request = 0L; assertTrue(!finished) }
         rule.waitForIdle()
-        expansion.complete(Unit)
-        rule.waitUntil(5_000) { finished }
+        rule.runOnIdle { expansion.complete(Unit) }
+        rule.onNodeWithText("Accepted true, finished true").assertIsDisplayed()
         rule.runOnIdle { request = 1L }
         rule.runOnIdle { assertEquals(1, openings) }
     }

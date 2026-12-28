@@ -39,7 +39,7 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
     val keyboard = LocalSoftwareKeyboardController.current
     val close = { keyboard?.hide(); scope.launch { state.animateToCollapsed() }; Unit }
     val input: @Composable (Boolean) -> Unit = { isExpandedInput ->
-        val expanded = state.currentValue == SearchBarValue.Expanded
+        val expanded = isExpandedInput && state.currentValue == SearchBarValue.Expanded
         val requester = remember { FocusRequester() }
         val inputKeyboard = LocalSoftwareKeyboardController.current
         SearchBarDefaults.InputField(
@@ -59,7 +59,7 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
             },
         )
         LaunchedEffect(expanded, isExpandedInput) {
-            if (expanded && isExpandedInput) {
+            if (expanded) {
                 requester.requestFocus()
                 inputKeyboard?.show()
             }
