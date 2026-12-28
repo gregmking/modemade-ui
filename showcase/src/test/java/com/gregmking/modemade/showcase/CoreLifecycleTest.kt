@@ -25,6 +25,15 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
+import com.gregmking.modemade.design.api.Modemade
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -58,6 +67,50 @@ import org.robolectric.annotation.Config
 open class CoreLifecycleTest {
     protected open val skin: UiSkin = MaterialSkin
     @get:Rule val rule = createComposeRule()
+
+    @Test
+    fun listRowHighlightsInlineWithReadableInkAndSingleSemanticText() {
+        var mode by mutableStateOf(ThemeMode.Light)
+        var selected by mutableStateOf(false)
+        var enabled by mutableStateOf(true)
+        var current by mutableStateOf(false)
+        var fill = Color.Unspecified
+        val title = "Lanternlight 😀"
+        val subtitle = "Artist name"
+        rule.setContent {
+            ModemadeTheme(skin, mode, dynamicColor = false) {
+                val c = Modemade.tokens.colors
+                fill = when {
+                    selected -> if (skin == MaterialSkin) c.selected else c.raised
+                    current && skin == MaterialSkin -> lerp(c.surface, MaterialTheme.colorScheme.primaryContainer, 0.28f)
+                    else -> c.surface
+                }
+                AppListRow(title, subtitle = subtitle, selected = selected, enabled = enabled, current = current, onClick = {},
+                    titleMatchRanges = listOf(7..11, 8..10, 13..13, -1..2),
+                    subtitleMatchRanges = listOf(0..5))
+            }
+        }
+        for (dark in listOf(false,true)) for (isSelected in listOf(false,true)) for (isEnabled in listOf(false,true)) for (isCurrent in listOf(false,true)) {
+            rule.runOnIdle { mode = if (dark) ThemeMode.Dark else ThemeMode.Light; selected = isSelected; enabled = isEnabled; current = isCurrent }
+            for ((label, range) in listOf(title to (7..11), subtitle to (0..5))) {
+                rule.onAllNodesWithText(label, useUnmergedTree = true).assertCountEquals(1)
+                val layout = mutableListOf<TextLayoutResult>()
+                rule.onNodeWithText(label, useUnmergedTree = true)
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+                val text = layout.single().layoutInput
+                assertEquals(label, text.text.text)
+                assertEquals(2, text.maxLines)
+                assertEquals(TextOverflow.Ellipsis, text.overflow)
+                val span = text.text.spanStyles.single()
+                assertEquals(range.first, span.start)
+                assertEquals(range.last + 1, span.end)
+                assertEquals(FontWeight.Bold, span.item.fontWeight)
+                val a = fill.luminance()
+                val b = span.item.color.luminance()
+                assertTrue("Matched ink must contrast with row fill", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
+            }
+        }
+    }
 
     @Test
     fun resettingAcceptedSearchEventDoesNotCancelItsSuspendedExpansion() {

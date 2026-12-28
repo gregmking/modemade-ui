@@ -30,7 +30,7 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
     selected:Boolean?,description:String?,enabled:Boolean,onClick:(()->Unit)?,onLongClick:(()->Unit)?,
     position:GroupPosition,artwork:UiSlot?,artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,
     current:Boolean,playing:Boolean,liked:Boolean,swipeStart:LabeledAction?,swipeEnd:LabeledAction?,
-    supportingContent:UiSlot?,interactionKey:Any?) {
+    supportingContent:UiSlot?,interactionKey:Any?,titleMatchRanges:List<IntRange>,subtitleMatchRanges:List<IntRange>) {
     val c=Modemade.tokens.colors
     val top=if(position.index==0)12.dp else 0.dp
     val bottom=if(position.index==position.count-1)12.dp else 0.dp
@@ -103,8 +103,8 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                     overline?.let{NothingText(it,role=TextRole.Caption,tone=TextTone.Secondary)}
-                    NothingText(title,role=TextRole.Body,tone=if(current)TextTone.Accent else if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=2)
-                    subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=2)}
+                    NothingText(title,role=TextRole.Body,tone=if(current)TextTone.Accent else if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=2,matchRanges=titleMatchRanges,highlightAccent=enabled)
+                    subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=2,matchRanges=subtitleMatchRanges,highlightAccent=enabled)}
                     supportingContent?.invoke()
                 }
                 if(liked)NothingSymbol(UiSymbol.LikeFilled,modifier=Modifier.size(18.dp),tint=c.accent)
