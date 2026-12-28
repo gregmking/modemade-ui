@@ -40,6 +40,9 @@ data class SeekRange(val start: Float, val end: Float)
 
 /** Small skin-owned semantic renderer; layouts may genuinely differ between implementations. */
 interface UiSkin {
+    /** Skin-specific default; apps may persist and override the preference. */
+    val defaultDynamicColor: Boolean get() = true
+
     @Composable
     fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit)
 

@@ -44,7 +44,7 @@ class ShowcaseRenderTest {
     @Test
     fun compactLightMusicFromActualHost() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ShowcaseHost(music = { MusicFixture(it) }, podcasts = { PodcastsFixture(it) }, initialDynamicColor = false) }
+        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false) }
         settle()
         capture("pixel-fixture-selector-light")
         rule.onNodeWithText("Modemade Music").performClick()
@@ -68,7 +68,7 @@ class ShowcaseRenderTest {
     @Test
     fun compactDarkPodcastsFromActualHost() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ShowcaseHost(music = { MusicFixture(it) }, podcasts = { PodcastsFixture(it) }, initialDynamicColor = false) }
+        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false) }
         settle()
         rule.onNodeWithText("Dark").performClick()
         settle()
@@ -89,7 +89,7 @@ class ShowcaseRenderTest {
     @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
     fun expandedMusicUsesAdaptiveChromeAndPlayer() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture {} } }
+        rule.setContent { ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({}) } }
         settle()
         capture("pixel-music-albums-expanded-dark")
         rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
@@ -102,7 +102,7 @@ class ShowcaseRenderTest {
     @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
     fun expandedPodcastsUsesAdaptiveChromeAndPlayer() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture {} } }
+        rule.setContent { ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({}) } }
         settle()
         capture("pixel-podcasts-shows-expanded-light")
         rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
@@ -117,7 +117,7 @@ class ShowcaseRenderTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
-                ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture {} }
+                ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({}) }
             }
         }
         settle()
@@ -133,7 +133,7 @@ class ShowcaseRenderTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
-                ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture {} }
+                ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({}) }
             }
         }
         settle()

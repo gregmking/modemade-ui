@@ -1,0 +1,210 @@
+package com.gregmking.modemade.design.nothing
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.gregmking.modemade.design.api.*
+
+@Composable
+internal fun NothingText(text: String, modifier: Modifier = Modifier, role: TextRole = TextRole.Body,
+    tone: TextTone = TextTone.Content, maxLines: Int = Int.MAX_VALUE, align: TextAlign? = null) {
+    val t = Modemade.tokens.typography
+    val c = Modemade.tokens.colors
+    val style = when(role) {
+        TextRole.Display -> t.display
+        TextRole.Headline -> t.headline
+        TextRole.Title -> t.title
+        TextRole.Body -> t.body
+        TextRole.Supporting -> t.supporting
+        TextRole.Label -> t.label
+        TextRole.Caption -> t.caption
+        TextRole.Section -> t.section
+        TextRole.Numeric -> t.numeric
+    }
+    val color = when(tone) {
+        TextTone.Content -> LocalNothingInk.current
+        TextTone.Secondary -> c.secondaryText
+        TextTone.Accent -> c.accent
+        TextTone.Error -> c.error
+    }
+    BasicText(text, modifier, style.copy(color = color, textAlign = align ?: style.textAlign),
+        maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+}
+
+/** Focus/press states remain explicit without Material ripple or system theme dependency. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun NothingClickable(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    shape: Shape = CircleShape, fill: Color = Color.Transparent, ink: Color = LocalNothingInk.current,
+    description: String? = null, onLongClick: (() -> Unit)? = null, content: UiSlot) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val haptic = rememberUiHaptics()
+    val colors = Modemade.tokens.colors
+    val baseInk = if(enabled) ink else colors.secondaryText
+    Box(modifier.defaultMinSize(48.dp,48.dp).clip(shape).background(fill)
+        .then(if(pressed && enabled) Modifier.background(ink.copy(alpha=.12f)) else Modifier)
+        .then(if(focused && enabled) Modifier.border(2.dp, baseInk, shape) else Modifier)
+        .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button,
+            onClick = { haptic(UiHaptic.Select); onClick() }, onLongClick = onLongClick)
+        .then(if(description != null) Modifier.semantics { contentDescription = description } else Modifier),
+        contentAlignment=Alignment.Center) {
+        CompositionLocalProvider(LocalNothingInk provides baseInk, content = content)
+    }
+}
+@Composable
+internal fun NothingAction(action: LabeledAction, fallback: UiSymbol? = null,
+    modifier: Modifier = Modifier, enabled: Boolean = true, filled: Boolean = false) {
+    val c=Modemade.tokens.colors
+    NothingClickable(action.onClick,modifier,enabled&&action.enabled,
+        fill=if(filled) c.selected else Color.Transparent, ink=if(filled) c.onSelected else c.onSurface,
+        description=action.label) {
+        val icon=action.icon
+        if(icon != null) icon()
+        else if(fallback != null) NothingSymbol(fallback)
+        else NothingText(action.label,Modifier.padding(horizontal=12.dp),TextRole.Label,align=TextAlign.Center)
+    }
+}
+@Composable
+internal fun NothingButton(label: String, onClick:()->Unit, modifier:Modifier, kind:ButtonKind, enabled:Boolean) {
+    val c=Modemade.tokens.colors
+    val fill=when(kind){ButtonKind.Primary -> if(enabled)c.selected else c.raised;ButtonKind.Secondary -> c.raised;ButtonKind.Text -> Color.Transparent}
+    val ink=if(kind==ButtonKind.Primary&&enabled)c.onSelected else c.onSurface
+    NothingClickable(onClick,modifier,enabled,fill=fill,ink=ink) {
+        NothingText(label,Modifier.padding(horizontal=20.dp,vertical=12.dp),TextRole.Label,align=TextAlign.Center)
+    }
+}
+@Composable
+internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean) {
+    val c=Modemade.tokens.colors
+    val source=remember { MutableInteractionSource() }
+    val focus by source.collectIsFocusedAsState()
+    val press by source.collectIsPressedAsState()
+    val haptic=rememberUiHaptics()
+    val fill by animateColorAsState(if(checked)c.accent else c.raised,label="nothing-switch")
+    Row(modifier.fillMaxWidth().heightIn(min=56.dp).clip(RoundedCornerShape(12.dp))
+        .then(if(focus) Modifier.border(2.dp,c.onPage,RoundedCornerShape(12.dp)) else Modifier)
+        .then(if(press&&enabled)Modifier.background(c.onPage.copy(alpha=.08f))else Modifier)
+        .toggleable(checked,interactionSource=source,indication=null,enabled=enabled,role=Role.Switch){
+            haptic(UiHaptic.Select); onCheckedChange(it)
+        }.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f)) {
+            NothingText(label,tone=if(enabled)TextTone.Content else TextTone.Secondary)
+            detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary) }
+        }
+        Box(Modifier.size(52.dp,30.dp).clip(CircleShape).background(if(enabled)fill else c.raised).border(1.dp,c.outline,CircleShape)
+            .padding(4.dp),contentAlignment=if(checked)Alignment.CenterEnd else Alignment.CenterStart) {
+            Box(Modifier.size(22.dp).background(if(checked&&enabled)c.onAccent else c.secondaryText,CircleShape))
+        }
+    }
+}
+@Composable
+internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier) {
+    if(options.isEmpty())return
+    val c=Modemade.tokens.colors
+    val haptic=rememberUiHaptics()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val stacked=maxWidth < 72.dp*options.size || (androidx.compose.ui.platform.LocalDensity.current.fontScale>=1.5f && options.any{!it.iconOnly})
+        val items: @Composable (Boolean)->Unit = { vertical ->
+            options.forEachIndexed { i, option ->
+                val selected=i==selectedIndex
+                val source=remember { MutableInteractionSource() }
+                val focus by source.collectIsFocusedAsState()
+                val pressed by source.collectIsPressedAsState()
+                val fill=if(selected)c.selected else c.raised
+                val ink=if(selected)c.onSelected else c.onSurface
+                // Width is provided by the parent or wraps in a single column; labels never disappear.
+                Box(Modifier.then(if(vertical)Modifier.fillMaxWidth() else Modifier.width((maxWidth-8.dp*(options.size-1))/options.size))
+                    .heightIn(min=48.dp).clip(CircleShape).background(fill)
+                    .then(if(focus) Modifier.border(2.dp,ink,CircleShape) else Modifier)
+                    .then(if(pressed) Modifier.background(ink.copy(alpha=.12f)) else Modifier)
+                    .selectable(selected,source,null,role=Role.RadioButton,onClick={if(!selected){haptic(UiHaptic.Select);onSelect(i)}})
+                    .semantics { if(option.iconOnly) contentDescription=option.label }
+                    .padding(horizontal=8.dp,vertical=8.dp),contentAlignment=Alignment.Center) {
+                    CompositionLocalProvider(LocalNothingInk provides ink) {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            option.icon?.invoke()
+                            if(!option.iconOnly||option.icon==null) NothingText(option.label,role=TextRole.Label,align=TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+        if(stacked)Column(Modifier.selectableGroup(),verticalArrangement=Arrangement.spacedBy(8.dp)){items(true)}
+        else Row(Modifier.selectableGroup(),horizontalArrangement=Arrangement.spacedBy(8.dp)){items(false)}
+    }
+}
+@Composable
+internal fun NothingActionPair(primary:LabeledAction,secondary:LabeledAction?,modifier:Modifier) {
+    val c=Modemade.tokens.colors
+    @Composable fun Action(action:LabeledAction,main:Boolean,m:Modifier) {
+        NothingClickable(action.onClick,m,action.enabled,fill=if(main&&action.enabled)c.selected else c.raised,
+            ink=if(main&&action.enabled)c.onSelected else c.onSurface) {
+            Row(Modifier.padding(horizontal=14.dp,vertical=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                action.icon?.invoke()
+                NothingText(action.label,role=TextRole.Label,align=TextAlign.Center)
+            }
+        }
+    }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        if(secondary==null)Action(primary,true,Modifier.fillMaxWidth())
+        else if(maxWidth<300.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale>=1.5f)
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Action(primary,true,Modifier.fillMaxWidth());Action(secondary,false,Modifier.fillMaxWidth())}
+        else Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Action(primary,true,Modifier.weight(1f));Action(secondary,false,Modifier.weight(1f))}
+    }
+}
+@Composable
+internal fun NothingDialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit) {
+    val c=Modemade.tokens.colors
+    Dialog(onDismissRequest=onDismiss) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
+            .verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+            NothingText(title,role=TextRole.Headline)
+            NothingText(message,tone=TextTone.Secondary)
+            NothingActionPair(LabeledAction(confirmLabel,onConfirm),LabeledAction(dismissLabel,onDismiss),Modifier)
+        }
+    }
+}
+@Composable
+internal fun DotStatus(color:Color,modifier:Modifier=Modifier) {
+    Canvas(modifier.size(30.dp,18.dp)) {
+        val r=2.dp.toPx()
+        for(row in 0..2)for(col in 0..4) {
+            if((row+col)%3!=0)drawCircle(color,r,Offset((col+0.5f)*size.width/5,(row+.5f)*size.height/3))
+        }
+    }
+}
+@Composable
+internal fun NothingStatus(kind:StatusKind,title:String,modifier:Modifier,detail:String?,action:LabeledAction?) {
+    val c=Modemade.tokens.colors
+    Column(modifier.fillMaxWidth().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        DotStatus(if(kind==StatusKind.Error)c.error else c.secondaryText)
+        NothingText(title,role=TextRole.Title,align=TextAlign.Center)
+        detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,align=TextAlign.Center) }
+        if(kind==StatusKind.Loading) Box(Modifier.fillMaxWidth().height(4.dp).semantics { progressBarRangeInfo=ProgressBarRangeInfo.Indeterminate }.background(c.outline,CircleShape))
+        action?.let { NothingButton(it.label,it.onClick,Modifier,ButtonKind.Secondary,it.enabled) }
+    }
+}

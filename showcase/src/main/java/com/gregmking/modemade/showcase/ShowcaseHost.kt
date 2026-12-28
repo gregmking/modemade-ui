@@ -38,6 +38,8 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.material.MaterialNotices
 import com.gregmking.modemade.design.material.MaterialSkin
+import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.nothing.NothingNotices
 
 /**
  * The fixture switch belongs outside each app's native navigation. Production default is
@@ -45,30 +47,37 @@ import com.gregmking.modemade.design.material.MaterialSkin
  */
 @Composable
 internal fun ShowcaseHost(
-    music: @Composable (() -> Unit) -> Unit,
-    podcasts: @Composable (() -> Unit) -> Unit,
+    music: @Composable (() -> Unit, Boolean) -> Unit,
+    podcasts: @Composable (() -> Unit, Boolean) -> Unit,
     initialDynamicColor: Boolean = true,
+    initialNothing: Boolean = false,
 ) {
     var fixture by rememberSaveable { mutableIntStateOf(0) }
     var mode by rememberSaveable { mutableIntStateOf(0) }
-    var dynamicColor by rememberSaveable { mutableStateOf(initialDynamicColor) }
+    var nothing by rememberSaveable { mutableStateOf(initialNothing) }
+    var materialDynamic by rememberSaveable { mutableStateOf(initialDynamicColor) }
+    var nothingDynamic by rememberSaveable { mutableStateOf(false) }
+    val dynamicColor=if(nothing)nothingDynamic else materialDynamic
+    val skin=if(nothing)NothingSkin else MaterialSkin
     var notices by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     BackHandler(enabled = fixture != 0) { fixture = 0 }
-    ModemadeTheme(MaterialSkin, ThemeMode.entries[mode], dynamicColor) {
+    ModemadeTheme(skin, ThemeMode.entries[mode], dynamicColor) {
         when (fixture) {
-            1 -> music { fixture = 0 }
-            2 -> podcasts { fixture = 0 }
+            1 -> music({ fixture = 0 },nothing)
+            2 -> podcasts({ fixture = 0 },nothing)
             3 -> {
                 // The component reference remains a separate route, not part of app navigation.
                 BackHandler { fixture = 0 }
-                ShowcaseContent(catalogOnly = true, onExit = { fixture = 0 })
+                ShowcaseContent(catalogOnly = true, onExit = { fixture = 0 }, skin=skin)
             }
             else -> AppSurface(Modifier.fillMaxSize(), SurfaceTone.Page) {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     AppText(stringResource(R.string.showcase_title), role = TextRole.Display)
                     AppText(stringResource(R.string.fixture_host_detail), tone = TextTone.Secondary)
+                    AppText(stringResource(R.string.skin), role=TextRole.Title)
+                    AppChoice(listOf(Choice(stringResource(R.string.skin_pixel)),Choice(stringResource(R.string.skin_nothing))),if(nothing)1 else 0,{nothing=it==1})
                     AppListGroup {
                         AppListRow(stringResource(R.string.fixture_music), subtitle = stringResource(R.string.fixture_music_detail),
                             leading = { AppSymbol(UiSymbol.Albums) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
@@ -83,12 +92,12 @@ internal fun ShowcaseHost(
                     AppText(stringResource(R.string.appearance), role = TextRole.Title)
                     AppChoice(listOf(Choice(stringResource(R.string.system)), Choice(stringResource(R.string.light)), Choice(stringResource(R.string.dark))),
                         mode, { mode = it })
-                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { dynamicColor = it }, detail = stringResource(R.string.wallpaper_detail))
+                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { if(nothing)nothingDynamic=it else materialDynamic=it }, detail = stringResource(R.string.wallpaper_detail))
                     AppButton(stringResource(R.string.fixture_notices), { notices = !notices }, kind = ButtonKind.Text)
                     if (notices) {
                         val text = remember(context) {
                             listOf(MaterialNotices.googleSansFlexLicense(context), MaterialNotices.materialSymbolsLicense(context),
-                                MaterialNotices.materialKolorLicense(context)).joinToString("\n\n")
+                                MaterialNotices.materialKolorLicense(context),NothingNotices.geistLicense(context),NothingNotices.geistLegacyLicense(context),NothingNotices.lucideLicense(context)).joinToString("\n\n")
                         }
                         AppSurface { AppText(text, Modifier.padding(12.dp), role = TextRole.Caption) }
                     }

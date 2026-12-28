@@ -35,7 +35,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          license_paths = [Path("licenses/GoogleSansFlex-OFL.txt"), Path("licenses/Apache-2.0.txt"), Path("licenses/MaterialKolor-MIT.txt")]
+          license_paths = [Path("licenses/GoogleSansFlex-OFL.txt"), Path("licenses/Apache-2.0.txt"), Path("licenses/MaterialKolor-MIT.txt"), Path("licenses/Geist-OFL.txt"), Path("licenses/Geist-Legacy-OFL.txt"), Path("licenses/Lucide-ISC-MIT.txt")]
           for variant in ("debug", "release"):
               apks = list(Path(f"showcase/build/outputs/apk/{variant}").glob("*.apk"))
               assert len(apks) == 1, (variant, apks)
@@ -51,7 +51,7 @@ jobs:
       - name: Keep debug showcase
         uses: actions/upload-artifact@v7
         with:
-          name: material-showcase-debug
+          name: modemade-showcase-debug
           path: showcase/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -60,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: material-showcase-renders
+          name: modemade-showcase-renders
           path: '**/build/showcase-renders/*.png'
           if-no-files-found: error
           retention-days: 14

@@ -34,8 +34,11 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":design-api"))
+    api(project(":design-api"))
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.runtime)
+    implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.animation.core)
     testImplementation(libs.junit)
 }

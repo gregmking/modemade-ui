@@ -41,6 +41,8 @@ import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.ModemadeTheme
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.material.MaterialSkin
+import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.api.UiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -53,7 +55,8 @@ import kotlin.math.roundToInt
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
-class ComponentContractTest {
+open class ComponentContractTest {
+    protected open val skin: UiSkin = MaterialSkin
     @get:Rule val rule = createComposeRule()
 
     @Test
@@ -62,7 +65,7 @@ class ComponentContractTest {
         val commits = mutableListOf<Float>()
         val previews = mutableListOf<Float?>()
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 AppSeekBar(position = { progress }, label = "Seek demo", onCommit = {
                     commits += it
                     progress = it
@@ -115,7 +118,7 @@ class ComponentContractTest {
         val commits = mutableListOf<String>()
         val previews = mutableListOf<Float?>()
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 val current = identity
                 AppSeekBar({ 0.3f }, "Identity seek", { commits += current },
                     interactionKey = current, onPreviewChange = { previews += it })
@@ -148,7 +151,7 @@ class ComponentContractTest {
         var committed = -1f
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+                ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                     AppSeekBar({ 0.1f }, "RTL seek", { committed = it })
                 }
             }
@@ -165,7 +168,7 @@ class ComponentContractTest {
         var rows = 0
         var trailing = 0
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 Column {
                     AppListRow("Not clickable")
                     AppListRow("Open item", stateDescription = "Playing", onClick = { rows++ },
@@ -185,7 +188,7 @@ class ComponentContractTest {
     @Test
     fun controlsExposeSelectedAndDisabledStateAndMinimumSize() {
         rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) {
+            ModemadeTheme(skin, ThemeMode.Dark, dynamicColor = false) {
                 Column {
                     AppToggle("On option", true, {})
                     AppButton("Unavailable", {}, enabled = false)
@@ -206,7 +209,7 @@ class ComponentContractTest {
 
     @Test
     fun showcaseNavigationSelectionAndSimulatedPlayback() {
-        rule.setContent { ShowcaseContent() }
+        rule.setContent { ShowcaseContent(skin=skin) }
         rule.onNodeWithText("Library").assertIsSelected()
         rule.onNodeWithText("Northbound").performClick()
         rule.onNodeWithContentDescription("Open player for Northbound").performClick()
@@ -219,4 +222,10 @@ class ComponentContractTest {
         rule.onNodeWithText("Dark").performClick()
         rule.onNodeWithText("Dark").assertIsSelected()
     }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class NothingComponentContractTest: ComponentContractTest() {
+    override val skin:UiSkin=NothingSkin
 }

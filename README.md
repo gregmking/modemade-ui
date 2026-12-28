@@ -2,7 +2,7 @@
 
 Modemade UI is the shared Android/Jetpack Compose design-system foundation for [Modemade Music](https://github.com/gregmking/modemade-music) and [Modemade Podcasts](https://github.com/gregmking/modemade-podcasts).
 
-**Status:** Stage 2 prototype — the neutral API and Material 3 Expressive implementation are available for review, with an interactive fixture showcase. Nothing-inspired rendering and app integration are not implemented yet.
+**Status:** Stage 3 prototype — Pixel-first Material 3 Expressive and independent Nothing OS 5-inspired renderers share neutral contracts. Interactive Music and Podcasts fixtures are available; production app integration is not yet implemented.
 
 ## Project structure
 
@@ -23,7 +23,7 @@ ModemadeTheme(MaterialSkin, mode = ThemeMode.System, dynamicColor = true) {
 }
 ```
 
-Consumers must explicitly supply a skin. See [component contracts](docs/component-contracts.md) for what the facade covers, state and inset ownership, and how another implementation can use the same API. The Showcase opens a separate fixture selector, then a realistic Pixel-first Music library/album/player or Podcasts shows/episodes/player flow plus a distinct component catalog. Its synthetic artwork and media actions are local simulations (not audio playback). The default studio uses wallpaper dynamic color; choose System/Light/Dark and optional fixed colors from the fixture selector. See [Pixel design rationale](docs/pixel-design.md).
+Consumers must explicitly supply a skin. See [component contracts](docs/component-contracts.md) for what the facade covers, state and inset ownership, and how another implementation can use the same API. The Showcase opens a separate fixture and skin selector, then the Music library/album/player or Podcasts shows/episodes/player flow with distinct compositions for each skin, plus a component catalog. Its synthetic artwork and media actions are local simulations (not audio playback). Pixel defaults to wallpaper dynamic color; Nothing defaults to monochrome/red with optional wallpaper accent. Choose System/Light/Dark and a skin from the fixture selector. See [Pixel design rationale](docs/pixel-design.md) and [Nothing design rationale](docs/nothing-design.md).
 
 ## Build
 

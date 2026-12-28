@@ -1,6 +1,7 @@
-package com.gregmking.modemade.design.material
+package com.gregmking.modemade.design.api
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.runtime.Composable
@@ -14,26 +15,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import com.gregmking.modemade.design.api.LabeledAction
-import com.gregmking.modemade.design.api.UiHaptic
-import com.gregmking.modemade.design.api.rememberUiHaptics
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
 
-internal data class MiniGestures(val modifier: Modifier, val offset: () -> Float, val lift: () -> Float)
+data class MiniGestures(val modifier: Modifier, val offset: () -> Float, val lift: () -> Float)
 
 /** Click continues to work below gesture slop; disabled/end-of-queue swipes resist and never act. */
 @Composable
-internal fun rememberMiniGestures(previous: LabeledAction?, next: LabeledAction?, onOpen: () -> Unit, key: Any?): MiniGestures {
+fun rememberMiniGestures(previous: LabeledAction?, next: LabeledAction?, onOpen: () -> Unit, key: Any?, spring: FiniteAnimationSpec<Float>): MiniGestures {
     val latestPrev by rememberUpdatedState(previous)
     val latestNext by rememberUpdatedState(next)
     val latestOpen by rememberUpdatedState(onOpen)
     val latestKey by rememberUpdatedState(key)
     val scope = rememberCoroutineScope()
     val haptic by rememberUpdatedState(rememberUiHaptics())
-    val spring = MaterialMotion.component<Float>()
     val settleX = remember { Animatable(0f) }
     val settleY = remember { Animatable(0f) }
     var x by remember { mutableFloatStateOf(0f) }

@@ -82,6 +82,8 @@ fun rememberSeekInteraction(
     interactionKey: Any? = null,
     onPreviewChange: ((Float?) -> Unit)? = null,
     onTouchChange: ((Boolean) -> Unit)? = null,
+    // Continuous value controls may update after horizontal slop is won, never on speculative down.
+    onContinuousChange: ((Float) -> Unit)? = null,
 ): SeekInteraction {
     val latestPosition by rememberUpdatedState(position)
     val available by remember { derivedStateOf { normalizedProgress(latestPosition()) != null } }
@@ -90,6 +92,7 @@ fun rememberSeekInteraction(
     val latestTouch by rememberUpdatedState(onTouchChange)
     val latestKey by rememberUpdatedState(interactionKey)
     val latestPreview by rememberUpdatedState(onPreviewChange)
+    val latestContinuous by rememberUpdatedState(onContinuousChange)
     val draft = remember(canSeek, interactionKey) { SeekDraft() }
     var focused by remember { mutableStateOf(false) }
     val scrubbing by remember(draft) { derivedStateOf { draft.fraction != null } }
@@ -157,6 +160,8 @@ fun rememberSeekInteraction(
                     // Snapshot callbacks for this touch session; a changed key invalidates it.
                     val commit = latestCommit
                     val preview = latestPreview
+                    val continuous = latestContinuous
+                    var applied: Float? = null
                     fun report(x: Float) {
                         val fraction = fractionAt(x)
                         draft.update(fraction)
@@ -181,7 +186,7 @@ fun rememberSeekInteraction(
                                 change.consume()
                                 if (latestKey == interactionKey) {
                                     if (!dragging) haptic(UiHaptic.Select)
-                                    draft.finish()?.let(commit)
+                                    draft.finish()?.let { if (it != applied) commit(it) }
                                 }
                                 break
                             }
@@ -189,6 +194,10 @@ fun rememberSeekInteraction(
                                 dragging = true
                                 report(change.position.x)
                                 change.consume()
+                                if (continuous != null) draft.fraction?.takeIf { it != applied }?.let {
+                                    applied = it
+                                    continuous(it)
+                                }
                             } else {
                                 // A parent vertical scroll recognizer can claim the event in Main.
                                 val finalEvent = awaitPointerEvent(PointerEventPass.Final)

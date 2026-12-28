@@ -25,7 +25,7 @@ object Modemade {
 fun ModemadeTheme(
     skin: UiSkin,
     mode: ThemeMode = ThemeMode.System,
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = skin.defaultDynamicColor,
     content: @Composable () -> Unit,
 ) {
     skin.Theme(mode, dynamicColor) { tokens ->
