@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppButton
@@ -99,6 +100,7 @@ internal fun ShowcaseContent() {
     var seekPreview by remember { mutableStateOf<Float?>(null) }
     var showLicense by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     val track = tracks[trackIndex]
     val title = stringResource(track.title)
@@ -171,7 +173,7 @@ internal fun ShowcaseContent() {
                         AppSeekBar(
                             position = { position }, label = stringResource(R.string.seek),
                             onCommit = { position = it },
-                            positionLabel = { fraction -> context.getString(R.string.demo_progress, (fraction * 100f).roundToInt()) },
+                            positionLabel = { fraction -> resources.getString(R.string.demo_progress, (fraction * 100f).roundToInt()) },
                             marks = listOf(0.2f, 0.57f, 0.86f), highlights = listOf(SeekRange(0.57f, 0.66f)),
                             interactionKey = trackIndex, onPreviewChange = { seekPreview = it },
                         )
