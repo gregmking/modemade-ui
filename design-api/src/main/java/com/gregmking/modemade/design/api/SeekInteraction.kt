@@ -131,23 +131,7 @@ fun rememberSeekInteraction(
             }
         }
         input = input
-            .onKeyEvent { event ->
-                val direction = when (event.key) {
-                    Key.DirectionLeft -> -1
-                    Key.DirectionRight -> 1
-                    else -> 0
-                }
-                if (direction == 0) false else {
-                    if (event.type == KeyEventType.KeyDown) {
-                        val start = normalizedProgress(latestPosition()) ?: 0f
-                        val target = (start + direction * 0.05f).coerceIn(0f, 1f)
-                        if (target != start) latestCommit(target)
-                    }
-                    true
-                }
-            }
-            .onFocusChanged { focused = it.isFocused }
-            .focusable()
+            .seekKeyboard({ latestPosition() }, { latestCommit(it) }) { focused = it }
             .pointerInput(draft, trackInset, interactionKey) {
                 val inset = trackInset.toPx()
                 fun fractionAt(x: Float): Float =
@@ -214,3 +198,27 @@ fun rememberSeekInteraction(
     }
     return SeekInteraction(progress, canSeek, canSeek && focused, scrubbing, input)
 }
+
+/** Physical left/right always follow the timeline, including in RTL layouts. Apply only when enabled. */
+fun Modifier.seekKeyboard(
+    position: () -> Float?,
+    onCommit: (Float) -> Unit,
+    onFocus: (Boolean) -> Unit,
+): Modifier = this
+    .onKeyEvent { event ->
+        val direction = when (event.key) {
+            Key.DirectionLeft -> -1
+            Key.DirectionRight -> 1
+            else -> 0
+        }
+        if (direction == 0) false else {
+            if (event.type == KeyEventType.KeyDown) {
+                val start = normalizedProgress(position()) ?: 0f
+                val target = (start + direction * 0.05f).coerceIn(0f, 1f)
+                if (target != start) onCommit(target)
+            }
+            true
+        }
+    }
+    .onFocusChanged { onFocus(it.isFocused) }
+    .focusable()
