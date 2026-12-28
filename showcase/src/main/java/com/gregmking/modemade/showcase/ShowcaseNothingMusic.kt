@@ -71,7 +71,7 @@ internal fun NothingMusicRenderer(state: MusicState, field: TextFieldState, onEx
         },
         selectedIndex = state.tab,
         onNavigate = state::navigate,
-        navigationLayout = NavigationLayout.Bottom,
+        navigationLayout = NavigationLayout.Auto,
         header = {
             if (route == null) AppSearchBar(
                 field, stringResource(R.string.music_search_hint), stringResource(R.string.music_back),
@@ -719,8 +719,10 @@ private fun NothingMusicSettings(state: MusicState, onBack: () -> Unit, onExit: 
                                 AppText(stringResource(R.string.music_seconds, state.crossfade.roundToInt()), role = TextRole.Numeric, tone = TextTone.Accent)
                             }
                             AppText(stringResource(R.string.music_crossfade_detail), role = TextRole.Supporting, tone = TextTone.Secondary)
+                            val durationLabel = stringResource(R.string.music_seconds, state.crossfade.roundToInt())
                             AppSlider(state.crossfade / 12f, stringResource(R.string.music_crossfade),
-                                { state.crossfade = (it * 12f).roundToInt().toFloat() })
+                                { state.crossfade = (it * 12f).roundToInt().toFloat() },
+                                modifier = Modifier.semantics { stateDescription = durationLabel })
                         }
                     }
                 }
