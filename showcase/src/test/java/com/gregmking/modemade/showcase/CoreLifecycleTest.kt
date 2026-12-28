@@ -147,18 +147,46 @@ open class CoreLifecycleTest {
             }
             rule.mainClock.advanceTimeByFrame()
             rule.runOnIdle { assertEquals(first, commits.size) }
-            rule.mainClock.autoAdvance = true
-            rule.waitForIdle()
+            // A full fresh gesture is permitted even while the previous displacement settles.
             row.performTouchInput {
-                down(Offset(width * (0.5f - direction * 0.3f), center.y))
-                moveTo(Offset(width * (0.5f + direction * 0.15f), center.y))
+                down(center)
+                moveTo(center + Offset(direction * width * .65f, 0f))
                 up()
             }
+            rule.mainClock.advanceTimeByFrame()
             rule.runOnIdle { assertEquals(first + 1, commits.size); assertEquals(name, commits.last()) }
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
         }
         rule.runOnIdle {
             assertTrue(if (skin == MaterialSkin) UiHaptic.Detach in haptics && UiHaptic.Threshold !in haptics
                 else UiHaptic.Threshold in haptics && UiHaptic.Detach !in haptics)
+        }
+    }
+
+    @Test
+    fun rowDetachmentAndReattachmentEmitSeparateMaterialCues() {
+        val events = mutableListOf<UiHaptic>()
+        var commits = 0
+        rule.setContent {
+            ProvideUiHaptics({ events += it }) {
+                ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                    AppListRow("Cue row", onClick = {},
+                        swipeStart = LabeledAction("Act", { commits++ }))
+                }
+            }
+        }
+        val row = rule.onNodeWithText("Cue row")
+        row.performTouchInput {
+            val origin = Offset(width * .15f, center.y)
+            down(origin)
+            moveTo(Offset(width * .65f, center.y))
+            moveTo(origin)
+            up()
+        }
+        rule.runOnIdle {
+            assertEquals(0, commits)
+            assertEquals(if (skin == MaterialSkin) listOf(UiHaptic.Detach, UiHaptic.Reattach) else listOf(UiHaptic.Threshold), events)
         }
     }
 
@@ -187,7 +215,7 @@ open class CoreLifecycleTest {
     @Test
     fun nestedOpposingThemesRestoreOnlyOwnedSystemBarBits() {
         val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        val unrelated = WindowInsetsController.APPEARANCE_LOW_PROFILE_BARS
+        val unrelated = 1 shl 2 // Android low-profile appearance flag (not public SDK API).
         var parentDark by mutableStateOf(false)
         var child by mutableStateOf(false)
         lateinit var controller: WindowInsetsController

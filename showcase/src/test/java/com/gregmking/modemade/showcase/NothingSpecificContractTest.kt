@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -36,6 +39,11 @@ import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppSearchBar
 import com.gregmking.modemade.design.api.TextRole
+import com.gregmking.modemade.design.api.TextTone
+import com.gregmking.modemade.design.api.ButtonKind
+import com.gregmking.modemade.design.api.AppSurface
+import com.gregmking.modemade.design.api.SurfaceTone
+import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.AppTransport
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -53,6 +61,36 @@ import org.robolectric.annotation.Config
 @Config(sdk=[36],application=Application::class,qualifiers="w411dp-h914dp-420dpi")
 class NothingSpecificContractTest {
     @get:Rule val rule=createComposeRule()
+
+    @Test fun textButtonAndAllTextTonesContrastOnSelectedSurface() {
+        var mode by mutableStateOf(ThemeMode.Light)
+        var wallpaper by mutableStateOf(false)
+        var background = Color.Unspecified
+        rule.setContent {
+            ModemadeTheme(NothingSkin, mode, dynamicColor = wallpaper) {
+                background = Modemade.tokens.colors.selected
+                AppSurface(tone = SurfaceTone.Selected) {
+                    Column {
+                        AppButton("Text control", {}, kind = ButtonKind.Text)
+                        AppText("Secondary ink", tone = TextTone.Secondary)
+                        AppText("Accent ink", tone = TextTone.Accent)
+                        AppText("Error ink", tone = TextTone.Error)
+                    }
+                }
+            }
+        }
+        for ((nextMode, dynamic) in listOf(ThemeMode.Light to false, ThemeMode.Dark to false, ThemeMode.Light to true, ThemeMode.Dark to true)) {
+            rule.runOnIdle { mode = nextMode; wallpaper = dynamic }
+            for (label in listOf("Text control", "Secondary ink", "Accent ink", "Error ink")) {
+                val results = mutableListOf<TextLayoutResult>()
+                rule.onNodeWithText(label, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                val foreground = results.single().layoutInput.style.color
+                val a = foreground.luminance()
+                val b = background.luminance()
+                assertTrue("$nextMode/$dynamic $label: $foreground on $background", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
+            }
+        }
+    }
 
     @Test fun sliderDoesNotCommitSpeculativeDownOrVerticalCancelAndDoesNotRepeatFinalDragValue() {
         var value by mutableStateOf(0.3f)

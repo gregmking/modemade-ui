@@ -146,7 +146,7 @@ internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)
                 Box(Modifier.then(if(vertical)Modifier.fillMaxWidth() else Modifier.width((maxWidth-8.dp*(options.size-1))/options.size))
                     .heightIn(min=48.dp).clip(CircleShape).background(fill)
                     .then(if(focus) Modifier.border(2.dp,ink,CircleShape) else Modifier)
-                    .then(if(pressed) Modifier.background(baseInk.copy(alpha=.12f)) else Modifier)
+                    .then(if(pressed) Modifier.background(ink.copy(alpha=.12f)) else Modifier)
                     .selectable(selected,source,null,role=Role.RadioButton,onClick={if(!selected){haptic(UiHaptic.Select);onSelect(i)}})
                     .semantics { if(option.iconOnly) contentDescription=option.label }
                     .padding(horizontal=8.dp,vertical=8.dp),contentAlignment=Alignment.Center) {
