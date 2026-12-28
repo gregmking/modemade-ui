@@ -160,6 +160,7 @@ private fun NothingMusicHeading(title: String, count: String?, state: MusicState
                     Choice(stringResource(R.string.music_grid), icon = { AppSymbol(UiSymbol.Grid) }, iconOnly = true),
                     Choice(stringResource(R.string.music_list), icon = { AppSymbol(UiSymbol.List) }, iconOnly = true),
                 ), selectedIndex = if (state.grid) 0 else 1, onSelect = { state.grid = it == 0 },
+                modifier = Modifier.width(144.dp),
             )
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
