@@ -164,7 +164,7 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
                         onSearch = { state.lastSearch = field.text.toString() },
                         modifier = Modifier.fillMaxWidth(),
                         actions = {
-                            NothingPodcastIcon(UiSymbol.Settings, stringResource(R.string.podcast_settings)) {
+                            NothingPodcastIcon(UiSymbol.Settings, stringResource(R.string.podcast_settings), bare = true) {
                                 state.navigate(PodcastFixturePageKind.Settings)
                             }
                         },
@@ -196,7 +196,7 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
 @Composable
 private fun NothingPodcastIcon(
     symbol: UiSymbol, label: String, enabled: Boolean = true, checked: Boolean? = null,
-    toggle: Boolean = true, onClick: () -> Unit,
+    toggle: Boolean = true, bare: Boolean = false, onClick: () -> Unit,
 ) {
     val colors = Modemade.tokens.colors
     val haptic = rememberUiHaptics()
@@ -209,7 +209,7 @@ private fun NothingPodcastIcon(
         Modifier.clickable(enabled = enabled, role = Role.Button, onClick = feedback)
     }
     Box(Modifier.size(48.dp).alpha(if (enabled) 1f else 0.38f).clip(CircleShape)
-        .background(if (active) colors.raised else colors.surface)
+        .then(if (bare && !active) Modifier else Modifier.background(if (active) colors.raised else colors.surface))
         .semantics {
             contentDescription = label
             if (checked != null && !toggle) selected = checked
@@ -242,15 +242,37 @@ private fun NothingPodcastPill(
 
 @Composable
 private fun NothingPodcastHeader(title: String, subtitle: String? = null, action: LabeledAction? = null, controls: (@Composable () -> Unit)? = null) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // OS5 uses quiet serif display/section type, not an all-dotted screen.
-        AppText(title, role = TextRole.Headline, modifier = Modifier.semantics { heading() })
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically) {
-            subtitle?.let { AppText(it, role = TextRole.Supporting, tone = TextTone.Secondary) }
-            action?.let { AppButton(it.label, it.onClick, enabled = it.enabled, kind = ButtonKind.Secondary) }
+    val largeText = LocalDensity.current.fontScale >= 1.3f
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val titleSlot: @Composable (Modifier) -> Unit = { m ->
+                // Root editorial title matches the Music fixture's OS5 display scale.
+                AppText(title, role = TextRole.Display, modifier = m.semantics { heading() })
+            }
+            val actionSlot: @Composable () -> Unit = {
+                action?.let { AppButton(it.label, it.onClick, enabled = it.enabled, kind = ButtonKind.Secondary) }
+            }
+            if (action != null && !largeText && maxWidth >= 280.dp) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    titleSlot(Modifier.weight(1f)); actionSlot()
+                }
+            } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                titleSlot(Modifier.fillMaxWidth()); actionSlot()
+            }
         }
-        controls?.invoke()
+        if (subtitle != null || controls != null) BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (controls != null && !largeText && maxWidth >= 320.dp) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    AppText(subtitle.orEmpty(), role = TextRole.Caption, tone = TextTone.Secondary, modifier = Modifier.weight(1f))
+                    controls()
+                }
+            } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                subtitle?.let { AppText(it, role = TextRole.Caption, tone = TextTone.Secondary) }
+                controls?.invoke()
+            }
+        }
     }
 }
 
@@ -279,13 +301,13 @@ private fun NothingPodcastShows(state: PodcastFixtureState, list: LazyListState)
                     stringResource(R.string.podcast_shows), stringResource(R.string.podcast_show_count, shown.size, followed.sumOf(state::newCount)),
                     LabeledAction(stringResource(R.string.podcast_add_show), { state.sheet = PodcastFixtureSheet.Discover }),
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                        NothingPodcastIcon(UiSymbol.Sort, stringResource(R.string.podcast_sort_shows)) { state.sheet = PodcastFixtureSheet.Sort }
-                        Spacer(Modifier.width(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        NothingPodcastIcon(UiSymbol.Sort, stringResource(R.string.podcast_sort_shows), bare = true) { state.sheet = PodcastFixtureSheet.Sort }
                         AppChoice(listOf(
                             Choice(stringResource(R.string.podcast_grid), { AppSymbol(UiSymbol.Grid) }, iconOnly = true),
                             Choice(stringResource(R.string.podcast_list), { AppSymbol(UiSymbol.List) }, iconOnly = true),
-                        ), selectedIndex = if (state.grid) 0 else 1, onSelect = { state.grid = it == 0 })
+                        ), selectedIndex = if (state.grid) 0 else 1, onSelect = { state.grid = it == 0 },
+                            modifier = Modifier.width(144.dp))
                     }
                 }
             }
@@ -467,15 +489,30 @@ private fun NothingPodcastShowDetail(state: PodcastFixtureState, index: Int, onB
         LazyColumn(state = list, modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().weight(1f).align(Alignment.CenterHorizontally),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
             item("header") {
-                // Distinct layout: the full-colour cover rests above a serif title and author line;
-                // no artwork wash or Material connected-button/card hierarchy.
-                Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PodcastArtwork(show.art, Modifier.widthIn(max = 220.dp).fillMaxWidth().aspectRatio(1f)
-                        .clip(Modemade.tokens.shapes.artwork).align(Alignment.CenterHorizontally))
-                    AppText(stringResource(show.title), role = TextRole.Headline, modifier = Modifier.semantics { heading() })
-                    AppText(stringResource(show.author), role = TextRole.Title)
-                    AppText(stringResource(show.category), role = TextRole.Supporting, tone = TextTone.Secondary)
-                    AppText(pluralStringResource(R.plurals.podcast_episode_count, episodes.size, episodes.size), role = TextRole.Numeric, tone = TextTone.Secondary)
+                // Compact OS5 editorial header: keep episodes within reach of the first viewport.
+                // Large text/narrow panes may stack while retaining every label and action.
+                Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val info: @Composable () -> Unit = {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                AppText(stringResource(show.title), role = TextRole.Headline, modifier = Modifier.semantics { heading() })
+                                AppText(stringResource(show.author), role = TextRole.Label)
+                                AppText(stringResource(show.category), role = TextRole.Caption, tone = TextTone.Secondary)
+                                AppText(pluralStringResource(R.plurals.podcast_episode_count, episodes.size, episodes.size),
+                                    role = TextRole.Numeric, tone = TextTone.Secondary)
+                            }
+                        }
+                        val stack = maxWidth < 325.dp || LocalDensity.current.fontScale >= 1.4f
+                        if (stack) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            PodcastArtwork(show.art, Modifier.widthIn(max = 136.dp).fillMaxWidth().aspectRatio(1f)
+                                .clip(Modemade.tokens.shapes.artwork))
+                            info()
+                        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            PodcastArtwork(show.art, Modifier.size(104.dp).clip(Modemade.tokens.shapes.artwork))
+                            Box(Modifier.weight(1f)) { info() }
+                        }
+                    }
                     AppActionPair(
                         LabeledAction(stringResource(R.string.podcast_latest), {
                             state.play(episodes.first()); state.playerOpen = true
@@ -484,15 +521,22 @@ private fun NothingPodcastShowDetail(state: PodcastFixtureState, index: Int, onB
                             state.followed[index] = !following
                         }, icon = { AppSymbol(if (following) UiSymbol.Check else UiSymbol.Add) }),
                     )
-                    AppText(stringResource(show.description), role = TextRole.Body,
-                        maxLines = if (state.descriptionExpanded) Int.MAX_VALUE else 3)
-                    AppButton(stringResource(if (state.descriptionExpanded) R.string.podcast_less else R.string.podcast_more_about),
-                        { state.descriptionExpanded = !state.descriptionExpanded }, kind = ButtonKind.Text)
+                    // Entire summary is one generous target, with an explicit More/Less label.
+                    // Collapsing to two lines never removes the path to the complete description.
+                    Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button) { state.descriptionExpanded = !state.descriptionExpanded }
+                        .padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        AppText(stringResource(show.description), role = TextRole.Body,
+                            maxLines = if (state.descriptionExpanded) Int.MAX_VALUE else 2)
+                        AppText(stringResource(if (state.descriptionExpanded) R.string.podcast_less else R.string.podcast_more_about),
+                            role = TextRole.Label, tone = TextTone.Accent)
+                    }
                 }
             }
             item("filters") {
-                NothingPodcastSection(stringResource(R.string.podcast_episodes))
-                FlowRow(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    AppText(stringResource(R.string.podcast_episodes), role = TextRole.Section, modifier = Modifier.semantics { heading() })
                     NothingPodcastPill(stringResource(if (state.newestFirst) R.string.podcast_newest else R.string.podcast_oldest),
                         UiSymbol.Sort, { state.newestFirst = !state.newestFirst })
                     NothingPodcastPill(stringResource(if (state.hidePlayed) R.string.podcast_show_played else R.string.podcast_hide_played),
