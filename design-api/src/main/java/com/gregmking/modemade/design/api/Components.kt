@@ -223,5 +223,6 @@ fun AppSearchBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
     actions: UiSlot? = null,
+    openRequest: Long = 0L,
     results: @Composable (onClose: () -> Unit) -> Unit,
-) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, results)
+) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, results)

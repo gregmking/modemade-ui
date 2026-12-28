@@ -65,5 +65,5 @@ object NothingSkin:UiSkin {
     @Composable override fun Choice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=NothingChoice(options,selectedIndex,onSelect,modifier)
     @Composable override fun ListGroup(modifier:Modifier,content:UiSlot){Column(modifier.fillMaxWidth()){content()}}
     @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,
-        actions:UiSlot?,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,results)
+        actions:UiSlot?,openRequest:Long,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,openRequest,results)
 }

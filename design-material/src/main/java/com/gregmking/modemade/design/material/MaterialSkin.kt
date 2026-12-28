@@ -360,6 +360,6 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun SearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit,
-        modifier: Modifier, actions: UiSlot?, results: @Composable (onClose: () -> Unit) -> Unit) =
-        MaterialSearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, results)
+        modifier: Modifier, actions: UiSlot?, openRequest: Long, results: @Composable (onClose: () -> Unit) -> Unit) =
+        MaterialSearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, results)
 }
