@@ -81,14 +81,19 @@ class ShowcaseActivity : ComponentActivity() {
         enableEdgeToEdge()
         val fixtures = ViewModelProvider(this)[ShowcaseFixtureModels::class.java]
         fixtures.releaseGesture()
-        setContent {
-            ShowcaseHost(
-                music = { exit, nothing -> MusicFixture(exit, nothing, fixtures.music()) },
-                podcasts = { exit, nothing -> PodcastsFixture(exit, nothing, fixtures.podcasts()) },
-                onLeaveFixture = fixtures::clear,
-            )
-        }
+        setContent { ShowcaseSessionContent(fixtures) }
     }
+}
+
+/** The production host and controllably sized host tests use the same session wiring. */
+@Composable
+internal fun ShowcaseSessionContent(fixtures: ShowcaseFixtureModels, initialDynamicColor: Boolean = true) {
+    ShowcaseHost(
+        music = { exit, nothing -> MusicFixture(exit, nothing, fixtures.music()) },
+        podcasts = { exit, nothing -> PodcastsFixture(exit, nothing, fixtures.podcasts()) },
+        onLeaveFixture = fixtures::clear,
+        initialDynamicColor = initialDynamicColor,
+    )
 }
 
 /** Retain one fixture session across configuration changes only. Exiting deliberately discards it. */
