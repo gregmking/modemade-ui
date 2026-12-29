@@ -1,44 +1,55 @@
 # Modemade UI
 
-Modemade UI is the shared Android/Jetpack Compose design-system foundation for [Modemade Music](https://github.com/gregmking/modemade-music), [Modemade Podcasts](https://github.com/gregmking/modemade-podcasts) and [Modemade Voice](https://github.com/gregmking/modemade-voice).
+**The shared look of the Modemade apps, written in Kotlin and Jetpack Compose.**
 
-**Status:** Shared Pixel-first Material 3 Expressive and independent Nothing OS 5-inspired renderers are available, with interactive Music and Podcasts showcase fixtures. The consumer repositories pin this foundation and own their actual app features, integration, parity checks and releases. Physical-device verification remains separate from host tests.
+[Modemade Music](https://github.com/gregmking/modemade-music), [Podcasts](https://github.com/gregmking/modemade-podcasts) and [Voice](https://github.com/gregmking/modemade-voice) are built from the same parts. Each app comes in two looks: one follows Google's Material 3 Expressive design, and the other is made for Nothing phones. An app is written once and picks its look when it is built.
 
-## Project structure
+[![Latest release](https://img.shields.io/github/v/release/gregmking/modemade-ui?style=flat-square&label=release&color=3DDC84)](https://github.com/gregmking/modemade-ui/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-222222?style=flat-square)](LICENSE) [![Build status](https://github.com/gregmking/modemade-ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gregmking/modemade-ui/actions/workflows/ci.yml)
 
-| Module | Intended responsibility |
+| Pixel | Nothing |
+| :---: | :---: |
+| <img src="docs/readme/pixel-player.png" width="240" alt="Music player in the Pixel look"> | <img src="docs/readme/nothing-player.png" width="240" alt="Music player in the Nothing look"> |
+
+*Modemade Music in both looks, with example music.*
+
+To use one of the apps, download it from its own page. This repository is for people who want to build with the design system or change it.
+
+## What's inside
+
+| Module | What it holds |
 | --- | --- |
-| `:design-api` | Skin-independent semantic tokens and composable contracts |
-| `:design-material` | Pixel-style Material 3 Expressive implementation |
-| `:design-nothing` | Independent Nothing OS-inspired implementation |
+| `:design-api` | The parts an app uses, without a look of their own |
+| `:design-material` | The Pixel look |
+| `:design-nothing` | The Nothing look |
 | `build-logic` | The Gradle setup every app shares |
-| `:showcase` | Installable component catalog and side-by-side visual review |
+| `:showcase` | An app that shows every part in both looks |
 
-The shared library remains independent of music and podcast feature logic, and each app will select a design implementation in its own build. See [the architecture decision](docs/adr/0001-design-system-boundaries.md) for the architecture boundaries and [the foundation roadmap](docs/foundation-roadmap.md) for the review gates.
+## Using it
 
-## Using the design system
-
-See [adding an app or a skin](docs/adding-apps-and-skins.md).
+Add this repository as a Git submodule and choose a look for each build. [Adding an app or a skin](docs/adding-apps-and-skins.md) has the steps.
 
 ```kotlin
 ModemadeTheme(MaterialSkin, mode = ThemeMode.System, dynamicColor = true) {
-    AppButton("Example", onClick = { /* app-owned action */ })
+    AppButton("Example", onClick = { })
 }
 ```
 
-Consumers must explicitly supply a skin. See [component contracts](docs/component-contracts.md) for what the facade covers, state and inset ownership, and how another implementation can use the same API. The Showcase opens a separate fixture and skin selector, then the Music library/album/player or Podcasts shows/episodes/player flow with distinct compositions for each skin, plus a component catalog. Its synthetic artwork and media actions are local simulations (not audio playback). Pixel defaults to wallpaper dynamic color; Nothing defaults to monochrome/red with optional wallpaper accent. Choose System/Light/Dark and a skin from the fixture selector. See [Pixel design rationale](docs/pixel-design.md) and [Nothing design rationale](docs/nothing-design.md).
+More about how it works:
 
-## Build
+- [Component contracts](docs/component-contracts.md)
+- [Pixel design notes](docs/pixel-design.md) and [Nothing design notes](docs/nothing-design.md)
+- [Why the modules are split this way](docs/adr/0001-design-system-boundaries.md)
 
-Requires Android 13+ for the showcase, Android SDK 37.2 and JDK 21 to build. From the repository root:
+## Try the Showcase
+
+You need JDK 21, Android SDK 37.2 and a phone with Android 13 or newer.
 
 ```sh
-./gradlew lintDebug testDebugUnitTest :showcase:assembleDebug --console=plain
+git clone https://github.com/gregmking/modemade-ui.git
+cd modemade-ui
 ./gradlew :showcase:installDebug
 ```
 
-Use `gradlew.bat` on Windows. CI checks debug builds and retains the debug Showcase APK and actual Robolectric render captures as short-lived workflow artifacts, not published releases. Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It signs and publishes nothing. No credentials or release signing material are required. See [CONTRIBUTING.md](CONTRIBUTING.md).
+On Windows, use `gradlew.bat`. The music and podcasts in the Showcase are examples and play no sound. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run before a pull request.
 
-## License
-
-Modemade UI is an independent, MIT-licensed project. It is not affiliated with or endorsed by Google, Nothing, or any OEM. See [LICENSE](LICENSE), [NOTICES.md](NOTICES.md) and [PRIVACY.md](PRIVACY.md).
+[MIT license](LICENSE) · [Third-party notices](NOTICES.md) · [Privacy](PRIVACY.md) · Not affiliated with Google or Nothing.
