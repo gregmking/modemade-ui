@@ -30,6 +30,7 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.HistorySelected -> R.drawable.modemade_ic_history_fill
         UiSymbol.Search -> R.drawable.modemade_ic_search
         UiSymbol.Settings -> R.drawable.modemade_ic_settings
+        UiSymbol.Palette -> R.drawable.modemade_ic_palette
         UiSymbol.Back -> R.drawable.modemade_ic_arrow_back
         UiSymbol.ChevronRight -> R.drawable.modemade_ic_chevron_right
         UiSymbol.More -> R.drawable.modemade_ic_more_vert

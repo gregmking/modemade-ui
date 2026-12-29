@@ -17,7 +17,7 @@ The Pixel implementation is intended to feel at home alongside current first-par
 - Play is round at rest and squares up while sound plays. The pressed button takes room from its neighbours, which give way.
 - Pages grow from what was tapped and the old one steps back. A liked heart tilts and pops. Haptics rise into a click.
 - Made-up covers, people's pictures and empty pages use the same family of soft shapes. A cover is three tones of one color, one shape over another.
-- A setting's icon sits on a round, tinted ground. The hue says what the setting is about and stays the same whatever the wallpaper: warm for sound, green for what the app reads, blue for files, neutral for the app itself.
+- A setting's icon sits on a round, tinted ground. The hue says what the setting is about and stays the same whatever the wallpaper: the accent for how the app looks, warm for sound, green for what the app reads, blue for files and what is kept on the phone, neutral for the app itself.
 
 ## Reuse and boundaries
 

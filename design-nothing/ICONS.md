@@ -22,6 +22,7 @@ Upstream's [exact LICENSE](https://github.com/lucide-icons/lucide/blob/d12716834
 | History, HistorySelected | `icons/clock.svg` | `b6ae2834e60fc09547007a89067994e8b5ea55b5` | `modemade_n_clock` |
 | Search | `icons/search.svg` | `03e442a5440cff92c219fe3a3c1f2b0788d30701` | `modemade_n_search` |
 | Settings | `icons/settings.svg` | `4c6263af909841a3911f41a385021778eacba736` | `modemade_n_settings` |
+| Palette | `icons/palette.svg` | `25fb773a61740a8605325a8be1b9b72813d937a2` | `modemade_n_palette` |
 | Back | `icons/arrow-left.svg` | `b40bff851c85eff44f678eb7984fc6070d7ea721` | `modemade_n_arrow_left` |
 | ChevronRight | `icons/chevron-right.svg` | `db62a0c20181edd6173722b2a483e0b85e30f240` | `modemade_n_chevron_right` |
 | More | `icons/ellipsis-vertical.svg` | `1de61600dd58dae78ff16549ce7ab62b54afba5c` | `modemade_n_ellipsis_vertical` |

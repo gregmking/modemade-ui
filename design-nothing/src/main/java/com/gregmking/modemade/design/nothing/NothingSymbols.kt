@@ -32,6 +32,7 @@ internal fun NothingSymbol(
         UiSymbol.History, UiSymbol.HistorySelected -> R.drawable.modemade_n_clock
         UiSymbol.Search -> R.drawable.modemade_n_search
         UiSymbol.Settings -> R.drawable.modemade_n_settings
+        UiSymbol.Palette -> R.drawable.modemade_n_palette
         UiSymbol.Back -> R.drawable.modemade_n_arrow_left
         UiSymbol.ChevronRight -> R.drawable.modemade_n_chevron_right
         UiSymbol.More -> R.drawable.modemade_n_ellipsis_vertical
