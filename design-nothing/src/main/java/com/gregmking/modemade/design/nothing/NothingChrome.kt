@@ -191,7 +191,7 @@ internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,
                 val typed=field.text.toString().trim()
                 AppStyledText(typed.ifBlank{hint},Modemade.tokens.typography.hero.copy(fontSize=if(typed.length in 1..9)64.sp else 40.sp,
                     lineHeight=if(typed.length in 1..9)72.sp else 46.sp,letterSpacing=(-1.2).sp),
-                    Modifier.padding(horizontal=24.dp).padding(top=8.dp,bottom=6.dp).then(if(typed.isEmpty())Modifier.clearAndSetSemantics{} else Modifier.semantics{heading()}),
+                    Modifier.padding(horizontal=24.dp).padding(top=8.dp).then(if(typed.isEmpty())Modifier.clearAndSetSemantics{} else Modifier.semantics{heading()}),
                     color=if(typed.isEmpty())c.secondaryText else c.onPage,maxLines=1)
                 Box(Modifier.weight(1f).fillMaxWidth()){results(close)}
                 Row(Modifier.padding(horizontal=16.dp,vertical=8.dp).fillMaxWidth().heightIn(min=60.dp).clip(RoundedCornerShape(30.dp)).background(c.surface)

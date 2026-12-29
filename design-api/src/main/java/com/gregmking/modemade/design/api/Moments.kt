@@ -83,10 +83,10 @@ fun AppRowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modi
 @Composable
 fun appPortraitShape(index: Int = 0): Shape = Modemade.skin.portraitShape(index)
 
-/** The way a skin plays an empty page: a drawing about its own material, never a stock picture. */
+/** The way a skin plays an empty page: a drawing about its own material, never a stock picture. [mark] is the app's own color, the one its icon has. */
 @Composable
-fun AppEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier = Modifier) =
-    Modemade.skin.EmptyPage(title, detail, action, modifier)
+fun AppEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier = Modifier, mark: Color = Color.Unspecified) =
+    Modemade.skin.EmptyPage(title, detail, action, modifier, mark)
 
 /** How loud something is, moving. [level] is read while drawing. Decorative: say what is happening in text. */
 @Composable

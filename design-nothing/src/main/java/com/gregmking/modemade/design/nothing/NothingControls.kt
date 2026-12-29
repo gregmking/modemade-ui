@@ -255,7 +255,8 @@ internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,mod
     selected:Boolean?,filled:Boolean,symbolModifier:Modifier) {
     val c=Modemade.tokens.colors
     val haptic=rememberUiHaptics()
-    val fill=if(filled||selected==true)c.raised else c.surface
+    // The surface already stands off the page, so [filled] has nothing to add.
+    val fill=if(selected==true)c.raised else c.surface
     val source=remember{MutableInteractionSource()}
     val focus by source.collectIsFocusedAsState()
     val pressed by source.collectIsPressedAsState()

@@ -155,7 +155,7 @@ object MaterialSkin : UiSkin {
     override fun MadeUpCover(title: String, modifier: Modifier) = MaterialMadeUpCover(title, modifier)
 
     @Composable
-    override fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) = MaterialEmptyPage(title, detail, action, modifier)
+    override fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) = MaterialEmptyPage(title, detail, action, modifier, mark)
 
     @Composable
     override fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = MaterialLevelMeter(level, active, modifier, height, color)
@@ -221,7 +221,7 @@ object MaterialSkin : UiSkin {
                                         selected = selected,
                                         onClick = { onNavigate(index) },
                                         icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                                        label = { M3Text(destination.label, maxLines = 2) },
+                                        label = { TabLabel(destination.label, selected) },
                                     )
                                 }
                             }
@@ -237,7 +237,7 @@ object MaterialSkin : UiSkin {
                                 WideNavigationRailItem(
                                     selected = selected, onClick = { onNavigate(index) },
                                     icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                                    label = { M3Text(destination.label, maxLines = 2) },
+                                    label = { TabLabel(destination.label, selected) },
                                     railExpanded = false,
                                 )
                             }

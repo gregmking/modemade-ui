@@ -109,7 +109,7 @@ internal fun MaterialEdgeScaffold(destinations: List<NavDestination>, selectedIn
                             val selected = index == selectedIndex
                             ShortNavigationBarItem(selected = selected, onClick = { onNavigate(index) },
                                 icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                                label = { Text(destination.label, maxLines = 2) })
+                                label = { TabLabel(destination.label, selected) })
                         }
                     }
                 }
@@ -118,6 +118,12 @@ internal fun MaterialEdgeScaffold(destinations: List<NavDestination>, selectedIn
         }
     }
 }
+
+/** The open tab's name is heavier, so the pill isn't the only sign of it. */
+@Composable
+internal fun TabLabel(text: String, selected: Boolean) = Text(text, maxLines = 2,
+    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else Color.Unspecified,
+    fontWeight = if (selected) FontWeight.Bold else null)
 
 /** What was played lately: the newest cover is wide and named, the next ones narrow as they reach the edge. */
 @OptIn(ExperimentalMaterial3Api::class)
