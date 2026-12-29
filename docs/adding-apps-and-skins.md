@@ -21,7 +21,7 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 4. Name the language of `res/values` in `app/src/main/res/resources.properties`.
 5. For startup profiles, add a `:baselineprofile` module with `id("modemade.profiles")`. Copy the one in Modemade Voice, the smallest.
 
-Build screens from the `App…` components. If something is missing that another app could use, add it here, in both skins, rather than in the app.
+Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in both skins, rather than in the app.
 
 Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*` and `@color/modemade_icon_*`.
 
@@ -30,7 +30,7 @@ Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supp
 1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
 2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with the same names as the other skins. `SkinColorsTest` compares them with the tokens.
 3. Put it in the Showcase and in its tests, which run the same contracts against every skin.
-4. In each app, add the name to `modemade.skins` and create `app/src/<skin>`.
+4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows and the scripts in `tools/`, which name each skin on purpose.
 
 Use only fonts and artwork whose license allows it, and record them in `NOTICES.md`.
 

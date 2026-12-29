@@ -14,6 +14,7 @@ Use `ModemadeTheme(skin, mode, dynamicColor) { ... }`. `UiSkin.Theme` provides t
 | AppPanel | A panel from the bottom edge, for choices and short tasks. Dismissed by Back, the backdrop, its labeled handle or dragging the handle down. The caller scrolls its own content. |
 | AppPage | A page of an app that is not a list: back, title, content and actions at its foot, which join the content when space is short. |
 | AppRowGroup / AppContentRow / AppOptionRow / AppSection | Grouped rows with free content, rows of which one is chosen, and the heading above a group. Text in them lines up with AppListRow. |
+| AppPlayerSheet | The sheet a media app's player opens in: follows the finger, closes on a pull, flick or Back, and stays put while `locked`. The caller hides the pages under it from TalkBack when `onCovers` says so. |
 | AppIconButton | One symbol with a spoken label. `selected` makes it a toggle; null means it is not one. |
 | AppSteps | How far along a short setup is, with one spoken description. |
 | UiMessages / AppMessageBar | One message at a time with an optional action, such as Undo. Provide it with LocalUiMessages; UiMessageTimeout removes it. |
