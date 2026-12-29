@@ -123,7 +123,9 @@ interface UiSkin {
         modifier: Modifier,
         detail: String?,
         enabled: Boolean,
-        leading: UiSlot? = null,
+        leading: UiSlot?,
+        /** It is a row among others, so its icon and words line up with theirs. */
+        inGroup: Boolean,
     )
 
     @Composable
@@ -377,7 +379,7 @@ interface UiSkin {
 
     /** [mark] is the app's own color, for a skin that draws in it. Unspecified where the app gave none. */
     @Composable
-    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color, scene: EmptyScene = EmptyScene.Default) =
+    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color, scene: EmptyScene) =
         Status(StatusKind.Empty, title, modifier, detail, action)
 
     @Composable
@@ -385,14 +387,14 @@ interface UiSkin {
 
     @Composable
     fun AboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
-        DefaultAboutCard(name, version, summary, mark, modifier)
+        DefaultAboutCard(name, version, summary, tag, mark, modifier)
 
     @Composable
     fun ThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) =
         DefaultThemePreview(mode, onMode, labels, modifier)
 
     @Composable
-    fun StatsChart(values: List<Long>, highlight: Int?, labels: List<String>, description: String, modifier: Modifier, height: Dp) =
+    fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) =
         DefaultStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable

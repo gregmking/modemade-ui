@@ -27,7 +27,7 @@ data class UiColors(
     val error: Color,
     /** An icon at the start of a row. */
     val leading: Color = onSurface,
-    /** The place in time: where the sound is, which row is playing. Nothing else. */
+    /** The place in time: where the sound is, which row is playing. Besides that, only the one column a chart points out. */
     val now: Color = accent,
     /** Behind a row in a group. Unspecified leaves rows on the page, with lines between them. */
     val row: Color = surface,
@@ -53,9 +53,9 @@ data class UiTypography(
 
 data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape, val groupOuter: Dp = 16.dp, val groupInner: Dp = 4.dp)
 
-/** [textInset] lines text on the page up with the text in rows, [rowInset] is a row's own padding, and [textButtonInset] is the space beside a text button's label. */
+/** [textInset] lines text on the page up with the text in rows, [rowInset] is a row's own padding, [iconGap] is the space between a row's icon and its words, and [textButtonInset] is the space beside a text button's label. */
 data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp, val groupGap: Dp = 2.dp,
-    val textInset: Dp = 0.dp, val rowInset: Dp = 16.dp, val textButtonInset: Dp = 12.dp)
+    val textInset: Dp = 0.dp, val rowInset: Dp = 16.dp, val textButtonInset: Dp = 12.dp, val iconGap: Dp = 12.dp)
 
 data class UiMotion(
     val short: Duration,

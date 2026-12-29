@@ -24,6 +24,7 @@ Would a third skin fit without new branches in shared code? This walks a possibl
 | Choice of tabs | Text tabs in a floating pill | Yes, `Scaffold` |
 | Rows | White groups with 26 dp corners on gray, and thin lines between | Yes, `ListGroup` and `RowStack` |
 | Level meter, empty page, made-up cover, launch | The defaults to begin with | Yes |
+| Setting icons, the app's card, theme pictures, charts | The defaults to begin with; Samsung tints its setting icons, so `SettingTone` maps to its own hues | Yes |
 | Haptics | Its own set behind the same `UiHaptic` names | Yes |
 
 ## What each app adds

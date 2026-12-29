@@ -139,7 +139,7 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
         }
         val rowContent:UiSlot = {
             Row(Modifier.fillMaxWidth().heightIn(min=if(artwork!=null||subtitle!=null)58.dp else 48.dp).padding(horizontal=if(selected!=null)12.dp else 0.dp,vertical=8.dp),
-                horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=if(supportingContent==null)Alignment.CenterVertically else Alignment.Top) {
+                horizontalArrangement=Arrangement.spacedBy(Modemade.tokens.spacing.iconGap),verticalAlignment=if(supportingContent==null)Alignment.CenterVertically else Alignment.Top) {
                 leading?.invoke()
                 artwork?.let{
                     Box(Modifier.size(artworkSize).clip(if(artworkShape==ArtworkShape.Circle)CircleShape else RoundedCornerShape(2.dp))) {

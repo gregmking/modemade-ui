@@ -77,7 +77,7 @@ internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTok
             ink,highContrastInk(ink),if(dark) Color(0xFF898989) else Color(0xFF737373),red,
             now=if(dark) Color(0xFFFF5257) else red,row=Color.Unspecified,line=if(dark) Color(0xFF3A3A3A) else Color(0xFFCFCFCC)),
         typography, UiShapes(RoundedCornerShape(16.dp),CircleShape,RoundedCornerShape(2.dp),0.dp,0.dp),
-        UiSpacing(8.dp,12.dp,20.dp,24.dp,48.dp,0.dp,textInset=0.dp,rowInset=0.dp,textButtonInset=20.dp),
+        UiSpacing(8.dp,12.dp,20.dp,24.dp,48.dp,0.dp,textInset=0.dp,rowInset=0.dp,textButtonInset=20.dp,iconGap=14.dp),
         UiMotion(100.milliseconds,180.milliseconds,240.milliseconds,straight(),straight(),straight(),straight()),
     )
 }

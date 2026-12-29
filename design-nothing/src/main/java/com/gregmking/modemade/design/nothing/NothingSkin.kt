@@ -47,7 +47,7 @@ object NothingSkin:UiSkin {
         NothingAboutCard(name,version,summary,tag,mark,modifier)
     @Composable override fun ThemePreview(mode:ThemeMode,onMode:(ThemeMode)->Unit,labels:List<String>,modifier:Modifier)=
         NothingThemePreview(mode,onMode,labels,modifier)
-    @Composable override fun StatsChart(values:List<Long>,highlight:Int?,labels:List<String>,description:String,modifier:Modifier,height:Dp)=
+    @Composable override fun StatsChart(values:List<Long>,highlight:Int?,labels:List<ChartLabel>,description:String,modifier:Modifier,height:Dp)=
         NothingStatsChart(values,highlight,labels,description,modifier,height)
     @Composable override fun LevelMeter(level:()->Float,active:Boolean,modifier:Modifier,height:Dp,color:Color)=NothingLevelMeter(level,active,modifier,height,color)
     @Composable override fun ScrollIndex(section:String,letters:List<String>,fraction:()->Float,dragging:Boolean,modifier:Modifier)=
@@ -69,8 +69,8 @@ object NothingSkin:UiSkin {
     }
     @Composable override fun Text(text:String,modifier:Modifier,role:TextRole,tone:TextTone,maxLines:Int)=NothingText(text,modifier,role,tone,maxLines)
     @Composable override fun Button(label:String,onClick:()->Unit,modifier:Modifier,kind:ButtonKind,enabled:Boolean)=NothingButton(label,onClick,modifier,kind,enabled)
-    @Composable override fun Toggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?)=
-        NothingToggle(label,checked,onCheckedChange,modifier,detail,enabled,leading)
+    @Composable override fun Toggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?,inGroup:Boolean)=
+        NothingToggle(label,checked,onCheckedChange,modifier,detail,enabled,leading,inGroup)
     @Composable override fun ListRow(title:String,modifier:Modifier,subtitle:String?,leading:UiSlot?,trailing:UiSlot?,selected:Boolean?,
         stateDescription:String?,enabled:Boolean,onClick:(()->Unit)?,onLongClick:(()->Unit)?,groupPosition:GroupPosition,artwork:UiSlot?,
         artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,current:Boolean,playing:Boolean,liked:Boolean,

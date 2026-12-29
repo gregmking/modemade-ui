@@ -1,12 +1,5 @@
 package com.gregmking.modemade.design.nothing
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.takeOrElse
-import kotlinx.coroutines.delay
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -34,12 +27,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -55,8 +54,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import com.gregmking.modemade.design.api.AppStyledText
 import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.HapticBeat
@@ -75,6 +72,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /** Like a mechanical switch: one clean click, or two quick ones, never a swell. */
 internal fun nothingHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
@@ -176,81 +174,84 @@ internal fun madeUpDot(hash: UInt, x: Int, y: Int): Boolean {
     }
 }
 
-/** Contextual Nothing OS 5 dot-matrix & technical hairline micrographic for an empty screen. */
+/** What an empty page shows, drawn on its field of dots: a record, a microphone sending, a list. '#' is lit, 'o' is dim and '@' stands out. */
+private fun emptyPicture(scene: EmptyScene): List<String> = when (scene) {
+    EmptyScene.Library -> RecordDots
+    EmptyScene.Shows -> MicrophoneDots
+    EmptyScene.Queue -> ListDots
+}
+private val RecordDots = listOf(
+    "......ooooo......",
+    "....oo.....oo....",
+    "...o.........o...",
+    "..o...####..@.o..",
+    "..o..#........o..",
+    ".o..#..........o.",
+    ".o..#..###..#..o.",
+    ".o..#..#.#..#..o.",
+    ".o..#..###..#..o.",
+    ".o..#.......#..o.",
+    "..o..#.....#..o..",
+    "..o...#####...o..",
+    "...o.........o...",
+    "....oo.....oo....",
+    "......ooooo......",
+)
+private val MicrophoneDots = listOf(
+    "......#####......",
+    "....##.....##..@.",
+    "...#....#....#...",
+    "..#....###....#..",
+    "..#....###....#..",
+    "..#....###....#..",
+    "..#....###....#..",
+    "..#....###....#..",
+    "...#....#....#...",
+    "........#........",
+    "........#........",
+    "......#####......",
+)
+private val ListDots = listOf(
+    "@.@..##########..",
+    ".................",
+    "@.@..######......",
+    ".................",
+    ".................",
+    "o.o..oooooooooooo",
+    ".................",
+    "o.o..oooooooo....",
+    ".................",
+    ".................",
+    "o.o..ooooooooo...",
+    ".................",
+    "o.o..ooooo.......",
+)
+
+/** A field of dots with a few lit: what will be here, once there is something. */
 @Composable
 internal fun NothingEmptyPage(
     title: String,
     detail: String,
     action: LabeledAction?,
     modifier: Modifier,
-    scene: EmptyScene = EmptyScene.Default,
+    scene: EmptyScene,
 ) {
     val c = Modemade.tokens.colors
-    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 20.dp)) {
-        Canvas(Modifier.fillMaxWidth().height(196.dp).clearAndSetSemantics {}) {
-            val pitch = 18.dp.toPx()
-            val columns = floor(size.width / pitch).toInt().coerceAtLeast(9).let { if (it % 2 == 0) it - 1 else it }
-            val rows = 9
-            val left = (size.width - (columns - 1) * pitch) / 2f
-            val top = (size.height - (rows - 1) * pitch) / 2f
-            val midX = size.width / 2f
-            val midY = size.height / 2f
+    val picture = emptyPicture(scene)
+    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 24.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(228.dp)) {
+            val pitch = 12.dp.toPx()
+            val rows = 19
+            // Odd, so that the picture has a middle to stand on.
+            val columns = floor(size.width / pitch).toInt().coerceAtLeast(17).let { if (it % 2 == 0) it - 1 else it }
+            val left = (size.width - (columns - 1) * pitch) / 2
+            val top = (size.height - (rows - 1) * pitch) / 2
+            val firstRow = (rows - picture.size) / 2
+            val firstColumn = (columns - picture[0].length) / 2
             for (row in 0 until rows) for (column in 0 until columns) {
-                val x = left + column * pitch
-                val y = top + row * pitch
-                val d = hypot(x - midX, y - midY)
-                var color = c.off
-                var r = 1.6.dp.toPx()
-                when (scene) {
-                    EmptyScene.Shows -> {
-                        val db = hypot(x - midX, y - (midY + 6.dp.toPx()))
-                        if ((abs(db - 50.dp.toPx()) < 7.dp.toPx() || abs(db - 26.dp.toPx()) < 6.dp.toPx()) && y <= midY + 18.dp.toPx()) {
-                            color = c.onPage; r = 2.7.dp.toPx()
-                        }
-                    }
-                    EmptyScene.Queue -> {
-                        if ((row == 2 || row == 4 || row == 6) && column in 2..(columns - 3)) {
-                            color = if (row == 2) c.onPage else c.secondaryText
-                            r = if (row == 2) 2.7.dp.toPx() else 2.0.dp.toPx()
-                        }
-                    }
-                    EmptyScene.Search -> {
-                        if (abs(d - 42.dp.toPx()) < 6.5.dp.toPx()) {
-                            color = c.onPage; r = 2.7.dp.toPx()
-                        }
-                    }
-                    EmptyScene.Library, EmptyScene.Default -> {
-                        if (abs(d - 48.dp.toPx()) < 7.dp.toPx() || d < 12.dp.toPx()) {
-                            color = c.onPage; r = 2.8.dp.toPx()
-                        }
-                    }
-                }
-                drawCircle(color, r, Offset(x, y))
-            }
-            val dash = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
-            when (scene) {
-                EmptyScene.Shows -> {
-                    val baseY = midY + 56.dp.toPx()
-                    drawLine(c.onPage, Offset(midX, midY + 6.dp.toPx()), Offset(midX, baseY), 1.8.dp.toPx())
-                    drawLine(c.onPage, Offset(midX - 24.dp.toPx(), baseY), Offset(midX + 24.dp.toPx(), baseY), 1.8.dp.toPx())
-                    drawCircle(c.now, 5.5.dp.toPx(), Offset(midX, midY + 6.dp.toPx()))
-                }
-                EmptyScene.Queue -> {
-                    val ruleY = top + 1.dp.toPx() + pitch
-                    drawLine(c.onPage, Offset(left + pitch, ruleY), Offset(size.width - left - pitch, ruleY), 1.2.dp.toPx())
-                    drawCircle(c.now, 5.dp.toPx(), Offset(left + 2 * pitch, top + 2 * pitch))
-                }
-                EmptyScene.Search -> {
-                    drawLine(c.line, Offset(midX - 64.dp.toPx(), midY), Offset(midX + 64.dp.toPx(), midY), 1.dp.toPx(), pathEffect = dash.pathEffect)
-                    drawLine(c.line, Offset(midX, midY - 64.dp.toPx()), Offset(midX, midY + 64.dp.toPx()), 1.dp.toPx(), pathEffect = dash.pathEffect)
-                    drawCircle(c.now, 5.dp.toPx(), Offset(midX, midY))
-                }
-                EmptyScene.Library, EmptyScene.Default -> {
-                    drawCircle(c.line, 62.dp.toPx(), Offset(midX, midY), style = dash)
-                    val cue = Offset(midX + 54.dp.toPx(), midY - 44.dp.toPx())
-                    drawLine(c.onPage, cue, Offset(midX + 26.dp.toPx(), midY - 14.dp.toPx()), 1.8.dp.toPx())
-                    drawCircle(c.now, 5.2.dp.toPx(), cue)
-                }
+                val dot = picture.getOrNull(row - firstRow)?.getOrNull(column - firstColumn)
+                drawCircle(if (dot == '#' || dot == '@') c.onPage else if (dot == 'o') c.outline else c.off,
+                    when (dot) { '@' -> 4.6.dp; '#' -> 3.6.dp; 'o' -> 2.6.dp; else -> 1.2.dp }.toPx(), Offset(left + column * pitch, top + row * pitch))
             }
         }
         AppStyledText(title, Modemade.tokens.typography.body.copy(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),

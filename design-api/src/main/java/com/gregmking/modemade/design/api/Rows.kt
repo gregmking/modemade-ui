@@ -34,15 +34,13 @@ import androidx.compose.ui.unit.dp
 fun Modifier.groupRow(position: GroupPosition): Modifier {
     val tokens = Modemade.tokens
     val top = if (position.index == 0) tokens.shapes.groupOuter else tokens.shapes.groupInner
-    val last = position.index == position.count - 1
-    val bottom = if (last) tokens.shapes.groupOuter else tokens.shapes.groupInner
-    // Rows without a gap have a line between them.
-    val line = tokens.colors.outline.copy(alpha = .22f).takeIf { !last && tokens.spacing.groupGap == 0.dp }
+    val bottom = if (position.index == position.count - 1) tokens.shapes.groupOuter else tokens.shapes.groupInner
+    // Rows on the page itself have a line over each, in ink over the first.
+    val line = (if (position.index == 0) tokens.colors.onPage else tokens.colors.line).takeIf { !tokens.colors.row.isSpecified }
     return fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).then(if (tokens.colors.row.isSpecified) Modifier.background(tokens.colors.row) else Modifier).drawBehind {
         if (line == null) return@drawBehind
-        val inset = 12.dp.toPx()
-        val y = size.height - .5.dp.toPx()
-        drawLine(line, Offset(inset, y), Offset(size.width - inset, y), 1.dp.toPx())
+        val y = .5.dp.toPx()
+        drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
     }
 }
 
@@ -65,7 +63,7 @@ fun AppContentRow(
 ) = Row(
     modifier.groupRow(groupPosition).then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
         .heightIn(min = 56.dp).padding(horizontal = Modemade.tokens.spacing.rowInset, vertical = 12.dp),
-    Arrangement.spacedBy(12.dp), Alignment.CenterVertically, content,
+    Arrangement.spacedBy(Modemade.tokens.spacing.iconGap), Alignment.CenterVertically, content,
 )
 
 /** The usual text of a row, with room for [more] under it. */

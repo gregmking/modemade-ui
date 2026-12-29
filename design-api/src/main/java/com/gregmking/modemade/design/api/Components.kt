@@ -70,7 +70,7 @@ fun AppToggle(
     /** Its place in a group of rows. Null stands on whatever is behind it. */
     groupPosition: GroupPosition? = null,
     leading: UiSlot? = null,
-) = Modemade.skin.Toggle(label, checked, onCheckedChange, if (groupPosition == null) modifier else modifier.groupRow(groupPosition), detail, enabled, leading)
+) = Modemade.skin.Toggle(label, checked, onCheckedChange, if (groupPosition == null) modifier else modifier.groupRow(groupPosition), detail, enabled, leading, groupPosition != null)
 
 /** Group positions describe adjacent rows, not app identity. Omit onClick for non-clickable rows. Artwork, trailing actions, swipe actions and selected/current/liked/playing are distinct. Provide localized stateDescription for current/liked/playing; trailing actions remain independent. */
 @Composable

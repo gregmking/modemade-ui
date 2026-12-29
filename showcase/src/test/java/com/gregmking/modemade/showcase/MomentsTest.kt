@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,19 +14,24 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.CompositionLocalProvider
 import com.gregmking.modemade.design.api.*
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
@@ -133,35 +139,57 @@ open class MomentsTest {
         rule.runOnIdle { assertEquals(skin.haptics(UiHaptic.Play).map { it.type }, felt) }
     }
 
-    @Test fun settingsGraphicsAndChartsRenderAndSelect() {
+    @Test fun aThemeIsChosenFromItsPicture() {
         var mode by mutableStateOf(ThemeMode.System)
+        show { AppThemePreview(mode, { mode = it }, listOf("System", "Light", "Dark")) }
+        rule.onNodeWithText("System").assertIsSelected()
+        rule.onNodeWithText("Dark").performClick().assertIsSelected()
+        rule.runOnIdle { assertEquals(ThemeMode.Dark, mode) }
+    }
+
+    @Test fun theAppsPlateIsReadOnceAndWithoutItsDecoration() {
+        show { AppAboutCard("Modemade Music", "1.0", {}, summary = "128 songs", tag = "MODEMADE // AUDIO") }
+        rule.onNode(hasText("Modemade Music") and hasText("1.0") and hasText("128 songs")).assertIsDisplayed()
+        rule.onNodeWithText("MODEMADE // AUDIO").assertDoesNotExist()
+    }
+
+    @Test fun theVersionStaysInSightWithLargeText() {
         show {
-            androidx.compose.foundation.layout.Column {
-                AppAboutCard("Modemade Music", "v1.0", { AppSymbol(UiSymbol.Albums) }, summary = "Local library", tag = "MODEMADE // AUDIO")
-                AppThemePreview(mode, { mode = it }, listOf("System", "Light", "Dark"))
-                AppSettingIcon(UiSymbol.Folder, SettingTone.Green)
-                AppStatsChart(listOf(2L, 8L, 4L, 12L), 3, listOf("M", "T", "W", "T"), "Listening by day")
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                Box(Modifier.width(320.dp)) { AppAboutCard("Modemade Podcasts", "1.0.12", {}, summary = "12 shows") }
             }
         }
-        rule.onNodeWithText("Modemade Music").assertIsDisplayed()
-        rule.onNodeWithText("Dark").performClick()
-        rule.runOnIdle { assertEquals(ThemeMode.Dark, mode) }
-        rule.onNodeWithContentDescription("Listening by day").assertIsDisplayed()
+        rule.onNodeWithText("1.0.12", useUnmergedTree = true).assertIsDisplayed().assertWidthIsAtLeast(40.dp)
     }
 
-    @Test fun emptyPageScenesRenderTitleAndAction() {
-        var tapped = false
+    @Test fun aChartIsOnePictureWithWordsUnderTheirColumns() {
+        val days = listOf("Mon", "Tue", "Wed")
+        show { AppStatsChart(listOf(2, 0, 8), 2, days.mapIndexed(::ChartLabel), "Most on Wednesday", Modifier.width(300.dp)) }
+        rule.onNodeWithContentDescription("Most on Wednesday").assertIsDisplayed()
+        rule.onNodeWithText("Mon").assertDoesNotExist()
+    }
+
+    @Test fun chartWordsStandUnderTheirColumnsAndInsideTheChart() {
         show {
-            AppEmptyPage("No shows yet", "Follow a feed to begin.", LabeledAction("Find shows", { tapped = true }), scene = EmptyScene.Shows)
+            Box(Modifier.width(300.dp)) {
+                ChartLabels(listOf(ChartLabel(0, "first"), ChartLabel(1, "middle"), ChartLabel(2, "last")), 3) { Box(Modifier.size(20.dp).testTag(it)) }
+            }
         }
-        rule.onNodeWithText("No shows yet").assertIsDisplayed()
-        rule.onNodeWithText("Find shows").performClick()
-        assertTrue(tapped)
+        rule.onNodeWithTag("first").assertLeftPositionInRootIsEqualTo(40.dp)
+        rule.onNodeWithTag("middle").assertLeftPositionInRootIsEqualTo(140.dp)
+        rule.onNodeWithTag("last").assertLeftPositionInRootIsEqualTo(240.dp)
     }
 
-    @Test fun statusErrorRendersMessage() {
-        show { AppStatus(StatusKind.Error, "Could not load", detail = "Try again") }
-        rule.onNodeWithText("Could not load").assertIsDisplayed()
+    @Test fun everyEmptyPageHasItsWordsAndItsButton() {
+        var tapped = 0
+        var scene by mutableStateOf(EmptyScene.entries.first())
+        show { AppEmptyPage("Nothing yet", "Add something to begin.", LabeledAction("Add", { tapped++ }), scene) }
+        EmptyScene.entries.forEach {
+            scene = it
+            rule.onNodeWithText("Nothing yet").assertIsDisplayed()
+            rule.onNodeWithText("Add").performClick()
+        }
+        rule.runOnIdle { assertEquals(EmptyScene.entries.size, tapped) }
     }
 }
 

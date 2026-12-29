@@ -10,6 +10,8 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.ReadOnlyComposable
 import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.SettingTone
+import com.gregmking.modemade.design.api.ChartLabel
+import androidx.compose.material3.LocalTextStyle
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.SoundLevels
 import com.gregmking.modemade.design.api.StripCover
@@ -165,7 +167,7 @@ object MaterialSkin : UiSkin {
         MaterialThemePreview(mode, onMode, labels, modifier)
 
     @Composable
-    override fun StatsChart(values: List<Long>, highlight: Int?, labels: List<String>, description: String, modifier: Modifier, height: Dp) =
+    override fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) =
         MaterialStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable
@@ -285,18 +287,19 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun Toggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier,
-        detail: String?, enabled: Boolean, leading: UiSlot?) {
+        detail: String?, enabled: Boolean, leading: UiSlot?, inGroup: Boolean) {
         Row(
             modifier.fillMaxWidth().heightIn(min = 56.dp)
                 .clip(Modemade.tokens.shapes.surface)
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = Modemade.tokens.spacing.rowInset, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Modemade.tokens.spacing.iconGap),
         ) {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
-                M3Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f))
+                M3Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+                    style = if (inGroup) rowTitleStyle() else LocalTextStyle.current)
                 detail?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f)) }
             }
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)

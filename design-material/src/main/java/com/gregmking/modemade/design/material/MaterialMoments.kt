@@ -180,26 +180,29 @@ internal fun MaterialLikeButton(liked: Boolean, label: String, onClick: () -> Un
     }
 }
 
-private data class CoverTriad(val base: Color, val mid: Color, val strong: Color)
+private class CoverTones(val base: Color, val mid: Color, val strong: Color)
 
 private val CoverPalettes = listOf(
-    CoverTriad(Color(0xFFDDE5FF), Color(0xFF9AB2F5), Color(0xFF3958A6)),
-    CoverTriad(Color(0xFFFFDCE5), Color(0xFFF39EB8), Color(0xFF9F395C)),
-    CoverTriad(Color(0xFFD2EED8), Color(0xFF7BC893), Color(0xFF1F6B40)),
-    CoverTriad(Color(0xFFFFE4B5), Color(0xFFF4B956), Color(0xFF9A650B)),
-    CoverTriad(Color(0xFFCDEAF5), Color(0xFF6FBCD6), Color(0xFF1E647B)),
-    CoverTriad(Color(0xFFECE0FF), Color(0xFFB398F0), Color(0xFF5D42A6)),
-    CoverTriad(Color(0xFFFFE1D2), Color(0xFFF59D74), Color(0xFFB04319)),
-    CoverTriad(Color(0xFFDCECC8), Color(0xFF9BC26E), Color(0xFF496B23)),
+    CoverTones(Color(0xFFDDE5FF), Color(0xFF9AB2F5), Color(0xFF3958A6)),
+    CoverTones(Color(0xFFFFDCE5), Color(0xFFF39EB8), Color(0xFF9F395C)),
+    CoverTones(Color(0xFFD2EED8), Color(0xFF7BC893), Color(0xFF1F6B40)),
+    CoverTones(Color(0xFFFFE4B5), Color(0xFFF4B956), Color(0xFF9A650B)),
+    CoverTones(Color(0xFFCDEAF5), Color(0xFF6FBCD6), Color(0xFF1E647B)),
+    CoverTones(Color(0xFFECE0FF), Color(0xFFB398F0), Color(0xFF5D42A6)),
+    CoverTones(Color(0xFFFFE1D2), Color(0xFFF59D74), Color(0xFFB04319)),
+    CoverTones(Color(0xFFDCECC8), Color(0xFF9BC26E), Color(0xFF496B23)),
 )
 
-/** Layered Material 3 Expressive 35-shape tonal composition, deterministic from the title. */
+/** A few soft shapes over one another in three tones of one color, picked and placed by the title. */
 @Composable
 internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
     val hash = remember(title) { titleHash(title).toUInt() }
     val path = remember { Path() }
     Canvas(modifier) {
-        val (base, mid, strong) = CoverPalettes[(hash % 8u).toInt()]
+        val tones = CoverPalettes[(hash % 8u).toInt()]
+        val base = tones.base
+        val mid = tones.mid
+        val strong = tones.strong
         fun part(shift: Int) = ((hash shr shift) % 16u).toInt() / 15f
         val u = minOf(size.width, size.height) / 100f
         val cx = (34 + part(8) * 32) * u
@@ -218,13 +221,13 @@ internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
                 }
                 1 -> {
                     drawCircle(mid, 32 * u, Offset((18 + part(8) * 20) * u, (20 + part(12) * 20) * u))
-                    blob(4, 0.14f, 40f, Offset(cx + 10 * u, cy + 12 * u), strong)
-                    drawRoundRect(strong, Offset((8 + part(8) * 16) * u, (62 + part(12) * 14) * u), Size(44 * u, 20 * u), CornerRadius(10 * u))
+                    drawRoundRect(mid, Offset((4 + part(8) * 10) * u, (66 + part(12) * 12) * u), Size(60 * u, 20 * u), CornerRadius(10 * u))
+                    blob(4, 0.14f, 36f, Offset(cx + 14 * u, cy + 8 * u), strong)
                 }
                 2 -> {
                     drawRoundRect(mid, Offset((6 + part(8) * 16) * u, (8 + part(12) * 12) * u), Size(44 * u, 76 * u), CornerRadius(22 * u))
                     blob(8, 0.09f, 32f, Offset(cx + 18 * u, cy - 8 * u), strong)
-                    drawCircle(strong, 15 * u, Offset(cx + 18 * u, cy + 28 * u))
+                    drawCircle(strong, 9 * u, Offset(cx - 24 * u, cy + 24 * u))
                 }
                 3 -> {
                     blob(9, 0.08f, 44f, Offset(cx, cy), mid)
@@ -234,8 +237,7 @@ internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
                 }
                 4 -> {
                     val top = (6 + part(12) * 14) * u
-                    drawArc(mid, 180f, 180f, true, Offset(8 * u, top), Size(84 * u, 84 * u))
-                    drawRect(mid, Offset(8 * u, top + 42 * u), Size(84 * u, 54 * u))
+                    drawRoundRect(mid, Offset(8 * u, top), Size(84 * u, 150 * u), CornerRadius(42 * u))
                     blob(6, 0.10f, 34f, Offset(cx, cy + 16 * u), strong)
                 }
                 5 -> {
@@ -250,14 +252,14 @@ internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
                 else -> {
                     blob(8, 0.10f, 40f, Offset(cx + 14 * u, cy - 14 * u), mid)
                     drawCircle(strong, 28 * u, Offset(cx - 10 * u, cy + 14 * u), style = Stroke(18 * u))
-                    drawCircle(strong, 10 * u, Offset(cx + 22 * u, cy + 24 * u))
+                    drawCircle(strong, 9 * u, Offset(cx + 26 * u, cy - 22 * u))
                 }
             }
         }
     }
 }
 
-/** Contextual Material 3 Expressive 35-shape spot illustration for an empty screen. */
+/** An empty page: what will be here, in the same soft shapes as the covers. */
 @Composable
 internal fun MaterialEmptyPage(
     title: String,
@@ -265,14 +267,14 @@ internal fun MaterialEmptyPage(
     action: LabeledAction?,
     modifier: Modifier,
     mark: Color,
-    scene: EmptyScene = EmptyScene.Default,
+    scene: EmptyScene,
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = Modemade.tokens.colors
     val accent = mark.takeOrElse { scheme.primary }
     val path = remember { Path() }
     Column(modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(220.dp, 154.dp).clearAndSetSemantics {}) {
+        Canvas(Modifier.size(220.dp, 154.dp)) {
             val u = minOf(size.width / 220f, size.height / 154f)
             when (scene) {
                 EmptyScene.Shows -> {
@@ -281,8 +283,8 @@ internal fun MaterialEmptyPage(
                     drawRoundRect(scheme.primaryContainer.copy(alpha = 0.88f), Offset(124f * u, 40f * u), Size(56f * u, 74f * u), CornerRadius(28f * u))
                     drawArc(accent.copy(alpha = 0.42f), 145f, 250f, false, Offset(66f * u, 34f * u), Size(88f * u, 88f * u), style = Stroke(5.5f * u, cap = StrokeCap.Round))
                     drawArc(accent, 145f, 250f, false, Offset(80f * u, 48f * u), Size(60f * u, 60f * u), style = Stroke(6.5f * u, cap = StrokeCap.Round))
-                    drawCircle(scheme.primary, 13f * u, Offset(110f * u, 76f * u))
-                    drawRoundRect(scheme.primary, Offset(102f * u, 92f * u), Size(16f * u, 28f * u), CornerRadius(8f * u))
+                    drawCircle(accent, 13f * u, Offset(110f * u, 76f * u))
+                    drawRoundRect(accent, Offset(102f * u, 92f * u), Size(16f * u, 28f * u), CornerRadius(8f * u))
                 }
                 EmptyScene.Queue -> {
                     rotate(-3f, Offset(110f * u, 38f * u)) {
@@ -296,16 +298,7 @@ internal fun MaterialEmptyPage(
                     drawRoundRect(scheme.onPrimaryContainer.copy(alpha = 0.55f), Offset(82f * u, 71f * u), Size(72f * u, 5.5f * u), CornerRadius(3f * u))
                     drawRoundRect(scheme.onPrimaryContainer.copy(alpha = 0.30f), Offset(82f * u, 81f * u), Size(44f * u, 4.5f * u), CornerRadius(2.5f * u))
                 }
-                EmptyScene.Search -> {
-                    drawCircle(scheme.tertiaryContainer, 34f * u, Offset(142f * u, 52f * u))
-                    rotate(-12f, Offset(72f * u, 86f * u)) {
-                        drawRoundRect(scheme.primaryContainer, Offset(40f * u, 54f * u), Size(64f * u, 64f * u), CornerRadius(22f * u))
-                    }
-                    drawCircle(colors.surface, 26f * u, Offset(104f * u, 74f * u))
-                    drawCircle(accent, 26f * u, Offset(104f * u, 74f * u), style = Stroke(7f * u))
-                    drawLine(accent, Offset(123f * u, 93f * u), Offset(148f * u, 118f * u), strokeWidth = 8.5f * u, cap = StrokeCap.Round)
-                }
-                EmptyScene.Library, EmptyScene.Default -> {
+                EmptyScene.Library -> {
                     path.reset(); path.lobed(12, 0.06f, 56f * u, Offset(92f * u, 76f * u))
                     drawPath(path, scheme.tertiaryContainer)
                     rotate(9f, Offset(146f * u, 70f * u)) {

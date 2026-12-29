@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,17 +30,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.ChartLabel
+import com.gregmking.modemade.design.api.ChartLabels
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.SettingTone
 import com.gregmking.modemade.design.api.ThemeMode
@@ -47,7 +50,7 @@ import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.rememberUiHaptics
 
-/** Android 16/17 Expressive colorful tonal badge for Settings rows. */
+/** A round, tinted ground for a setting's icon. The hues are fixed, so what a color stands for doesn't change with the wallpaper. */
 @Composable
 internal fun MaterialSettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) {
     val scheme = MaterialTheme.colorScheme
@@ -66,126 +69,92 @@ internal fun MaterialSettingBadge(tone: SettingTone, modifier: Modifier, content
     }
 }
 
-/** Expressive branded About hero card for the top of Settings. */
+/** The app itself, with its version in a pill. */
 @Composable
 internal fun MaterialAboutCard(name: String, version: String, summary: String?, mark: UiSlot, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = Modemade.tokens.colors.surface,
-        contentColor = scheme.onSurface,
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = Color.White,
-                shadowElevation = 2.dp,
-            ) {
-                Box(contentAlignment = Alignment.Center) { mark() }
-            }
+    // Large text needs the whole width for the name, so the pill goes under it.
+    val beside = LocalDensity.current.fontScale < 1.3f
+    val pill: UiSlot = {
+        Text(version, Modifier.clip(CircleShape).background(scheme.primaryContainer).padding(horizontal = 10.dp, vertical = 5.dp),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = scheme.onPrimaryContainer)
+    }
+    Surface(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, RoundedCornerShape(24.dp), Modemade.tokens.colors.surface, scheme.onSurface) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(Modifier.size(52.dp), RoundedCornerShape(16.dp), shadowElevation = 2.dp) { mark() }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(720)), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!summary.isNullOrBlank()) {
-                    Text(summary, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
+                Text(name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(720)))
+                if (!summary.isNullOrEmpty()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                if (!beside) Box(Modifier.padding(top = 4.dp)) { pill() }
             }
-            Box(
-                Modifier.clip(CircleShape).background(scheme.primaryContainer).padding(horizontal = 10.dp, vertical = 5.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(version, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = scheme.onPrimaryContainer, maxLines = 1)
-            }
+            if (beside) pill()
         }
     }
 }
 
-/** Side-by-side mini device theme preview tiles (System / Light / Dark). */
+/** Small screens in each theme's own colors, whichever one is on now. System is one of each. */
 @Composable
 internal fun MaterialThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val haptic = rememberUiHaptics()
-    val modes = ThemeMode.entries
-    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        modes.forEachIndexed { index, option ->
-            val selected = option == mode
-            val label = labels.getOrElse(index) { option.name }
-            val (cardBg, barBg, dotColor, cardInk) = when (option) {
-                ThemeMode.System -> Quad(Color(0xFFF0F4FA), Color(0xFFD6E3FF), scheme.primary, Color(0xFF1A1C1E))
-                ThemeMode.Light -> Quad(Color(0xFFFFFFFF), Color(0xFFFFE1D1), Color(0xFFB04319), Color(0xFF1A1C1E))
-                ThemeMode.Dark -> Quad(Color(0xFF181A20), Color(0xFF2C3140), Color(0xFFA9C7FF), Color(0xFFE8EAEF))
+    val dark = scheme.surface.luminance() < 0.5f
+    val shape = RoundedCornerShape(20.dp)
+    // The other theme's surface and accent are the inverse colors of this one.
+    @Composable fun Screen(night: Boolean, corners: RoundedCornerShape, modifier: Modifier) {
+        val page = if (night == dark) scheme.surface else scheme.inverseSurface
+        val accent = if (night == dark) scheme.primary else scheme.inversePrimary
+        Column(modifier.fillMaxHeight().clip(corners).background(page).border(1.dp, scheme.outlineVariant, corners).padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.fillMaxWidth(0.5f).height(6.dp).background(accent.copy(alpha = 0.5f), CircleShape))
+            Row(Modifier.fillMaxWidth().height(18.dp).background(accent.copy(alpha = 0.2f), RoundedCornerShape(8.dp)).padding(horizontal = 5.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).background(accent, CircleShape))
             }
+        }
+    }
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEachIndexed { index, option ->
+            val selected = option == mode
             Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(cardBg)
-                    .border(if (selected) 2.5.dp else 1.dp, if (selected) scheme.primary else scheme.outlineVariant, RoundedCornerShape(18.dp))
-                    .selectable(selected = selected, role = Role.RadioButton) {
-                        if (!selected) {
-                            haptic(UiHaptic.Select)
-                            onMode(option)
-                        }
-                    }
-                    .padding(10.dp),
+                Modifier.weight(1f).clip(shape)
+                    .background(if (selected) scheme.secondaryContainer else Color.Transparent)
+                    .border(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outlineVariant, shape)
+                    .selectable(selected, role = Role.RadioButton) { if (!selected) { haptic(UiHaptic.Select); onMode(option) } }
+                    .padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    Modifier.fillMaxWidth().height(26.dp).clip(RoundedCornerShape(10.dp)).background(barBg).padding(horizontal = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(dotColor))
-                    Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(dotColor.copy(alpha = 0.45f)))
+                Row(Modifier.height(48.dp)) {
+                    if (option == ThemeMode.System) {
+                        Screen(false, RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp), Modifier.weight(1f))
+                        Screen(true, RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp), Modifier.weight(1f))
+                    } else Screen(option == ThemeMode.Dark, RoundedCornerShape(12.dp), Modifier.weight(1f))
                 }
-                Text(
-                    label,
-                    color = cardInk,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (selected) FontWeight(720) else FontWeight.Medium, fontSize = 12.sp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Text(labels[index], color = if (selected) scheme.onSecondaryContainer else scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (selected) FontWeight(720) else FontWeight.Medium))
             }
         }
     }
 }
 
-private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
-
-/** Material 3 Expressive full-pill bar chart for listening statistics. */
+/** Full, round columns, with the one to point out in the app's color. */
 @Composable
-internal fun MaterialStatsChart(values: List<Long>, highlight: Int?, labels: List<String>, description: String, modifier: Modifier, height: Dp) {
+internal fun MaterialStatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) {
     val scheme = MaterialTheme.colorScheme
-    val max = (values.maxOrNull() ?: 0L).coerceAtLeast(1L)
+    val most = (values.maxOrNull() ?: 0L).coerceAtLeast(1L)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Column(modifier.fillMaxWidth().semantics { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Canvas(Modifier.fillMaxWidth().height(height)) {
-            val count = values.size.coerceAtLeast(1)
-            val gap = 4.dp.toPx()
-            val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(2f)
-            val minBar = barWidth.coerceAtMost(8.dp.toPx())
-            values.forEachIndexed { i, v ->
-                val idx = if (rtl) count - 1 - i else i
-                val h = if (v > 0L) (size.height * v / max).coerceAtLeast(minBar) else 4.dp.toPx()
-                val peak = i == highlight && v > 0L
-                drawRoundRect(
-                    color = if (peak) scheme.primary else scheme.secondaryContainer,
-                    topLeft = Offset(idx * (barWidth + gap), size.height - h),
-                    size = Size(barWidth, h),
-                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
-                )
+            val pitch = size.width / values.size.coerceAtLeast(1)
+            val bar = pitch - 4.dp.toPx()
+            val least = minOf(bar, 8.dp.toPx())
+            values.forEachIndexed { i, value ->
+                val at = if (rtl) values.lastIndex - i else i
+                val tall = if (value > 0L) (size.height * value / most).coerceAtLeast(least) else 3.dp.toPx()
+                drawRoundRect(if (i == highlight) scheme.primary else scheme.secondaryContainer,
+                    Offset(at * pitch + (pitch - bar) / 2, size.height - tall), Size(bar, tall), CornerRadius(minOf(bar, tall) / 2))
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            labels.forEach { label ->
-                Text(label, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1)
-            }
-        }
+        ChartLabels(labels, values.size) { Text(it, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1) }
     }
 }

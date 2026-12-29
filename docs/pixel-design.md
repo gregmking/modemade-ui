@@ -13,10 +13,11 @@ The Pixel implementation is intended to feel at home alongside current first-par
 
 ## The wave and the shapes
 
-- One wave runs through the skin: the progress bar, the mini player, the empty page and the level meter. It is as tall as the sound was, and lies flat when paused.
+- One wave runs through the skin: the progress bar, the mini player and the level meter. It is as tall as the sound was, and lies flat when paused.
 - Play is round at rest and squares up while sound plays. The pressed button takes room from its neighbours, which give way.
 - Pages grow from what was tapped and the old one steps back. A liked heart tilts and pops. Haptics rise into a click.
-- Made-up covers and people's pictures use the same family of soft shapes.
+- Made-up covers, people's pictures and empty pages use the same family of soft shapes. A cover is three tones of one color, one shape over another.
+- A setting's icon sits on a round, tinted ground. The hue says what the setting is about and stays the same whatever the wallpaper: warm for sound, green for what the app reads, blue for files, neutral for the app itself.
 
 ## Reuse and boundaries
 

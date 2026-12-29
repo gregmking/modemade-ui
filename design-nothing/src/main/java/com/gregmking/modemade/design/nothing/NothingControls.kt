@@ -116,7 +116,7 @@ internal fun NothingButton(label: String, onClick:()->Unit, modifier:Modifier, k
     }
 }
 @Composable
-internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?=null) {
+internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?,inGroup:Boolean) {
     val c=Modemade.tokens.colors
     val source=remember { MutableInteractionSource() }
     val focus by source.collectIsFocusedAsState()
@@ -127,8 +127,8 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
         .then(if(press&&enabled)Modifier.background(c.onPage.copy(alpha=.08f))else Modifier)
         .toggleable(checked,interactionSource=source,indication=null,enabled=enabled,role=Role.Switch){
             haptic(UiHaptic.Select); onCheckedChange(it)
-        }.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        }.padding(horizontal=if(inGroup)Modemade.tokens.spacing.rowInset else 16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(if(leading!=null)Modemade.tokens.spacing.iconGap else 16.dp)) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {
             NothingText(label,tone=if(enabled)TextTone.Content else TextTone.Secondary)
@@ -222,7 +222,7 @@ internal fun NothingDialog(title:String,message:String,confirmLabel:String,dismi
         }
     }
 }
-/** A 12×5 dot-matrix status micro-glyph: sweeping band when loading, bold dot-matrix '!' on error, quiet horizon when empty. */
+/** A small field of dots: a line at rest when there is nothing, an exclamation mark when something went wrong, and a band of light crossing it while working. */
 @Composable
 internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
     val c = Modemade.tokens.colors
@@ -236,7 +236,7 @@ internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
             val center = Offset((col + .5f) * pitchX, (row + .5f) * pitchY)
             when (kind) {
                 StatusKind.Loading -> {
-                    val at = (band?.floatValue ?: 0f) * 16f - 2f
+                    val at = (band?.floatValue ?: 0f) * 17f - 4f // from wholly off one side to wholly off the other
                     val lit = abs(col - row * 0.45f - at) < 1.6f
                     drawCircle(if (lit) c.onPage else c.off, (if (lit) 2.5.dp else 1.2.dp).toPx(), center)
                 }

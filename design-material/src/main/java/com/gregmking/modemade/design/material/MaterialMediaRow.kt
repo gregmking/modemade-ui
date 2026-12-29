@@ -159,7 +159,7 @@ internal fun MaterialMediaRow(
         current -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> colors.onSurface
     }
-    val titleStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(if (current) 720 else 560))
+    val titleStyle = rowTitleStyle(current)
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
     val rowDescription = stateDescription
     val rowContent: UiSlot = {
@@ -368,3 +368,8 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: GroupPosition, shape:
         Box(Modifier.fillMaxWidth().graphicsLayer { translationX = live() + neighbor.value }) { content() }
     }
 }
+
+/** The name of a row, which switches among other rows share. */
+@Composable
+internal fun rowTitleStyle(current: Boolean = false) =
+    MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(if (current) 720 else 560))
