@@ -1,5 +1,9 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.ui.res.colorResource
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -71,11 +75,17 @@ internal fun ExpressiveTheme(mode: ThemeMode, dynamicColor: Boolean, content: @C
         ThemeMode.Dark -> true
     }
     val context = LocalContext.current
-    val scheme = when {
-        dynamicColor && dark -> dynamicDarkColorScheme(context)
-        dynamicColor -> dynamicLightColorScheme(context)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
+    // A new scheme redraws everything under the theme, so make one only when its colors change.
+    // A wallpaper change alters these system colors, whether or not the activity is recreated.
+    val wallpaper = if (dynamicColor) listOf(android.R.color.system_accent1_500, android.R.color.system_accent2_500,
+        android.R.color.system_accent3_500, android.R.color.system_neutral1_500).map { colorResource(it) } else emptyList()
+    val scheme = remember(dark, dynamicColor, context, wallpaper) {
+        when {
+            dynamicColor && dark -> dynamicDarkColorScheme(context)
+            dynamicColor -> dynamicLightColorScheme(context)
+            dark -> darkColorScheme()
+            else -> lightColorScheme()
+        }
     }
     // Match theme preference independently of the device setting. Only update when the theme
     // actually changes; screens with their own chrome can manage it while they are visible.
@@ -85,7 +95,8 @@ internal fun ExpressiveTheme(mode: ThemeMode, dynamicColor: Boolean, content: @C
         motionScheme = MotionScheme.expressive(),
         typography = expressiveTypography,
     ) {
-        content(materialTokens(scheme, dark))
+        // Text outside a surface would otherwise be black, in the dark theme too.
+        CompositionLocalProvider(LocalContentColor provides scheme.onSurface) { content(materialTokens(scheme, dark)) }
     }
 }
 

@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -63,7 +64,8 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
 @Composable
 internal fun NothingClickable(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     shape: Shape = CircleShape, fill: Color = Color.Transparent, ink: Color = LocalNothingInk.current,
-    description: String? = null, onLongClick: (() -> Unit)? = null, content: UiSlot) {
+    description: String? = null, onLongClick: (() -> Unit)? = null, clickLabel: String? = null,
+    longClickLabel: String? = null, content: UiSlot) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
@@ -74,8 +76,8 @@ internal fun NothingClickable(onClick: () -> Unit, modifier: Modifier = Modifier
     Box(modifier.defaultMinSize(48.dp,48.dp).clip(shape).background(fill)
         .then(if(pressed && enabled) Modifier.background(baseInk.copy(alpha=.12f)) else Modifier)
         .then(if(focused && enabled) Modifier.border(2.dp, baseInk, shape) else Modifier)
-        .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button,
-            onClick = { haptic(UiHaptic.Select); onClick() }, onLongClick = onLongClick)
+        .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClickLabel = clickLabel,
+            onClick = { haptic(UiHaptic.Select); onClick() }, onLongClickLabel = longClickLabel, onLongClick = onLongClick)
         .then(if(description != null) Modifier.semantics { contentDescription = description } else Modifier),
         contentAlignment=Alignment.Center) {
         CompositionLocalProvider(LocalNothingInk provides baseInk, LocalNothingFill provides background, content = content)
@@ -114,7 +116,6 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
     val focus by source.collectIsFocusedAsState()
     val press by source.collectIsPressedAsState()
     val haptic=rememberUiHaptics()
-    val fill by animateColorAsState(if(checked)c.accent else c.raised,label="nothing-switch")
     Row(modifier.fillMaxWidth().heightIn(min=56.dp).clip(RoundedCornerShape(12.dp))
         .then(if(focus) Modifier.border(2.dp,c.onPage,RoundedCornerShape(12.dp)) else Modifier)
         .then(if(press&&enabled)Modifier.background(c.onPage.copy(alpha=.08f))else Modifier)
@@ -126,8 +127,22 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
             NothingText(label,tone=if(enabled)TextTone.Content else TextTone.Secondary)
             detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary) }
         }
-        Box(Modifier.size(52.dp,30.dp).clip(CircleShape).background(if(enabled)fill else c.raised).border(1.dp,c.outline,CircleShape)
-            .padding(4.dp),contentAlignment=if(checked)Alignment.CenterEnd else Alignment.CenterStart) {
+        NothingSwitch(checked,null,Modifier,enabled)
+    }
+}
+/** The one switch. The thumb slides; [onCheckedChange] is null inside a row that toggles as a whole. */
+@Composable
+internal fun NothingSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modifier,enabled:Boolean) {
+    val c=Modemade.tokens.colors
+    val haptic=rememberUiHaptics()
+    val fill by animateColorAsState(if(checked&&enabled)c.accent else c.raised,label="nothing-switch")
+    val at by animateFloatAsState(if(checked)1f else -1f,Modemade.tokens.motion.componentSpec,label="nothing-thumb")
+    val source=remember{MutableInteractionSource()}
+    val focus by source.collectIsFocusedAsState()
+    Box(modifier.then(if(onCheckedChange!=null)Modifier.sizeIn(minWidth=52.dp,minHeight=48.dp).toggleable(checked,interactionSource=source,
+        indication=null,enabled=enabled,role=Role.Switch){haptic(UiHaptic.Select);onCheckedChange(it)} else Modifier),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(52.dp,30.dp).clip(CircleShape).background(fill).border(if(focus)2.dp else 1.dp,if(focus)c.onPage else c.outline,CircleShape)
+            .padding(4.dp),contentAlignment=androidx.compose.ui.BiasAlignment(at.coerceIn(-1f,1f),0f)) {
             Box(Modifier.size(22.dp).background(if(checked&&enabled)c.onAccent else c.secondaryText,CircleShape))
         }
     }

@@ -69,6 +69,16 @@ internal fun NothingSymbol(
         UiSymbol.Cast -> R.drawable.modemade_n_cast
         UiSymbol.PlaylistsAdd -> R.drawable.modemade_n_list_plus
         UiSymbol.Equalizer -> R.drawable.modemade_n_audio_lines
+        UiSymbol.Remove -> R.drawable.modemade_n_minus
+        UiSymbol.Muted -> R.drawable.modemade_n_muted
+        UiSymbol.Share -> R.drawable.modemade_n_share
+        UiSymbol.Delete -> R.drawable.modemade_n_delete
+        UiSymbol.OpenLink -> R.drawable.modemade_n_open_link
+        UiSymbol.QueueRemove -> R.drawable.modemade_n_list_remove
+        UiSymbol.DragHandle -> R.drawable.modemade_n_drag
+        UiSymbol.Refresh -> R.drawable.modemade_n_refresh
+        UiSymbol.Fullscreen -> R.drawable.modemade_n_fullscreen
+        UiSymbol.FullscreenExit -> R.drawable.modemade_n_fullscreen_exit
     }
     Image(
         painter = painterResource(resource),

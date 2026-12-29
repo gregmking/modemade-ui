@@ -1,14 +1,17 @@
 package com.gregmking.modemade.design.material
 
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.painterResource
 import com.gregmking.modemade.design.api.UiSymbol
 
 /** Rounded Material Symbols; original source license/provenance in NOTICES.md. */
 @Composable
-fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modifier = Modifier) {
+fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {
     val resource = when (symbol) {
         UiSymbol.Albums -> R.drawable.modemade_ic_album
         UiSymbol.AlbumsSelected -> R.drawable.modemade_ic_album_fill
@@ -64,6 +67,17 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.Cast -> R.drawable.modemade_ic_cast_connected
         UiSymbol.PlaylistsAdd -> R.drawable.modemade_ic_playlist_add
         UiSymbol.Equalizer -> R.drawable.modemade_ic_equalizer
+        UiSymbol.Remove -> R.drawable.modemade_ic_remove
+        UiSymbol.Muted -> R.drawable.modemade_ic_volume_off
+        UiSymbol.Share -> R.drawable.modemade_ic_share
+        UiSymbol.Delete -> R.drawable.modemade_ic_delete
+        UiSymbol.OpenLink -> R.drawable.modemade_ic_open_in_new
+        UiSymbol.QueueRemove -> R.drawable.modemade_ic_playlist_remove
+        UiSymbol.DragHandle -> R.drawable.modemade_ic_drag_handle
+        UiSymbol.Refresh -> R.drawable.modemade_ic_sync
+        UiSymbol.Fullscreen -> R.drawable.modemade_ic_fullscreen
+        UiSymbol.FullscreenExit -> R.drawable.modemade_ic_fullscreen_exit
     }
-    Icon(painterResource(resource), contentDescription = description, modifier = modifier)
+    Icon(painterResource(resource), contentDescription = description, modifier = modifier,
+        tint = tint.takeOrElse { LocalContentColor.current })
 }

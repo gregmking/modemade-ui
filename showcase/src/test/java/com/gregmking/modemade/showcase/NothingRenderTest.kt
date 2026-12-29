@@ -60,7 +60,7 @@ class NothingRenderTest {
         rule.onNodeWithText("Field Notes").performClick()
         settle()
         capture("nothing-music-album-detail-light")
-        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for Lanternlight").performClick()
         settle()
         rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         rule.onNodeWithContentDescription("Pause").assertIsDisplayed()
@@ -87,7 +87,7 @@ class NothingRenderTest {
         // The episode row, not the separately mounted mini-player, must be visible at normal phone size.
         rule.onNode(hasText("The keeper’s logbooks") and hasText("Today")).assertIsDisplayed()
         capture("nothing-podcasts-show-detail-dark")
-        rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for The keeper’s logbooks").performClick()
         settle()
         rule.onNodeWithContentDescription("Seek through episode").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         capture("nothing-podcasts-player-dark")
@@ -100,7 +100,7 @@ class NothingRenderTest {
         rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({},nothing=true) } }
         settle()
         capture("nothing-music-albums-expanded-dark")
-        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for Lanternlight").performClick()
         settle()
         rule.onNodeWithContentDescription("Seek playback").assertIsDisplayed()
         capture("nothing-music-player-expanded-dark")
@@ -113,7 +113,7 @@ class NothingRenderTest {
         rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({},nothing=true) } }
         settle()
         capture("nothing-podcasts-shows-expanded-light")
-        rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for The keeper’s logbooks").performClick()
         settle()
         rule.onNodeWithContentDescription("Seek through episode").assertIsDisplayed()
         capture("nothing-podcasts-player-expanded-light")
@@ -130,7 +130,7 @@ class NothingRenderTest {
         }
         settle()
         capture("nothing-podcasts-shows-large-text")
-        rule.onNodeWithContentDescription("Open Now Playing for The keeper’s logbooks").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for The keeper’s logbooks").performClick()
         settle()
         capture("nothing-podcasts-player-large-text")
     }
@@ -146,7 +146,7 @@ class NothingRenderTest {
         }
         settle()
         capture("nothing-music-albums-large-text")
-        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for Lanternlight").performClick()
         settle()
         capture("nothing-music-player-large-text")
         rule.onNodeWithContentDescription("Seek playback").performScrollTo()
@@ -179,7 +179,7 @@ class NothingRenderTest {
             }
         }
         settle()
-        rule.onNodeWithContentDescription("Open Now Playing for Lanternlight").performClick()
+        rule.onNodeWithClickLabel("Open Now Playing for Lanternlight").performClick()
         settle()
         val crease = IntRect(440, 0, 460, 700)
         for (bounds in listOf(crease, null)) {

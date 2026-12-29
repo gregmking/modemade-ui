@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,7 +85,8 @@ internal fun NothingTheme(mode: ThemeMode, dynamicColor: Boolean, content: @Comp
     val tokens = remember(dark,seed){ nothingTokens(dark,seed) }
     ThemeSystemBarIcons(dark)
     CompositionLocalProvider(LocalNothingBase provides tokens,LocalNothingDynamic provides dynamicColor,
-        LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page){ content(tokens) }
+        LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page,
+        LocalIndication provides remember(tokens){NothingIndication(tokens.colors.onPage)}){ content(tokens) }
 }
 
 /** Ignore artwork seed by design: art remains full color, surrounding chrome remains quiet. */
@@ -95,5 +97,6 @@ internal fun NothingArtworkTheme(dark: Boolean?, content: @Composable (UiTokens)
     val accent = if(LocalNothingDynamic.current) wallpaperAccent(useDark) else null
     val tokens = remember(useDark,accent){ nothingTokens(useDark,accent) }
     // No global system bar writes from nested player or art scopes.
-    CompositionLocalProvider(LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page){ content(tokens) }
+    CompositionLocalProvider(LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page,
+        LocalIndication provides remember(tokens){NothingIndication(tokens.colors.onPage)}){ content(tokens) }
 }

@@ -253,7 +253,7 @@ open class ComponentContractTest {
         rule.setContent { ShowcaseContent(skin=skin) }
         rule.onNodeWithText("Library").assertIsSelected()
         rule.onNodeWithText("Northbound").performClick()
-        rule.onNodeWithContentDescription("Open player for Northbound").performClick()
+        rule.onNodeWithClickLabel("Open player for Northbound").performClick()
         rule.onNodeWithText("Player").assertIsSelected()
         rule.onNodeWithText("Northbound").assertIsDisplayed()
         rule.onNodeWithContentDescription("Pause").performClick()
