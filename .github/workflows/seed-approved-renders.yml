@@ -1,0 +1,36 @@
+name: Seed approved renders (temporary)
+
+# One use only, removed in the next commit: renders twice, checks both agree, commits the images here.
+on:
+  push:
+    branches: [claude/project-thread-6zhrw3]
+
+permissions:
+  contents: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Render twice and compare
+        run: |
+          ./gradlew :showcase:testDebugUnitTest --rerun --console=plain
+          cp -r showcase/build/showcase-renders showcase/approved-renders
+          ./gradlew :showcase:testDebugUnitTest --rerun --console=plain
+          java scripts/CompareRenders.java showcase/approved-renders showcase/build/showcase-renders /tmp/report
+          diff -r showcase/approved-renders showcase/build/showcase-renders
+          diff <(sort showcase/render-manifest.txt) <(ls showcase/approved-renders | sort)
+      - name: Commit the images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add showcase/approved-renders
+          git commit -m "Add the approved Showcase images, rendered by CI from main's code"
+          git push
