@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.ColumnScope
@@ -60,7 +62,9 @@ fun AppToggle(
     modifier: Modifier = Modifier,
     detail: String? = null,
     enabled: Boolean = true,
-) = Modemade.skin.Toggle(label, checked, onCheckedChange, modifier, detail, enabled)
+    /** Its place in a group of rows. Null stands on whatever is behind it. */
+    groupPosition: GroupPosition? = null,
+) = Modemade.skin.Toggle(label, checked, onCheckedChange, if (groupPosition == null) modifier else modifier.groupRow(groupPosition), detail, enabled)
 
 /** Group positions describe adjacent rows, not app identity. Omit onClick for non-clickable rows. Artwork, trailing actions, swipe actions and selected/current/liked/playing are distinct. Provide localized stateDescription for current/liked/playing; trailing actions remain independent. */
 @Composable
@@ -261,7 +265,8 @@ fun AppPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp = 640.dp, c
     Modemade.skin.Panel(onDismiss, closeLabel, maxWidth, content)
 
 /**
- * One line of text with a visible [label]. [secret] hides it and keeps it out of suggestions.
+ * Text with a visible [label], or one that is only read out if the page already says it ([showLabel]).
+ * It takes one line unless [maxLines] is more. [secret] hides it and keeps it out of suggestions.
  * [error] is shown under the field and read out. Put autofill semantics on [modifier].
  */
 @Composable
@@ -274,4 +279,26 @@ fun AppTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: (() -> Unit)? = null,
     enabled: Boolean = true,
-) = Modemade.skin.TextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled)
+    placeholder: String? = null,
+    minLines: Int = 1,
+    maxLines: Int = minLines,
+    showLabel: Boolean = true,
+) = Modemade.skin.TextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled, placeholder, minLines, maxLines, showLabel)
+
+/** An icon to tap, with its [label] read out. Give [selected] when it stays on or off. */
+@Composable
+fun AppIconButton(
+    symbol: UiSymbol,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    selected: Boolean? = null,
+    filled: Boolean = false,
+    symbolModifier: Modifier = Modifier,
+) = Modemade.skin.IconButton(symbol, label, onClick, modifier, enabled, selected, filled, symbolModifier)
+
+/** How far along a short setup is, from 1. [description] is read out, such as "Step 2 of 4". */
+@Composable
+fun AppSteps(step: Int, count: Int, description: String, modifier: Modifier = Modifier) =
+    Modemade.skin.Steps(step, count, modifier.clearAndSetSemantics { contentDescription = description })

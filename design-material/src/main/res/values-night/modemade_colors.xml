@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For home screen widgets, which are drawn outside Compose. They follow the wallpaper. Every skin has these names. -->
+<resources>
+    <color name="modemade_widget_bg">@android:color/system_neutral1_900</color>
+    <color name="modemade_widget_title">@android:color/system_neutral1_50</color>
+    <color name="modemade_widget_subtitle">@android:color/system_accent1_200</color>
+    <color name="modemade_widget_secondary_text">@android:color/system_neutral2_300</color>
+    <color name="modemade_widget_play_bg">@android:color/system_accent1_200</color>
+    <color name="modemade_widget_play_fg">@android:color/system_accent1_900</color>
+    <color name="modemade_widget_skip_bg">@android:color/system_neutral2_800</color>
+    <color name="modemade_widget_mode_on_bg">@android:color/system_accent1_800</color>
+    <color name="modemade_widget_icon">@android:color/system_neutral1_100</color>
+    <color name="modemade_widget_art_bg">@android:color/system_neutral2_800</color>
+    <color name="modemade_widget_art_stroke">#24FFFFFF</color>
+    <color name="modemade_widget_accent">@android:color/system_accent1_200</color>
+</resources>

@@ -1,0 +1,57 @@
+package com.gregmking.modemade.design.api
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+/**
+ * A page of text, rows and buttons that scrolls when it has to, for settings and setup. [foot] stays at the
+ * bottom of the screen, or follows the rest where that would leave too little room. [above] goes over the title.
+ */
+@Composable
+fun AppPage(
+    title: String,
+    backLabel: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    foot: (@Composable ColumnScope.() -> Unit)? = null,
+    above: UiSlot? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) = AppScaffold(title, emptyList(), 0, {}, modifier, showHeader = false) {
+    val spacing = Modemade.tokens.spacing
+    val tight = LocalDensity.current.fontScale >= 1.5f || LocalConfiguration.current.screenHeightDp < 480
+    Box(Modifier.fillMaxSize().imePadding(), Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 600.dp).fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = spacing.page, vertical = spacing.normal),
+                Arrangement.spacedBy(16.dp),
+            ) {
+                if (onBack != null) AppIconButton(UiSymbol.Back, backLabel, onBack, filled = true)
+                above?.invoke()
+                AppText(title, Modifier.padding(horizontal = spacing.textInset).semantics { heading() }, TextRole.Display)
+                content()
+                if (foot != null && tight) Column(verticalArrangement = Arrangement.spacedBy(spacing.compact), content = foot)
+            }
+            if (foot != null && !tight) Column(
+                Modifier.fillMaxWidth().padding(horizontal = spacing.page).padding(top = spacing.compact, bottom = spacing.normal),
+                Arrangement.spacedBy(spacing.compact), content = foot,
+            )
+        }
+    }
+}

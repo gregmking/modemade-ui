@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.LocalIndication
@@ -100,6 +102,8 @@ import com.gregmking.modemade.design.api.normalizedProgress
 /** Material 3 Expressive rendering, kept out of the neutral API. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 object MaterialSkin : UiSkin {
+    override val sectionTone = TextTone.Accent
+
     @Composable
     override fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit) {
         ExpressiveTheme(mode, dynamicColor, content)
@@ -371,8 +375,21 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun TextField(state: TextFieldState, label: String, modifier: Modifier, secret: Boolean, error: String?,
-        keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean) =
-        MaterialTextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled)
+        keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean,
+        placeholder: String?, minLines: Int, maxLines: Int, showLabel: Boolean) =
+        MaterialTextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled, placeholder, minLines, maxLines, showLabel)
+
+    @Composable
+    override fun IconButton(symbol: UiSymbol, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean,
+        selected: Boolean?, filled: Boolean, symbolModifier: Modifier) =
+        MaterialIconButton(symbol, label, onClick, modifier, enabled, selected, filled, symbolModifier)
+
+    @Composable
+    override fun Steps(step: Int, count: Int, modifier: Modifier) =
+        Row(modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val colors = Modemade.tokens.colors
+            repeat(count) { Box(Modifier.weight(1f).height(6.dp).background(if (it < step) colors.accent else colors.raised, RoundedCornerShape(3.dp))) }
+        }
 
     @Composable
     override fun RowStack(content: UiSlot) = MaterialRowStack(content)

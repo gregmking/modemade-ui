@@ -68,7 +68,7 @@ internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTok
         UiColors(page,ink,surface,ink,raised,ink,secondary,accent,highContrastInk(accent),
             ink,highContrastInk(ink),if(dark) Color(0xFF898989) else Color(0xFF737373),red),
         typography, UiShapes(RoundedCornerShape(12.dp),CircleShape,RoundedCornerShape(10.dp),12.dp,0.dp),
-        UiSpacing(8.dp,12.dp,20.dp,16.dp,48.dp,0.dp),
+        UiSpacing(8.dp,12.dp,20.dp,16.dp,48.dp,0.dp,textInset=0.dp,rowInset=12.dp,textButtonInset=20.dp),
         UiMotion(100.milliseconds,180.milliseconds,240.milliseconds),
     )
 }

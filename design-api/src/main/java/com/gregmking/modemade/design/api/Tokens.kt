@@ -24,6 +24,8 @@ data class UiColors(
     val onSelected: Color,
     val outline: Color,
     val error: Color,
+    /** An icon at the start of a row. */
+    val leading: Color = onSurface,
 )
 
 data class UiTypography(
@@ -40,7 +42,9 @@ data class UiTypography(
 
 data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape, val groupOuter: Dp = 16.dp, val groupInner: Dp = 4.dp)
 
-data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp, val groupGap: Dp = 2.dp)
+/** [textInset] lines text on the page up with the text in rows, [rowInset] is a row's own padding, and [textButtonInset] is the space beside a text button's label. */
+data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp, val groupGap: Dp = 2.dp,
+    val textInset: Dp = 0.dp, val rowInset: Dp = 16.dp, val textButtonInset: Dp = 12.dp)
 
 data class UiMotion(
     val short: Duration,

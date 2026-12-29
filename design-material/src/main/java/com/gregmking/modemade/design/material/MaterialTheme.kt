@@ -120,10 +120,11 @@ internal fun materialTokens(scheme: ColorScheme, dark: Boolean): UiTokens {
                     onSelected = scheme.onSecondaryContainer,
                     outline = scheme.outlineVariant,
                     error = scheme.error,
+                    leading = scheme.primary,
                 ),
                 typography = UiTypography(type.displaySmall, type.headlineLarge, type.titleLarge, type.bodyLarge, type.bodyMedium, type.labelLarge, type.bodySmall, type.titleMedium, type.bodyMedium.copy(fontFeatureSettings = "tnum")),
                 shapes = UiShapes(shape.large, shape.extraLarge, RoundedCornerShape(20.dp)),
-                spacing = UiSpacing(8.dp, 12.dp, 16.dp, 12.dp, 48.dp),
+                spacing = UiSpacing(8.dp, 12.dp, 16.dp, 12.dp, 48.dp, textInset = 12.dp),
                 motion = UiMotion(120.milliseconds, 220.milliseconds, 320.milliseconds, MaterialMotion.surface(), MaterialMotion.component(), MaterialMotion.color(), MaterialMotion.fade()),
     )
 }
