@@ -14,6 +14,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 
 typealias UiSlot = @Composable () -> Unit
@@ -402,6 +403,16 @@ interface UiSkin {
     @Composable
     fun ScrollIndex(section: String, letters: List<String>, fraction: () -> Float, dragging: Boolean, modifier: Modifier) =
         DefaultScrollIndex(section, fraction, dragging, modifier)
+
+    /** A page of text, rows and buttons. See [AppPage]. */
+    @Composable
+    fun Page(title: String, backLabel: String, onBack: (() -> Unit)?, modifier: Modifier, foot: (@Composable ColumnScope.() -> Unit)?,
+        above: UiSlot?, aside: UiSlot?, titleStyle: TextStyle, content: @Composable ColumnScope.() -> Unit) =
+        DefaultPage(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
+
+    /** The first page of an app, for a skin with a page of its own for it. Otherwise it is [plain]. The first of [actions] is the one to take. */
+    @Composable
+    fun WelcomePage(symbol: UiSymbol, title: String, detail: String, actions: List<LabeledAction>, plain: UiSlot) = plain()
 
     /** How a page arrives and leaves. [direction] is 1 to the next tab and -1 to the previous one. */
     fun pageTransform(move: PageMove, direction: Int): ContentTransform = defaultPageTransform()

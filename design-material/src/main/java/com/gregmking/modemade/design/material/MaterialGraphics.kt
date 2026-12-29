@@ -79,11 +79,11 @@ internal fun MaterialAboutCard(name: String, version: String, summary: String?, 
         Text(version, Modifier.clip(CircleShape).background(scheme.primaryContainer).padding(horizontal = 10.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = scheme.onPrimaryContainer)
     }
-    Surface(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, RoundedCornerShape(24.dp), Modemade.tokens.colors.surface, scheme.onSurface) {
+    Surface(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Modemade.tokens.shapes.control, Modemade.tokens.colors.surface, scheme.onSurface) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(Modifier.size(52.dp), RoundedCornerShape(16.dp), shadowElevation = 2.dp) { mark() }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(720)))
+                Text(name, style = MaterialTheme.typography.titleMedium)
                 if (!summary.isNullOrEmpty()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                 if (!beside) Box(Modifier.padding(top = 4.dp)) { pill() }
             }
@@ -131,7 +131,7 @@ internal fun MaterialThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, 
                     } else Screen(option == ThemeMode.Dark, RoundedCornerShape(12.dp), Modifier.weight(1f))
                 }
                 Text(labels[index], color = if (selected) scheme.onSecondaryContainer else scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (selected) FontWeight(720) else FontWeight.Medium))
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium))
             }
         }
     }

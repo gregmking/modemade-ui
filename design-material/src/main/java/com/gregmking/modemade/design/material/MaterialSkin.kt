@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.RectF
 import android.window.SplashScreenView
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.ReadOnlyComposable
@@ -16,6 +15,8 @@ import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.SoundLevels
 import com.gregmking.modemade.design.api.StripCover
 import com.gregmking.modemade.design.api.SkinDecisions
+import com.gregmking.modemade.design.api.CoverGrid
+import androidx.compose.ui.text.TextStyle
 import com.gregmking.modemade.design.api.SeekChapter
 import com.gregmking.modemade.design.api.PlayerAction
 import com.gregmking.modemade.design.api.PageMove
@@ -67,11 +68,11 @@ import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Scaffold as M3Scaffold
 import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.Surface as M3Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -112,7 +113,9 @@ import com.gregmking.modemade.design.api.normalizedProgress
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 object MaterialSkin : UiSkin {
     override val sectionTone = TextTone.Accent
-    override val decisions = SkinDecisions()
+    override val decisions = SkinDecisions(
+        coverGrid = CoverGrid(columns = 2, minimum = 150.dp, gap = 12.dp, rowGap = 16.dp, edge = 16.dp),
+        fullBleedCover = false, titleInBar = true, recapFillsScreen = true)
     override val ink: Color @Composable @ReadOnlyComposable get() = LocalContentColor.current
 
     override fun haptics(event: UiHaptic) = materialHaptics(event)
@@ -128,7 +131,7 @@ object MaterialSkin : UiSkin {
     override fun PlayerActions(actions: List<PlayerAction>, modifier: Modifier) = MaterialPlayerActions(actions, modifier)
 
     @Composable
-    override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) = MaterialIconGroup(actions, modifier, tinted)
+    override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) = MaterialIconGroup(actions, modifier)
 
     @Composable
     override fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =
@@ -145,7 +148,7 @@ object MaterialSkin : UiSkin {
     override fun RowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modifier) {
         if (current) CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { MaterialWaveMark(playing, modifier.size(24.dp, 20.dp)) }
         else M3Text(number.toString(), modifier, color = Modemade.tokens.colors.secondaryText,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight(650), fontFeatureSettings = "tnum"))
+            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
     }
 
     @Composable
@@ -234,13 +237,22 @@ object MaterialSkin : UiSkin {
     }
 
     @Composable
+    override fun Page(title: String, backLabel: String, onBack: (() -> Unit)?, modifier: Modifier, foot: (@Composable ColumnScope.() -> Unit)?,
+        above: UiSlot?, aside: UiSlot?, titleStyle: TextStyle, content: @Composable ColumnScope.() -> Unit) =
+        MaterialPage(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
+
+    @Composable
+    override fun WelcomePage(symbol: UiSymbol, title: String, detail: String, actions: List<LabeledAction>, plain: UiSlot) =
+        MaterialWelcomePage(symbol, title, detail, actions)
+
+    @Composable
     override fun Surface(modifier: Modifier, tone: SurfaceTone, content: UiSlot) {
         val colors = Modemade.tokens.colors
         val (color, foreground) = when (tone) {
             SurfaceTone.Page -> colors.page to colors.onPage
             SurfaceTone.Surface -> colors.surface to colors.onSurface
             SurfaceTone.Raised -> colors.raised to colors.onRaised
-            SurfaceTone.Selected -> colors.selected to colors.onSelected
+            SurfaceTone.Selected -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
         }
         M3Surface(
             modifier = modifier,
@@ -280,9 +292,9 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun Button(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean) {
         when (kind) {
-            ButtonKind.Primary -> M3Button(onClick, modifier, enabled = enabled) { M3Text(label) }
-            ButtonKind.Secondary -> OutlinedButton(onClick, modifier, enabled = enabled) { M3Text(label) }
-            ButtonKind.Text -> TextButton(onClick, modifier, enabled = enabled) { M3Text(label) }
+            ButtonKind.Primary -> M3Button(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled) { M3Text(label) }
+            ButtonKind.Secondary -> FilledTonalButton(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled) { M3Text(label) }
+            ButtonKind.Text -> TextButton(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled) { M3Text(label) }
         }
     }
 
@@ -291,7 +303,7 @@ object MaterialSkin : UiSkin {
         detail: String?, enabled: Boolean, leading: UiSlot?, inGroup: Boolean) {
         Row(
             modifier.fillMaxWidth().heightIn(min = 56.dp)
-                .clip(Modemade.tokens.shapes.surface)
+                .then(if (inGroup) Modifier else Modifier.clip(Modemade.tokens.shapes.surface))
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
                 .padding(horizontal = Modemade.tokens.spacing.rowInset, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -303,7 +315,7 @@ object MaterialSkin : UiSkin {
                     style = if (inGroup) Modemade.tokens.typography.rowTitle else LocalTextStyle.current)
                 detail?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f)) }
             }
-            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+            MaterialCheckSwitch(checked, null, enabled = enabled)
         }
     }
 
@@ -326,16 +338,16 @@ object MaterialSkin : UiSkin {
         M3Surface(
             modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
             // Round where the cover is, and hardly under the words, so none of them is cut.
-            shape = RoundedCornerShape(26.dp, 26.dp, 4.dp, 4.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
+            shape = RoundedCornerShape(CoverCorner, CoverCorner, 4.dp, 4.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
         ) {
             Column(
                 Modifier.combinedClickable(interactionSource = interactions, indication = LocalIndication.current,
                     enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick),
             ) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(26.dp))) { artwork() }
-                M3Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight(650)),
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(CoverCorner))) { artwork() }
+                M3Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp).padding(top = 8.dp))
-                subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp), color = Modemade.tokens.colors.secondaryText,
+                subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = Modemade.tokens.colors.secondaryText,
                     modifier = Modifier.padding(horizontal = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
@@ -382,7 +394,7 @@ object MaterialSkin : UiSkin {
         openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
         extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean,
         levels: SoundLevels?, time: (() -> String)?) {
-        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled, levels)
+        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled)
     }
 
     @Composable
@@ -419,7 +431,7 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier, enabled: Boolean) =
-        androidx.compose.material3.Switch(checked, onCheckedChange, modifier, enabled = enabled)
+        MaterialCheckSwitch(checked, onCheckedChange, modifier, enabled)
 
     @Composable
     override fun Panel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp, content: @Composable ColumnScope.() -> Unit) =
@@ -440,7 +452,7 @@ object MaterialSkin : UiSkin {
     override fun Steps(step: Int, count: Int, modifier: Modifier) =
         Row(modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val colors = Modemade.tokens.colors
-            repeat(count) { Box(Modifier.weight(1f).height(6.dp).background(if (it < step) colors.accent else colors.raised, RoundedCornerShape(3.dp))) }
+            repeat(count) { Box(Modifier.weight(1f).height(4.dp).background(if (it < step) colors.accent else colors.selected, RoundedCornerShape(2.dp))) }
         }
 
     @Composable
