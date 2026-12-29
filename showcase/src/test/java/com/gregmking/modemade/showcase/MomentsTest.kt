@@ -132,6 +132,37 @@ open class MomentsTest {
         rule.mainClock.advanceTimeBy(300)
         rule.runOnIdle { assertEquals(skin.haptics(UiHaptic.Play).map { it.type }, felt) }
     }
+
+    @Test fun settingsGraphicsAndChartsRenderAndSelect() {
+        var mode by mutableStateOf(ThemeMode.System)
+        show {
+            androidx.compose.foundation.layout.Column {
+                AppAboutCard("Modemade Music", "v1.0", { AppSymbol(UiSymbol.Albums) }, summary = "Local library", tag = "MODEMADE // AUDIO")
+                AppThemePreview(mode, { mode = it }, listOf("System", "Light", "Dark"))
+                AppSettingIcon(UiSymbol.Folder, SettingTone.Green)
+                AppStatsChart(listOf(2L, 8L, 4L, 12L), 3, listOf("M", "T", "W", "T"), "Listening by day")
+            }
+        }
+        rule.onNodeWithText("Modemade Music").assertIsDisplayed()
+        rule.onNodeWithText("Dark").performClick()
+        rule.runOnIdle { assertEquals(ThemeMode.Dark, mode) }
+        rule.onNodeWithContentDescription("Listening by day").assertIsDisplayed()
+    }
+
+    @Test fun emptyPageScenesRenderTitleAndAction() {
+        var tapped = false
+        show {
+            AppEmptyPage("No shows yet", "Follow a feed to begin.", LabeledAction("Find shows", { tapped = true }), scene = EmptyScene.Shows)
+        }
+        rule.onNodeWithText("No shows yet").assertIsDisplayed()
+        rule.onNodeWithText("Find shows").performClick()
+        assertTrue(tapped)
+    }
+
+    @Test fun statusErrorRendersMessage() {
+        show { AppStatus(StatusKind.Error, "Could not load", detail = "Try again") }
+        rule.onNodeWithText("Could not load").assertIsDisplayed()
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)

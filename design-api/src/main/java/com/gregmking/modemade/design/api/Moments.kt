@@ -83,10 +83,63 @@ fun AppRowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modi
 @Composable
 fun appPortraitShape(index: Int = 0): Shape = Modemade.skin.portraitShape(index)
 
+/** The kind of empty page, so each skin can draw a matching picture. */
+enum class EmptyScene { Default, Library, Shows, Queue, Search }
+
+/** Semantic color category for a setting's icon badge; skins that stay monochrome ignore the hue. */
+enum class SettingTone { Accent, Warm, Cool, Green, Neutral }
+
 /** The way a skin plays an empty page: a drawing about its own material, never a stock picture. [mark] is the app's own color, the one its icon has. */
 @Composable
-fun AppEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier = Modifier, mark: Color = Color.Unspecified) =
-    Modemade.skin.EmptyPage(title, detail, action, modifier, mark)
+fun AppEmptyPage(
+    title: String,
+    detail: String,
+    action: LabeledAction?,
+    modifier: Modifier = Modifier,
+    mark: Color = Color.Unspecified,
+    scene: EmptyScene = EmptyScene.Default,
+) = Modemade.skin.EmptyPage(title, detail, action, modifier, mark, scene)
+
+/** A skin-styled badge framing an icon in Settings (tonal circle on Pixel, hairline ring on Nothing). */
+@Composable
+fun AppSettingBadge(tone: SettingTone = SettingTone.Accent, modifier: Modifier = Modifier, content: UiSlot) =
+    Modemade.skin.SettingBadge(tone, modifier, content)
+
+/** A [UiSymbol] inside a skin-styled [AppSettingBadge]. */
+@Composable
+fun AppSettingIcon(symbol: UiSymbol, tone: SettingTone = SettingTone.Accent, modifier: Modifier = Modifier) =
+    AppSettingBadge(tone, modifier) { AppSymbol(symbol) }
+
+/** Branded About header at the top of Settings: app mark, name, summary, version and optional hardware tag. */
+@Composable
+fun AppAboutCard(
+    name: String,
+    version: String,
+    mark: UiSlot,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    tag: String = "",
+) = Modemade.skin.AboutCard(name, version, summary, tag, mark, modifier)
+
+/** Visual theme mode picker (System / Light / Dark) with live skin-native preview tiles. [labels] must match [ThemeMode.entries] order. */
+@Composable
+fun AppThemePreview(
+    mode: ThemeMode,
+    onMode: (ThemeMode) -> Unit,
+    labels: List<String>,
+    modifier: Modifier = Modifier,
+) = Modemade.skin.ThemePreview(mode, onMode, labels, modifier)
+
+/** A skin-native bar or dot-column chart for listening statistics. */
+@Composable
+fun AppStatsChart(
+    values: List<Long>,
+    highlight: Int?,
+    labels: List<String>,
+    description: String,
+    modifier: Modifier = Modifier,
+    height: Dp = 110.dp,
+) = Modemade.skin.StatsChart(values, highlight, labels, description, modifier, height)
 
 /** How loud something is, moving. [level] is read while drawing. Decorative: say what is happening in text. */
 @Composable

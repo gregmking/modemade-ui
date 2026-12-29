@@ -58,6 +58,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -75,6 +76,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.HapticBeat
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
@@ -86,7 +88,6 @@ import com.gregmking.modemade.design.api.defaultHaptics
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.rememberWavePhase
 import com.gregmking.modemade.design.api.titleHash
-import kotlin.math.exp
 
 /** Things rise and settle: a soft start, then the click. */
 internal fun materialHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
@@ -179,74 +180,151 @@ internal fun MaterialLikeButton(liked: Boolean, label: String, onClick: () -> Un
     }
 }
 
-private val CoverColors = listOf(
-    0xFFD9E2FF to 0xFF5B74B3, 0xFFFFD9E2 to 0xFFA85472, 0xFFCDEBD0 to 0xFF437A4E, 0xFFFFE0A8 to 0xFFA87411,
-    0xFFC9E8F4 to 0xFF2F7288, 0xFFE9DDFF to 0xFF7A62B8, 0xFFFFDBC9 to 0xFFB5602F, 0xFFD6E9C2 to 0xFF5F7A33,
-).map { (light, strong) -> Color(light) to Color(strong) }
+private data class CoverTriad(val base: Color, val mid: Color, val strong: Color)
 
-/** One big soft shape in two tones, picked and placed by the title. */
+private val CoverPalettes = listOf(
+    CoverTriad(Color(0xFFDDE5FF), Color(0xFF9AB2F5), Color(0xFF3958A6)),
+    CoverTriad(Color(0xFFFFDCE5), Color(0xFFF39EB8), Color(0xFF9F395C)),
+    CoverTriad(Color(0xFFD2EED8), Color(0xFF7BC893), Color(0xFF1F6B40)),
+    CoverTriad(Color(0xFFFFE4B5), Color(0xFFF4B956), Color(0xFF9A650B)),
+    CoverTriad(Color(0xFFCDEAF5), Color(0xFF6FBCD6), Color(0xFF1E647B)),
+    CoverTriad(Color(0xFFECE0FF), Color(0xFFB398F0), Color(0xFF5D42A6)),
+    CoverTriad(Color(0xFFFFE1D2), Color(0xFFF59D74), Color(0xFFB04319)),
+    CoverTriad(Color(0xFFDCECC8), Color(0xFF9BC26E), Color(0xFF496B23)),
+)
+
+/** Layered Material 3 Expressive 35-shape tonal composition, deterministic from the title. */
 @Composable
 internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
     val hash = remember(title) { titleHash(title).toUInt() }
     val path = remember { Path() }
     Canvas(modifier) {
-        val (light, strong) = CoverColors[(hash % 8u).toInt()]
+        val (base, mid, strong) = CoverPalettes[(hash % 8u).toInt()]
         fun part(shift: Int) = ((hash shr shift) % 16u).toInt() / 15f
         val u = minOf(size.width, size.height) / 100f
-        val center = Offset((30 + part(8) * 40) * u, (34 + part(12) * 36) * u)
-        val turn = part(16) * 1.5f
-        drawRect(light)
+        val cx = (34 + part(8) * 32) * u
+        val cy = (36 + part(12) * 30) * u
+        val turn = part(16) * 1.4f
+        drawRect(base)
         clipRect {
-            fun blob(lobes: Int, depth: Float, radius: Float) {
-                path.reset(); path.lobed(lobes, depth, radius * u, center, turn); drawPath(path, strong)
+            fun blob(lobes: Int, depth: Float, radius: Float, at: Offset, color: Color, angle: Float = turn) {
+                path.reset(); path.lobed(lobes, depth, radius * u, at, angle); drawPath(path, color)
             }
             when (((hash shr 4) % 8u).toInt()) {
-                0 -> blob(12, 0.05f, 52f)
-                1 -> blob(4, 0.15f, 54f)
-                2 -> rotate(if (part(16) > 0.5f) -38f else 32f, Offset(50 * u, 50 * u)) {
-                    drawRoundRect(strong, Offset((-20 + part(8) * 24) * u, (26 + part(12) * 22) * u), Size(116 * u, 54 * u), CornerRadius(27 * u))
+                0 -> {
+                    blob(4, 0.14f, 42f, Offset((24 + part(8) * 18) * u, (24 + part(12) * 18) * u), mid, turn * 0.5f)
+                    blob(12, 0.06f, 36f, Offset(cx + 14 * u, cy + 16 * u), strong)
+                    drawCircle(base, 9 * u, Offset(cx + 14 * u, cy + 16 * u))
                 }
-                3 -> blob(8, 0.1f, 52f)
+                1 -> {
+                    drawCircle(mid, 32 * u, Offset((18 + part(8) * 20) * u, (20 + part(12) * 20) * u))
+                    blob(4, 0.14f, 40f, Offset(cx + 10 * u, cy + 12 * u), strong)
+                    drawRoundRect(strong, Offset((8 + part(8) * 16) * u, (62 + part(12) * 14) * u), Size(44 * u, 20 * u), CornerRadius(10 * u))
+                }
+                2 -> {
+                    drawRoundRect(mid, Offset((6 + part(8) * 16) * u, (8 + part(12) * 12) * u), Size(44 * u, 76 * u), CornerRadius(22 * u))
+                    blob(8, 0.09f, 32f, Offset(cx + 18 * u, cy - 8 * u), strong)
+                    drawCircle(strong, 15 * u, Offset(cx + 18 * u, cy + 28 * u))
+                }
+                3 -> {
+                    blob(9, 0.08f, 44f, Offset(cx, cy), mid)
+                    val y0 = (26 + part(12) * 34) * u
+                    val y1 = (74 - part(12) * 34) * u
+                    drawLine(strong, Offset(10 * u, y0), Offset(90 * u, y1), strokeWidth = 30 * u, cap = StrokeCap.Round)
+                }
                 4 -> {
-                    val left = (8 + part(8) * 18) * u
-                    drawRoundRect(strong, Offset(left, 20 * u), Size(68 * u, 120 * u), CornerRadius(34 * u))
+                    val top = (6 + part(12) * 14) * u
+                    drawArc(mid, 180f, 180f, true, Offset(8 * u, top), Size(84 * u, 84 * u))
+                    drawRect(mid, Offset(8 * u, top + 42 * u), Size(84 * u, 54 * u))
+                    blob(6, 0.10f, 34f, Offset(cx, cy + 16 * u), strong)
                 }
-                5 -> blob(5, 0.12f, 54f)
+                5 -> {
+                    blob(5, 0.11f, 42f, Offset((24 + part(8) * 18) * u, (26 + part(12) * 18) * u), mid)
+                    drawCircle(strong, 34 * u, Offset(cx + 16 * u, cy + 18 * u))
+                    drawCircle(base, 11 * u, Offset(cx + 16 * u, cy + 18 * u))
+                }
                 6 -> {
-                    val top = (40 + part(12) * 20) * u
-                    drawArc(strong, 180f, 180f, true, Offset(-4 * u, top - 54 * u), Size(108 * u, 108 * u))
-                    drawRoundRect(strong, Offset(-4 * u, top + 6 * u), Size(70 * u, 26 * u), CornerRadius(13 * u))
+                    drawLine(mid, Offset((20 + part(8) * 18) * u, -6 * u), Offset((48 + part(12) * 18) * u, 106 * u), strokeWidth = 44 * u, cap = StrokeCap.Round)
+                    blob(12, 0.055f, 32f, Offset(cx + 18 * u, cy + 4 * u), strong)
                 }
-                else -> drawCircle(strong, 36 * u, center, style = Stroke(26 * u))
+                else -> {
+                    blob(8, 0.10f, 40f, Offset(cx + 14 * u, cy - 14 * u), mid)
+                    drawCircle(strong, 28 * u, Offset(cx - 10 * u, cy + 14 * u), style = Stroke(18 * u))
+                    drawCircle(strong, 10 * u, Offset(cx + 22 * u, cy + 24 * u))
+                }
             }
         }
     }
 }
 
-/** The app's wave with nothing to carry yet: a ripple that rises and dies away. */
+/** Contextual Material 3 Expressive 35-shape spot illustration for an empty screen. */
 @Composable
-internal fun MaterialEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) {
-    val color = mark.takeOrElse { MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) }
-    val phase = rememberWavePhase(true)
+internal fun MaterialEmptyPage(
+    title: String,
+    detail: String,
+    action: LabeledAction?,
+    modifier: Modifier,
+    mark: Color,
+    scene: EmptyScene = EmptyScene.Default,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val colors = Modemade.tokens.colors
+    val accent = mark.takeOrElse { scheme.primary }
     val path = remember { Path() }
-    Column(modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.fillMaxWidth().height(150.dp)) {
-            val middle = size.width / 2
-            val spread = 92.dp.toPx()
-            clipRect(top = -size.height) {
-                drawWave(path, -20.dp.toPx(), size.width + 20.dp.toPx(), size.height / 2, color, 20.dp.toPx(), 92.dp.toPx(), phase.floatValue) { x ->
-                    val d = (x - middle) / spread
-                    46.dp.toPx() * exp(-d * d)
+    Column(modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(Modifier.size(220.dp, 154.dp).clearAndSetSemantics {}) {
+            val u = minOf(size.width / 220f, size.height / 154f)
+            when (scene) {
+                EmptyScene.Shows -> {
+                    path.reset(); path.lobed(4, 0.14f, 62f * u, Offset(102f * u, 78f * u), 0.785f)
+                    drawPath(path, scheme.tertiaryContainer)
+                    drawRoundRect(scheme.primaryContainer.copy(alpha = 0.88f), Offset(124f * u, 40f * u), Size(56f * u, 74f * u), CornerRadius(28f * u))
+                    drawArc(accent.copy(alpha = 0.42f), 145f, 250f, false, Offset(66f * u, 34f * u), Size(88f * u, 88f * u), style = Stroke(5.5f * u, cap = StrokeCap.Round))
+                    drawArc(accent, 145f, 250f, false, Offset(80f * u, 48f * u), Size(60f * u, 60f * u), style = Stroke(6.5f * u, cap = StrokeCap.Round))
+                    drawCircle(scheme.primary, 13f * u, Offset(110f * u, 76f * u))
+                    drawRoundRect(scheme.primary, Offset(102f * u, 92f * u), Size(16f * u, 28f * u), CornerRadius(8f * u))
+                }
+                EmptyScene.Queue -> {
+                    rotate(-3f, Offset(110f * u, 38f * u)) {
+                        drawRoundRect(scheme.secondaryContainer, Offset(44f * u, 20f * u), Size(132f * u, 32f * u), CornerRadius(16f * u))
+                    }
+                    drawRoundRect(scheme.primaryContainer, Offset(36f * u, 58f * u), Size(148f * u, 38f * u), CornerRadius(19f * u))
+                    rotate(2.5f, Offset(110f * u, 114f * u)) {
+                        drawRoundRect(scheme.tertiaryContainer, Offset(50f * u, 100f * u), Size(120f * u, 28f * u), CornerRadius(14f * u))
+                    }
+                    drawCircle(accent, 11f * u, Offset(60f * u, 77f * u))
+                    drawRoundRect(scheme.onPrimaryContainer.copy(alpha = 0.55f), Offset(82f * u, 71f * u), Size(72f * u, 5.5f * u), CornerRadius(3f * u))
+                    drawRoundRect(scheme.onPrimaryContainer.copy(alpha = 0.30f), Offset(82f * u, 81f * u), Size(44f * u, 4.5f * u), CornerRadius(2.5f * u))
+                }
+                EmptyScene.Search -> {
+                    drawCircle(scheme.tertiaryContainer, 34f * u, Offset(142f * u, 52f * u))
+                    rotate(-12f, Offset(72f * u, 86f * u)) {
+                        drawRoundRect(scheme.primaryContainer, Offset(40f * u, 54f * u), Size(64f * u, 64f * u), CornerRadius(22f * u))
+                    }
+                    drawCircle(colors.surface, 26f * u, Offset(104f * u, 74f * u))
+                    drawCircle(accent, 26f * u, Offset(104f * u, 74f * u), style = Stroke(7f * u))
+                    drawLine(accent, Offset(123f * u, 93f * u), Offset(148f * u, 118f * u), strokeWidth = 8.5f * u, cap = StrokeCap.Round)
+                }
+                EmptyScene.Library, EmptyScene.Default -> {
+                    path.reset(); path.lobed(12, 0.06f, 56f * u, Offset(92f * u, 76f * u))
+                    drawPath(path, scheme.tertiaryContainer)
+                    rotate(9f, Offset(146f * u, 70f * u)) {
+                        drawRoundRect(scheme.primaryContainer, Offset(112f * u, 24f * u), Size(66f * u, 92f * u), CornerRadius(22f * u))
+                    }
+                    drawCircle(scheme.primary, 34f * u, Offset(96f * u, 78f * u))
+                    drawCircle(colors.page, 11f * u, Offset(96f * u, 78f * u))
+                    drawArc(scheme.onPrimary.copy(alpha = 0.45f), 200f, 75f, false, Offset(75f * u, 57f * u), Size(42f * u, 42f * u), style = Stroke(3.2f * u, cap = StrokeCap.Round))
+                    drawCircle(accent, 8.5f * u, Offset(164f * u, 40f * u))
                 }
             }
         }
-        Column(Modifier.widthIn(max = 480.dp).padding(horizontal = 32.dp).padding(top = 44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 480.dp).padding(horizontal = 32.dp).padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, Modifier.semantics { heading() }, textAlign = TextAlign.Center,
-                style = Modemade.tokens.typography.hero.copy(fontSize = 36.sp, lineHeight = 42.sp))
+                style = Modemade.tokens.typography.hero.copy(fontSize = 34.sp, lineHeight = 40.sp))
             Text(detail, Modifier.padding(top = 12.dp), textAlign = TextAlign.Center, color = Modemade.tokens.colors.secondaryText,
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 25.sp))
             action?.let {
-                Button(it.onClick, Modifier.padding(top = 28.dp).heightIn(min = 60.dp).widthIn(min = 190.dp), enabled = it.enabled) {
+                Button(it.onClick, Modifier.padding(top = 24.dp).heightIn(min = 60.dp).widthIn(min = 190.dp), enabled = it.enabled) {
                     Text(it.label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold))
                 }
             }

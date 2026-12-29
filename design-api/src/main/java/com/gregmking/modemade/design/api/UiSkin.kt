@@ -123,6 +123,7 @@ interface UiSkin {
         modifier: Modifier,
         detail: String?,
         enabled: Boolean,
+        leading: UiSlot? = null,
     )
 
     @Composable
@@ -376,8 +377,23 @@ interface UiSkin {
 
     /** [mark] is the app's own color, for a skin that draws in it. Unspecified where the app gave none. */
     @Composable
-    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) =
+    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color, scene: EmptyScene = EmptyScene.Default) =
         Status(StatusKind.Empty, title, modifier, detail, action)
+
+    @Composable
+    fun SettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) = DefaultSettingBadge(modifier, content)
+
+    @Composable
+    fun AboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
+        DefaultAboutCard(name, version, summary, mark, modifier)
+
+    @Composable
+    fun ThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) =
+        DefaultThemePreview(mode, onMode, labels, modifier)
+
+    @Composable
+    fun StatsChart(values: List<Long>, highlight: Int?, labels: List<String>, description: String, modifier: Modifier, height: Dp) =
+        DefaultStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable
     fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = DefaultLevelMeter(level, active, modifier, height, color)

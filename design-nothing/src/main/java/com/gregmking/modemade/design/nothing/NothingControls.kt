@@ -116,7 +116,7 @@ internal fun NothingButton(label: String, onClick:()->Unit, modifier:Modifier, k
     }
 }
 @Composable
-internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean) {
+internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?=null) {
     val c=Modemade.tokens.colors
     val source=remember { MutableInteractionSource() }
     val focus by source.collectIsFocusedAsState()
@@ -128,7 +128,8 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
         .toggleable(checked,interactionSource=source,indication=null,enabled=enabled,role=Role.Switch){
             haptic(UiHaptic.Select); onCheckedChange(it)
         }.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+        horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        leading?.invoke()
         Column(Modifier.weight(1f)) {
             NothingText(label,tone=if(enabled)TextTone.Content else TextTone.Secondary)
             detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary) }
@@ -221,21 +222,44 @@ internal fun NothingDialog(title:String,message:String,confirmLabel:String,dismi
         }
     }
 }
-/** A small field of dots: all off when there is nothing, one lit when something went wrong, and a band of light crossing it while working. */
+/** A 12×5 dot-matrix status micro-glyph: sweeping band when loading, bold dot-matrix '!' on error, quiet horizon when empty. */
 @Composable
 internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
     val c = Modemade.tokens.colors
     val band = if (kind == StatusKind.Loading) rememberWavePhase(true) else null
-    Canvas(modifier.size(96.dp, 32.dp)) {
-        val pitch = size.width / 12
-        for (row in 0..3) for (col in 0..11) {
-            val center = Offset((col + .5f) * pitch, (row + .5f) * size.height / 4)
-            val lit = when (kind) {
-                StatusKind.Loading -> { val at = (band?.floatValue ?: 0f) * 16f - 2f; abs(col - at) < 1.6f }
-                StatusKind.Error -> row == 1 && col == 6
-                else -> false
+    Canvas(modifier.size(108.dp, 42.dp)) {
+        val cols = 12
+        val rows = 5
+        val pitchX = size.width / cols
+        val pitchY = size.height / rows
+        for (row in 0 until rows) for (col in 0 until cols) {
+            val center = Offset((col + .5f) * pitchX, (row + .5f) * pitchY)
+            when (kind) {
+                StatusKind.Loading -> {
+                    val at = (band?.floatValue ?: 0f) * 16f - 2f
+                    val lit = abs(col - row * 0.45f - at) < 1.6f
+                    drawCircle(if (lit) c.onPage else c.off, (if (lit) 2.5.dp else 1.2.dp).toPx(), center)
+                }
+                StatusKind.Error -> {
+                    val isBang = (col == 5 || col == 6) && (row in 0..2 || row == 4)
+                    val isRail = row == 2 && (col in 1..3 || col in 8..10)
+                    val color = when {
+                        isBang -> c.error
+                        isRail -> c.secondaryText
+                        else -> c.off
+                    }
+                    val radius = when {
+                        isBang -> 2.7.dp
+                        isRail -> 1.7.dp
+                        else -> 1.05.dp
+                    }
+                    drawCircle(color, radius.toPx(), center)
+                }
+                StatusKind.Empty -> {
+                    val horizon = row == 2 && col in 3..8
+                    drawCircle(if (horizon) c.secondaryText else c.off, (if (horizon) 1.8.dp else 1.1.dp).toPx(), center)
+                }
             }
-            drawCircle(if (!lit) c.off else if (kind == StatusKind.Error) c.error else c.onPage, if (lit) 2.6.dp.toPx() else 1.4.dp.toPx(), center)
         }
     }
 }

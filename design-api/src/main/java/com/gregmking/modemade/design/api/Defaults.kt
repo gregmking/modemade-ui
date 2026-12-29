@@ -26,6 +26,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** What a new skin gets until it draws its own: plain, correct, and made only from its tokens. */
@@ -67,6 +73,53 @@ internal fun DefaultScrollIndex(section: String, fraction: () -> Float, dragging
             .offset { IntOffset(0, ((track - 72.dp.toPx()) * fraction()).toInt().coerceAtLeast(0)) }
             .size(72.dp).clip(CircleShape).background(colors.selected), contentAlignment = Alignment.Center) {
             AppStyledText(section, Modemade.tokens.typography.headline, color = colors.onSelected, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+internal fun DefaultSettingBadge(modifier: Modifier, content: UiSlot) {
+    Box(modifier.size(36.dp), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+internal fun DefaultAboutCard(name: String, version: String, summary: String?, mark: UiSlot, modifier: Modifier) {
+    AppSurface(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { mark() }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                AppText(name, role = TextRole.Title)
+                summary?.let { AppText(it, role = TextRole.Supporting, tone = TextTone.Secondary) }
+            }
+            AppText(version, role = TextRole.Numeric, tone = TextTone.Secondary)
+        }
+    }
+}
+
+@Composable
+internal fun DefaultThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) {
+    AppChoice(labels.map { Choice(it) }, mode.ordinal.coerceIn(0, (labels.size - 1).coerceAtLeast(0)), { onMode(ThemeMode.entries[it]) }, modifier)
+}
+
+@Composable
+internal fun DefaultStatsChart(values: List<Long>, highlight: Int?, labels: List<String>, description: String, modifier: Modifier, height: Dp) {
+    val max = values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
+    val colors = Modemade.tokens.colors
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
+            val count = values.size.coerceAtLeast(1)
+            val pitch = size.width / count
+            val barWidth = (pitch * 0.64f).coerceAtLeast(2f)
+            values.forEachIndexed { i, v ->
+                val idx = if (rtl) count - 1 - i else i
+                val h = if (v > 0L) (size.height * v / max).coerceAtLeast(4.dp.toPx()) else 2.dp.toPx()
+                drawRoundRect(if (i == highlight && v > 0L) colors.accent else colors.outline,
+                    Offset(idx * pitch + (pitch - barWidth) / 2f, size.height - h), Size(barWidth, h), CornerRadius(barWidth / 2f))
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            labels.forEach { AppText(it, role = TextRole.Caption, tone = TextTone.Secondary, maxLines = 1) }
         }
     }
 }

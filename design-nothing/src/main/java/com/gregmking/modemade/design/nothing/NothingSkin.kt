@@ -40,7 +40,15 @@ object NothingSkin:UiSkin {
     @Composable override fun LikeButton(liked:Boolean,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean)=NothingLikeButton(liked,label,onClick,modifier,enabled)
     @Composable override fun PlayButton(playing:Boolean,label:String,onToggle:()->Unit,modifier:Modifier,enabled:Boolean,icon:Dp)=NothingPlay(playing,label,onToggle,modifier,enabled,icon)
     @Composable override fun MadeUpCover(title:String,modifier:Modifier)=NothingMadeUpCover(title,modifier)
-    @Composable override fun EmptyPage(title:String,detail:String,action:LabeledAction?,modifier:Modifier,mark:Color)=NothingEmptyPage(title,detail,action,modifier)
+    @Composable override fun EmptyPage(title:String,detail:String,action:LabeledAction?,modifier:Modifier,mark:Color,scene:EmptyScene)=
+        NothingEmptyPage(title,detail,action,modifier,scene)
+    @Composable override fun SettingBadge(tone:SettingTone,modifier:Modifier,content:UiSlot)=NothingSettingBadge(modifier,content)
+    @Composable override fun AboutCard(name:String,version:String,summary:String?,tag:String,mark:UiSlot,modifier:Modifier)=
+        NothingAboutCard(name,version,summary,tag,mark,modifier)
+    @Composable override fun ThemePreview(mode:ThemeMode,onMode:(ThemeMode)->Unit,labels:List<String>,modifier:Modifier)=
+        NothingThemePreview(mode,onMode,labels,modifier)
+    @Composable override fun StatsChart(values:List<Long>,highlight:Int?,labels:List<String>,description:String,modifier:Modifier,height:Dp)=
+        NothingStatsChart(values,highlight,labels,description,modifier,height)
     @Composable override fun LevelMeter(level:()->Float,active:Boolean,modifier:Modifier,height:Dp,color:Color)=NothingLevelMeter(level,active,modifier,height,color)
     @Composable override fun ScrollIndex(section:String,letters:List<String>,fraction:()->Float,dragging:Boolean,modifier:Modifier)=
         NothingScrollIndex(section,letters,fraction,dragging,modifier)
@@ -61,8 +69,8 @@ object NothingSkin:UiSkin {
     }
     @Composable override fun Text(text:String,modifier:Modifier,role:TextRole,tone:TextTone,maxLines:Int)=NothingText(text,modifier,role,tone,maxLines)
     @Composable override fun Button(label:String,onClick:()->Unit,modifier:Modifier,kind:ButtonKind,enabled:Boolean)=NothingButton(label,onClick,modifier,kind,enabled)
-    @Composable override fun Toggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean)=
-        NothingToggle(label,checked,onCheckedChange,modifier,detail,enabled)
+    @Composable override fun Toggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?)=
+        NothingToggle(label,checked,onCheckedChange,modifier,detail,enabled,leading)
     @Composable override fun ListRow(title:String,modifier:Modifier,subtitle:String?,leading:UiSlot?,trailing:UiSlot?,selected:Boolean?,
         stateDescription:String?,enabled:Boolean,onClick:(()->Unit)?,onLongClick:(()->Unit)?,groupPosition:GroupPosition,artwork:UiSlot?,
         artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,current:Boolean,playing:Boolean,liked:Boolean,
