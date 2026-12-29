@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -86,6 +87,15 @@ private fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit, ena
         }) { MaterialSymbol(if (it) UiSymbol.Pause else UiSymbol.Play, modifier = Modifier.size(icon)) }
     }
 }
+
+/** The play button by itself: square while playing, round when stopped. */
+@Composable
+internal fun MaterialPlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier, enabled: Boolean, icon: Dp) =
+    BoxWithConstraints(modifier) {
+        val height = if (constraints.hasBoundedHeight) maxHeight else 64.dp
+        PlayButton(playing, label, onToggle, enabled, remember { MutableInteractionSource() }, round = height / 2, square = height * 0.375f, icon = icon,
+            container = MaterialTheme.colorScheme.primary, content = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxSize())
+    }
 
 /** A filled piece of the skin's controls. It keeps its look when disabled, only fainter. */
 @Composable

@@ -131,6 +131,10 @@ object MaterialSkin : UiSkin {
         MaterialLikeButton(liked, label, onClick, modifier, enabled)
 
     @Composable
+    override fun PlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier, enabled: Boolean, icon: Dp) =
+        MaterialPlayButton(playing, label, onToggle, modifier, enabled, icon)
+
+    @Composable
     override fun MadeUpCover(title: String, modifier: Modifier) = MaterialMadeUpCover(title, modifier)
 
     @Composable

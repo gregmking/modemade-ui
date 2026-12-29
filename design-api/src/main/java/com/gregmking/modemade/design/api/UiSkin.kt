@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.animation.ContentTransform
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -332,6 +333,10 @@ interface UiSkin {
     @Composable
     fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =
         IconButton(if (liked) UiSymbol.LikeFilled else UiSymbol.Like, label, onClick, modifier, enabled, liked, false, Modifier)
+
+    @Composable
+    fun PlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier, enabled: Boolean, icon: Dp) =
+        IconButton(if (playing) UiSymbol.Pause else UiSymbol.Play, label, onToggle, modifier, enabled, null, true, Modifier.size(icon))
 
     @Composable
     fun MadeUpCover(title: String, modifier: Modifier) = DefaultMadeUpCover(title, modifier)

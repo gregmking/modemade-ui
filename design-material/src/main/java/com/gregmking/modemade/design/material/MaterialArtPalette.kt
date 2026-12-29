@@ -7,6 +7,7 @@ import androidx.core.graphics.scale
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.dynamiccolor.MaterialDynamicColors
 import com.materialkolor.hct.Hct
+import com.materialkolor.palettes.TonalPalette
 import com.materialkolor.quantize.QuantizerCelebi
 import com.materialkolor.scheme.SchemeContent
 import com.materialkolor.score.Score
@@ -46,26 +47,33 @@ object MaterialArtPalette {
         val s = SchemeContent(Hct.fromInt(seed), dark, 0.0, ColorSpec.SpecVersion.SPEC_2025)
         val c = MaterialDynamicColors()
         fun role(color: com.materialkolor.dynamiccolor.DynamicColor) = Color(color.getArgb(s))
+        // The page is a wash of the cover's color, and what sits on it is a light tint of the same,
+        // so the one strong color on the page is the button that plays.
+        val hct = Hct.fromInt(seed)
+        val wash = TonalPalette.fromHueAndChroma(hct.hue, hct.chroma.coerceAtMost(14.0))
+        val quiet = TonalPalette.fromHueAndChroma(hct.hue, hct.chroma.coerceAtMost(26.0))
+        val tint = TonalPalette.fromHueAndChroma(hct.hue, hct.chroma.coerceAtMost(48.0))
+        fun TonalPalette.at(light: Int, night: Int) = Color(tone(if (dark) night else light))
         return ColorScheme(
             primary = role(c.primary), onPrimary = role(c.onPrimary),
-            primaryContainer = role(c.primaryContainer), onPrimaryContainer = role(c.onPrimaryContainer),
+            primaryContainer = tint.at(83, 28), onPrimaryContainer = tint.at(10, 90),
             inversePrimary = role(c.inversePrimary),
             secondary = role(c.secondary), onSecondary = role(c.onSecondary),
-            secondaryContainer = role(c.secondaryContainer), onSecondaryContainer = role(c.onSecondaryContainer),
+            secondaryContainer = tint.at(83, 28), onSecondaryContainer = tint.at(10, 90),
             tertiary = role(c.tertiary), onTertiary = role(c.onTertiary),
             tertiaryContainer = role(c.tertiaryContainer), onTertiaryContainer = role(c.onTertiaryContainer),
-            background = role(c.background), onBackground = role(c.onBackground),
-            surface = role(c.surface), onSurface = role(c.onSurface),
-            surfaceVariant = role(c.surfaceVariant), onSurfaceVariant = role(c.onSurfaceVariant),
+            background = wash.at(94, 8), onBackground = wash.at(10, 95),
+            surface = wash.at(94, 8), onSurface = wash.at(10, 95),
+            surfaceVariant = wash.at(88, 26), onSurfaceVariant = quiet.at(32, 82),
             surfaceTint = role(c.surfaceTint),
             inverseSurface = role(c.inverseSurface), inverseOnSurface = role(c.inverseOnSurface),
             error = role(c.error), onError = role(c.onError),
             errorContainer = role(c.errorContainer), onErrorContainer = role(c.onErrorContainer),
-            outline = role(c.outline), outlineVariant = role(c.outlineVariant), scrim = role(c.scrim),
-            surfaceBright = role(c.surfaceBright), surfaceDim = role(c.surfaceDim),
-            surfaceContainer = role(c.surfaceContainer), surfaceContainerHigh = role(c.surfaceContainerHigh),
-            surfaceContainerHighest = role(c.surfaceContainerHighest), surfaceContainerLow = role(c.surfaceContainerLow),
-            surfaceContainerLowest = role(c.surfaceContainerLowest),
+            outline = quiet.at(48, 62), outlineVariant = quiet.at(78, 34), scrim = role(c.scrim),
+            surfaceBright = wash.at(98, 24), surfaceDim = wash.at(86, 8),
+            surfaceContainer = wash.at(92, 14), surfaceContainerHigh = wash.at(90, 18),
+            surfaceContainerHighest = wash.at(88, 22), surfaceContainerLow = wash.at(94, 11),
+            surfaceContainerLowest = wash.at(98, 5),
             primaryFixed = role(c.primaryFixed), primaryFixedDim = role(c.primaryFixedDim),
             onPrimaryFixed = role(c.onPrimaryFixed), onPrimaryFixedVariant = role(c.onPrimaryFixedVariant),
             secondaryFixed = role(c.secondaryFixed), secondaryFixedDim = role(c.secondaryFixedDim),
