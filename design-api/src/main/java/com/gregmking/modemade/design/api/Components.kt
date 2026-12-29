@@ -159,7 +159,9 @@ fun AppSeekBar(
     chapters: List<SeekChapter> = emptyList(),
     /** Needed with [chapters], for a skin that measures minutes. */
     durationMs: Long = 0L,
-) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters, durationMs)
+    /** The smallest form, for a page where something else has the room. */
+    compact: Boolean = false,
+) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters, durationMs, compact)
 
 @Composable
 fun AppSegmented(

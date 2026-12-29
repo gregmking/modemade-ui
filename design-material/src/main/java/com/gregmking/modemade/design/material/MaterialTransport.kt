@@ -130,17 +130,18 @@ internal fun MaterialTransport(playing: Boolean, toggleLabel: String, onToggle: 
                 Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     before?.let {
                         val share by share(0, 1f)
-                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[0], RoundedCornerShape(40.dp),
+                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[0], RoundedCornerShape(36.dp),
                             scheme.primaryContainer, scheme.onPrimaryContainer, Modifier.weight(share.coerceAtLeast(0.2f)).fillMaxHeight()) {
                             it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Previous, modifier = Modifier.size(34.dp))
                         }
                     }
-                    val share by share(1, if (before == null && after == null) 1f else 2.1f)
+                    // Skipping by seconds has a sign and a number to fit, so it gets more of the row.
+                    val share by share(1, when { before == null && after == null -> 1f; before?.icon != null -> 1.7f; else -> 2.1f })
                     PlayButton(playing, toggleLabel, onToggle, enabled, interactions[1], round = height / 2, square = height / 3, icon = 50.dp,
                         container = scheme.primary, content = scheme.onPrimary, modifier = Modifier.weight(share.coerceAtLeast(0.2f)).fillMaxHeight())
                     after?.let {
                         val next by share(2, 1f)
-                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[2], RoundedCornerShape(40.dp),
+                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[2], RoundedCornerShape(36.dp),
                             scheme.primaryContainer, scheme.onPrimaryContainer, Modifier.weight(next.coerceAtLeast(0.2f)).fillMaxHeight()) {
                             it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Next, modifier = Modifier.size(34.dp))
                         }

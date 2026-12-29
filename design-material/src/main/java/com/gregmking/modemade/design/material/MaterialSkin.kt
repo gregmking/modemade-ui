@@ -136,7 +136,7 @@ object MaterialSkin : UiSkin {
     override fun PlayerActions(actions: List<PlayerAction>, modifier: Modifier) = MaterialPlayerActions(actions, modifier)
 
     @Composable
-    override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier) = MaterialIconGroup(actions, modifier)
+    override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) = MaterialIconGroup(actions, modifier, tinted)
 
     @Composable
     override fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =
@@ -386,7 +386,7 @@ object MaterialSkin : UiSkin {
     override fun SeekBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
         enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
         interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?,
-        levels: SoundLevels?, chapters: List<SeekChapter>, durationMs: Long) {
+        levels: SoundLevels?, chapters: List<SeekChapter>, durationMs: Long, compact: Boolean) {
         MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters)
     }
 

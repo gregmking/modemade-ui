@@ -45,11 +45,11 @@ internal fun NothingSymbol(
         UiSymbol.LikeFilled -> R.drawable.modemade_n_heart_filled
         UiSymbol.Repeat -> R.drawable.modemade_n_repeat
         UiSymbol.RepeatOne -> R.drawable.modemade_n_repeat_1
-        UiSymbol.Queue -> R.drawable.modemade_n_list_ordered
+        UiSymbol.Queue, UiSymbol.UpNext -> R.drawable.modemade_n_list_ordered
         UiSymbol.Output -> R.drawable.modemade_n_speaker
         UiSymbol.Timer -> R.drawable.modemade_n_moon_star
         UiSymbol.Down -> R.drawable.modemade_n_chevron_down
-        UiSymbol.Lyrics -> R.drawable.modemade_n_text_quote
+        UiSymbol.Lyrics, UiSymbol.Transcript -> R.drawable.modemade_n_text_quote
         UiSymbol.Download -> R.drawable.modemade_n_download
         UiSymbol.Downloaded -> R.drawable.modemade_n_circle_check
         UiSymbol.Bookmark -> R.drawable.modemade_n_bookmark

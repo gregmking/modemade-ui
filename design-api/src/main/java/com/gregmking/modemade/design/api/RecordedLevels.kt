@@ -122,3 +122,46 @@ fun rememberSoundLevels(recorded: RecordedLevels?, position: () -> Long, duratio
         }
     }
 }
+
+/**
+ * The levels of what played lately, by the app's own name for each piece. Measured from the samples the
+ * app is already decoding: no microphone, no extra decoding, and nothing is saved.
+ */
+class LevelStore(private val kept: Int = 6) {
+    private val pieces = object : LinkedHashMap<String, RecordedLevels>(8, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RecordedLevels>) = size > kept
+    }
+
+    /** The levels for [id], made the first time it's asked for. */
+    @Synchronized fun of(id: String): RecordedLevels = pieces.getOrPut(id) { RecordedLevels() }
+
+    @Synchronized fun clear() = pieces.clear()
+}
+
+/** Turns samples into [RecordedLevels] steps. Used only by the thread that plays the audio. */
+class LevelTap {
+    private var into: RecordedLevels? = null
+    private var framesPerStep = 0
+    private var stepMs = 0L
+    private var frames = 0
+    private var power = 0.0
+
+    /** Playback starts, or restarts after a seek, at [positionUs] in the piece. */
+    fun start(levels: RecordedLevels?, positionUs: Long, sampleRate: Int) {
+        into = levels
+        framesPerStep = (sampleRate * RecordedLevels.STEP_MS / 1000L).toInt().coerceAtLeast(1)
+        stepMs = positionUs / 1000L
+        frames = 0
+        power = 0.0
+    }
+
+    /** One frame's mean square across its channels. */
+    fun frame(square: Float) {
+        power += square
+        if (++frames < framesPerStep) return
+        into?.add(stepMs, (power / frames).toFloat())
+        stepMs += RecordedLevels.STEP_MS
+        frames = 0
+        power = 0.0
+    }
+}

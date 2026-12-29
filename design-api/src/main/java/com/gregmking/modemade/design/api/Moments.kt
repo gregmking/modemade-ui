@@ -61,9 +61,12 @@ fun AppLikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: 
 fun AppPlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: Dp = 24.dp) =
     Modemade.skin.PlayButton(playing, label, onToggle, modifier, enabled, icon)
 
-/** Two or three icon buttons joined into one piece, for the top of a player or page. */
+/**
+ * Two or three icon buttons joined into one piece, for the top of a player or page. [tinted] is for a page
+ * in a cover's colors, where they take its tint; without it they stand out from a picture behind them.
+ */
 @Composable
-fun AppIconGroup(actions: List<PlayerAction>, modifier: Modifier = Modifier) = Modemade.skin.IconGroup(actions, modifier)
+fun AppIconGroup(actions: List<PlayerAction>, modifier: Modifier = Modifier, tinted: Boolean = false) = Modemade.skin.IconGroup(actions, modifier, tinted)
 
 /**
  * A cover for something that has none, drawn from [title] alone: the same title always gets the
