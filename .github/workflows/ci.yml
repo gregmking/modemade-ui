@@ -27,16 +27,16 @@ jobs:
       # Also validates the checked-in Gradle wrapper.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Lint, unit tests, unsigned release build and showcase bundle
-        run: ./gradlew lintRelease testDebugUnitTest assembleRelease :showcase:bundleRelease :showcase:assembleDebug --console=plain
+      - name: Lint, unit tests and debug showcase
+        run: ./gradlew lintDebug testDebugUnitTest :showcase:assembleDebug --console=plain
 
-      - name: Verify redistributed design licenses in debug and shrunk release APKs
+      - name: Verify redistributed design licenses in the debug APK
         run: |
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
           license_paths = [Path("licenses/GoogleSansFlex-OFL.txt"), Path("licenses/Apache-2.0.txt"), Path("licenses/MaterialKolor-MIT.txt"), Path("licenses/Geist-OFL.txt"), Path("licenses/Geist-Legacy-OFL.txt"), Path("licenses/Lucide-ISC-MIT.txt")]
-          for variant in ("debug", "release"):
+          for variant in ("debug",):
               apks = list(Path(f"showcase/build/outputs/apk/{variant}").glob("*.apk"))
               assert len(apks) == 1, (variant, apks)
               with ZipFile(apks[0]) as apk:

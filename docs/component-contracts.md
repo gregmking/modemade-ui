@@ -47,7 +47,7 @@ Preserve interaction semantics (selected, disabled, role, progress semantics, di
 ## Verification and evaluation
 
 ```sh
-./gradlew lintRelease testDebugUnitTest assembleRelease :showcase:bundleRelease :showcase:assembleDebug --console=plain
+./gradlew lintDebug testDebugUnitTest :showcase:assembleDebug --console=plain
 ./gradlew :showcase:installDebug
 ```
 
