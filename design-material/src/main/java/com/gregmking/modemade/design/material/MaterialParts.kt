@@ -85,6 +85,9 @@ val quietContainer: Color @Composable get() {
     return if (abs(scheme.primary.luminance() - full.luminance()) < 0.2f) lerp(Modemade.tokens.colors.page, full, 0.35f) else full
 }
 
+/** The color of words on [quietContainer], whichever of the two it is. */
+val onQuietContainer: Color @Composable get() = MaterialTheme.colorScheme.let { if (quietContainer == it.primaryContainer) it.onPrimaryContainer else it.onSurface }
+
 /** The page behind the player: the app's own, with some of the cover's color in it. */
 val playerPage: Color @Composable get() = lerp(Modemade.tokens.colors.page, quietContainer, 0.4f)
 
