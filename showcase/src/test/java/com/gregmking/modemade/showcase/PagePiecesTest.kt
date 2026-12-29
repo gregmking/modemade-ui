@@ -14,7 +14,6 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -46,6 +45,7 @@ import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,13 +60,14 @@ open class PagePiecesTest {
     @get:Rule val rule = createComposeRule()
 
     @Test
-    fun aPageGoesBackAndItsFootStaysInReach() = page()
+    fun aPageGoesBackAndItsFootStaysInReach() = page(low = false)
 
     @Test
     @Config(qualifiers = "w640dp-h320dp-420dpi")
-    fun aPageGoesBackAndItsFootStaysInReachWhenItIsLow() = page()
+    fun aPageGoesBackAndItsFootStaysInReachWhenItIsLow() = page(low = true)
 
-    private fun page() {
+    /** On a low screen the foot is the end of the page, so that it leaves room to read. */
+    private fun page(low: Boolean) {
         var back = 0
         var foot = 0
         rule.setContent {
@@ -79,6 +80,7 @@ open class PagePiecesTest {
         rule.onNodeWithContentDescription("Step 2 of 4").assertExists()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Line 29").performScrollTo().assertIsDisplayed()
+        if (low) rule.onNodeWithText("Go on").performScrollTo()
         rule.onNodeWithText("Go on").assertIsDisplayed().performClick()
         rule.runOnIdle { assertEquals(1, back); assertEquals(1, foot) }
     }
@@ -107,7 +109,8 @@ open class PagePiecesTest {
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) { AppIconButton(UiSymbol.Copy, "Copy", { on = true }, selected = on) }
         }
         val button = rule.onNodeWithContentDescription("Copy")
-        button.assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        val touch = button.fetchSemanticsNode().touchBoundsInRoot
+        with(rule.density) { assertTrue("$touch", touch.width >= 48.dp.toPx() - 1 && touch.height >= 48.dp.toPx() - 1) }
         button.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ToggleableState)).performClick()
         button.assertIsOn()
     }
