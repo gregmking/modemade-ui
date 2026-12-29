@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -270,10 +271,5 @@ internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,mod
     }
 }
 @Composable
-internal fun NothingSteps(step:Int,count:Int,modifier:Modifier) {
-    val c=Modemade.tokens.colors
-    Row(modifier,Arrangement.spacedBy(7.dp),Alignment.CenterVertically) {
-        repeat(count){Box(Modifier.size(7.dp).background(if(it==step-1)c.now else if(it<step)c.onPage else c.outline,CircleShape))}
-        NothingText("$step/$count",Modifier.padding(start=6.dp),TextRole.Numeric,TextTone.Secondary)
-    }
-}
+internal fun NothingSteps(step:Int,count:Int,modifier:Modifier)=
+    NothingText(stringResource(R.string.modemade_step,step,count),modifier,TextRole.Numeric)

@@ -1,5 +1,11 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.ui.graphics.takeOrElse
+import kotlin.math.sin
+import kotlin.math.abs
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -60,7 +66,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -251,20 +256,31 @@ internal fun MaterialEmptyPage(title: String, detail: String, action: LabeledAct
     }
 }
 
-/** A wave as tall as the sound is right now. */
+/** A wave as tall as the sound is right now. In silence it only ripples. */
 @Composable
-internal fun MaterialLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) {
-    val color = LocalContentColor.current
+internal fun MaterialLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, ink: Color) {
+    val color = ink.takeOrElse { LocalContentColor.current }
     val phase = rememberWavePhase(active)
     val amount = animateFloatAsState(if (active) 1f else 0f, MaterialMotion.color(), label = "meter")
+    val latest by rememberUpdatedState(level)
+    // Sound is measured a few times a second. The wave follows it on every frame.
+    val shown = remember { mutableFloatStateOf(level().coerceIn(0f, 1f)) }
+    LaunchedEffect(active) {
+        var before = withFrameNanos { it }
+        while (active) withFrameNanos { now ->
+            val passed = ((now - before) / 1e9f).coerceIn(0f, 0.05f)
+            before = now
+            shown.floatValue += (latest().coerceIn(0f, 1f) - shown.floatValue) * (passed * 12)
+        }
+    }
     val path = remember { Path() }
     Canvas(modifier.fillMaxWidth().height(height)) {
-        val stroke = (size.height * 0.16f).coerceIn(4.dp.toPx(), 12.dp.toPx())
-        val reach = (size.height - stroke) / 2
-        drawWave(path, stroke / 2, size.width - stroke / 2, size.height / 2, color, stroke, stroke * 4.4f, phase.floatValue) { x ->
-            // Tallest in the middle, so it reads as a voice and not as a line.
-            val d = (x - size.width / 2) / (size.width * 0.34f)
-            amount.value * reach * (0.12f + 0.88f * level().coerceIn(0f, 1f)) * (0.35f + 0.65f * exp(-d * d))
+        val stroke = (size.height * 0.16f).coerceIn(4.dp.toPx(), 16.dp.toPx())
+        val reach = (size.height - stroke) / 2 * 0.62f
+        val swell = 47.dp.toPx()
+        drawWave(path, stroke / 2, size.width - stroke / 2, size.height / 2, color, stroke, stroke * 3.65f, phase.floatValue) { x ->
+            // Uneven, and never the same twice, so it reads as a voice and not as a pattern.
+            amount.value * reach * (0.08f + 0.92f * shown.floatValue) * (0.45f + 0.55f * abs(sin(x / swell + phase.floatValue * 0.7f)))
         }
     }
 }

@@ -1,5 +1,12 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -32,11 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -62,7 +67,6 @@ import com.gregmking.modemade.design.api.defaultHaptics
 import com.gregmking.modemade.design.api.titleHash
 import com.gregmking.modemade.design.api.titleInitials
 import kotlin.math.abs
-import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -192,24 +196,39 @@ internal fun NothingEmptyPage(title: String, detail: String, action: LabeledActi
     }
 }
 
-/** Columns of dots, tallest in the middle, as high as the sound. The top of the tallest is now. */
+/** What was heard, a column of dots at a time, up to the red one: now. In silence only the middle row is lit. */
 @Composable
-internal fun NothingLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) {
+internal fun NothingLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) {
     val c = Modemade.tokens.colors
-    val ink = LocalNothingInk.current
+    val ink = color.takeOrElse { LocalNothingInk.current }
+    val latest by rememberUpdatedState(level)
+    val heard = remember { FloatArray(96) }
+    val beat = remember { mutableIntStateOf(0) }
+    LaunchedEffect(active) {
+        while (active) {
+            heard.copyInto(heard, 0, 1)
+            heard[heard.lastIndex] = latest().coerceIn(0f, 1f)
+            beat.intValue++
+            delay(110)
+        }
+    }
     Canvas(modifier.fillMaxWidth().height(height)) {
-        val pitch = (size.height / 9).coerceIn(4.dp.toPx(), 12.dp.toPx())
-        val rows = floor(size.height / pitch).toInt().coerceAtLeast(1).let { if (it % 2 == 0) it - 1 else it }.coerceAtLeast(1)
-        val columns = floor(size.width / pitch).toInt().coerceAtLeast(1).let { if (it % 2 == 0) it - 1 else it }.coerceAtLeast(1)
-        val loud = if (active) level().coerceIn(0f, 1f) else 0f
-        val middle = rows / 2
+        beat.intValue
+        val pitch = (if (size.height < 100.dp.toPx()) 9.dp else 12.6.dp).toPx().coerceAtMost(size.height / 3)
+        val columns = floor(size.width / pitch + 0.01f).toInt().coerceAtLeast(1)
+        val middle = ((floor(size.height / pitch + 0.01f).toInt().coerceAtLeast(1)) - 1) / 2
+        val now = if (active) columns - 4 else Int.MAX_VALUE
+        val left = (size.width - columns * pitch) / 2
         for (column in 0 until columns) {
-            val d = (column - columns / 2) / (columns * .3f)
-            val reach = if (!active) -1 else (loud * exp(-d * d) * middle).roundToInt()
-            for (row in 0 until rows) {
-                val lit = abs(row - middle) <= reach
-                drawCircle(if (lit) ink else c.off, pitch * (if (lit) .36f else .16f),
-                    Offset(size.width / 2 + (column - columns / 2) * pitch, size.height / 2 + (row - middle) * pitch))
+            val behind = if (active) now - 1 - column else 0
+            val reach = if (active && behind >= 0) (heard.getOrElse(heard.lastIndex - behind) { 0f } * middle).roundToInt() else 0
+            for (row in -middle..middle) {
+                val dot = when {
+                    column == now -> c.now
+                    column < now && abs(row) <= reach -> ink
+                    else -> c.off
+                }
+                drawCircle(dot, pitch * .325f, Offset(left + (column + .5f) * pitch, size.height / 2 + row * pitch))
             }
         }
     }

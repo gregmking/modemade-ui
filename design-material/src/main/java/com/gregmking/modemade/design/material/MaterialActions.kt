@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -87,6 +88,31 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
 private fun ActionContent(action: LabeledAction) {
     action.icon?.let { it(); Spacer(Modifier.width(8.dp)) }
     Text(action.label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight(720)))
+}
+
+/** Two or three short choices that decide something for the whole page, across its width. Any more, or large text, and it is a [MaterialChoice]. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MaterialSegmented(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
+    if (labels.size > 3 || LocalDensity.current.fontScale >= 1.3f) return MaterialChoice(labels.map { Choice(it) }, selectedIndex, onSelect, modifier)
+    val haptic = rememberUiHaptics()
+    val scheme = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        labels.forEachIndexed { index, label ->
+            val checked = index == selectedIndex
+            ToggleButton(
+                checked = checked, onCheckedChange = { if (!checked) { haptic(UiHaptic.Select); onSelect(index) } },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                colors = ToggleButtonDefaults.colors(containerColor = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics { role = Role.RadioButton; selected = checked },
+            ) { Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 2, textAlign = TextAlign.Center) }
+        }
+    }
 }
 
 /** Native connected toggle group, with wrapped stand-alone choices for large text. */
