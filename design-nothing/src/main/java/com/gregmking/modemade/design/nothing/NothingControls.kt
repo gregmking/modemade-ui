@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.ui.draw.alpha
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.*
@@ -232,5 +233,34 @@ internal fun NothingStatus(kind:StatusKind,title:String,modifier:Modifier,detail
         detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,align=TextAlign.Center) }
         if(kind==StatusKind.Loading) Box(Modifier.fillMaxWidth().height(4.dp).semantics { progressBarRangeInfo=ProgressBarRangeInfo.Indeterminate }.background(c.outline,CircleShape))
         action?.let { NothingButton(it.label,it.onClick,Modifier,ButtonKind.Secondary,it.enabled) }
+    }
+}
+/** Round, on a quiet background. One that is on also has a red dot, so color isn't the only sign. */
+@Composable
+internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean,
+    selected:Boolean?,filled:Boolean,symbolModifier:Modifier) {
+    val c=Modemade.tokens.colors
+    val haptic=rememberUiHaptics()
+    val fill=if(filled||selected==true)c.raised else c.surface
+    val source=remember{MutableInteractionSource()}
+    val focus by source.collectIsFocusedAsState()
+    val pressed by source.collectIsPressedAsState()
+    val act={haptic(UiHaptic.Select);onClick()}
+    val action=if(selected!=null)Modifier.toggleable(selected,source,null,enabled=enabled,role=Role.Checkbox,onValueChange={act()})
+        else Modifier.clickable(source,null,enabled=enabled,role=Role.Button,onClick=act)
+    Box(modifier.size(48.dp).alpha(if(enabled)1f else .38f).clip(CircleShape).background(fill)
+        .then(if(pressed)Modifier.background(c.onRaised.copy(alpha=.12f))else Modifier)
+        .then(if(focus)Modifier.border(2.dp,c.onRaised,CircleShape)else Modifier)
+        .semantics{contentDescription=label}.then(action),contentAlignment=Alignment.Center) {
+        NothingSymbol(symbol,null,symbolModifier.size(22.dp),c.onRaised)
+        if(selected==true)Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(6.dp).background(c.accent,CircleShape))
+    }
+}
+@Composable
+internal fun NothingSteps(step:Int,count:Int,modifier:Modifier) {
+    val c=Modemade.tokens.colors
+    Row(modifier,Arrangement.spacedBy(7.dp),Alignment.CenterVertically) {
+        repeat(count){Box(Modifier.size(7.dp).background(if(it==step-1)c.accent else if(it<step)c.onPage else c.outline,CircleShape))}
+        NothingText("$step/$count",Modifier.padding(start=6.dp),TextRole.Numeric,TextTone.Secondary)
     }
 }

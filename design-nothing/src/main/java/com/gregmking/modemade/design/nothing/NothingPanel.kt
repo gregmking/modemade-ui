@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -126,7 +127,8 @@ internal fun NothingPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: D
 /** A labelled field on a quiet fill; focus and errors change its edge, not only its color. */
 @Composable
 internal fun NothingTextField(state: TextFieldState, label: String, modifier: Modifier, secret: Boolean, error: String?,
-    keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean) {
+    keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean,
+    placeholder: String?, minLines: Int, maxLines: Int, showLabel: Boolean) {
     val c = Modemade.tokens.colors
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -140,14 +142,17 @@ internal fun NothingTextField(state: TextFieldState, label: String, modifier: Mo
     val box = TextFieldDecorator { inner ->
         Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(c.raised)
             .border(if (focused || error != null) 2.dp else 1.dp, when { error != null -> c.error; focused -> c.onRaised; else -> c.outline }, shape)
-            .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) { inner() }
+            .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = if (minLines > 1) Alignment.TopStart else Alignment.CenterStart) {
+            if (placeholder != null && state.text.isEmpty()) NothingText(placeholder, tone = TextTone.Secondary)
+            inner()
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        NothingText(label, role = TextRole.Label, tone = TextTone.Secondary)
-        if (secret) BasicSecureTextField(state = state, modifier = field, enabled = enabled, textStyle = style, keyboardOptions = keyboardOptions,
+        if (showLabel) NothingText(label, role = TextRole.Label, tone = TextTone.Secondary)
+        if (secret) BasicSecureTextField(state = state, textObfuscationMode = TextObfuscationMode.Hidden, modifier = field, enabled = enabled, textStyle = style, keyboardOptions = keyboardOptions,
             onKeyboardAction = action, interactionSource = source, cursorBrush = SolidColor(c.accent), decorator = box)
         else BasicTextField(state = state, modifier = field, enabled = enabled, textStyle = style, keyboardOptions = keyboardOptions,
-            onKeyboardAction = action, lineLimits = TextFieldLineLimits.SingleLine, interactionSource = source,
+            onKeyboardAction = action, lineLimits = if (maxLines <= 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minLines, maxLines), interactionSource = source,
             cursorBrush = SolidColor(c.accent), decorator = box)
         error?.let { NothingText(it, role = TextRole.Supporting, tone = TextTone.Error) }
     }

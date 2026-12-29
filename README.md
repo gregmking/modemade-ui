@@ -1,6 +1,6 @@
 # Modemade UI
 
-Modemade UI is the shared Android/Jetpack Compose design-system foundation for [Modemade Music](https://github.com/gregmking/modemade-music) and [Modemade Podcasts](https://github.com/gregmking/modemade-podcasts).
+Modemade UI is the shared Android/Jetpack Compose design-system foundation for [Modemade Music](https://github.com/gregmking/modemade-music), [Modemade Podcasts](https://github.com/gregmking/modemade-podcasts) and [Modemade Voice](https://github.com/gregmking/modemade-voice).
 
 **Status:** Shared Pixel-first Material 3 Expressive and independent Nothing OS 5-inspired renderers are available, with interactive Music and Podcasts showcase fixtures. The consumer repositories pin this foundation and own their actual app features, integration, parity checks and releases. Physical-device verification remains separate from host tests.
 
@@ -11,11 +11,14 @@ Modemade UI is the shared Android/Jetpack Compose design-system foundation for [
 | `:design-api` | Skin-independent semantic tokens and composable contracts |
 | `:design-material` | Pixel-style Material 3 Expressive implementation |
 | `:design-nothing` | Independent Nothing OS-inspired implementation |
+| `build-logic` | The Gradle setup every app shares |
 | `:showcase` | Installable component catalog and side-by-side visual review |
 
 The shared library remains independent of music and podcast feature logic, and each app will select a design implementation in its own build. See [the architecture decision](docs/adr/0001-design-system-boundaries.md) for the architecture boundaries and [the foundation roadmap](docs/foundation-roadmap.md) for the review gates.
 
 ## Using the design system
+
+See [adding an app or a skin](docs/adding-apps-and-skins.md).
 
 ```kotlin
 ModemadeTheme(MaterialSkin, mode = ThemeMode.System, dynamicColor = true) {

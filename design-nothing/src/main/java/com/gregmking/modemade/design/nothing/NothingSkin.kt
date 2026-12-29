@@ -73,8 +73,11 @@ object NothingSkin:UiSkin {
     @Composable override fun Panel(onDismiss:()->Unit,closeLabel:String,maxWidth:Dp,content:@Composable ColumnScope.()->Unit)=
         NothingPanel(onDismiss,closeLabel,maxWidth,content)
     @Composable override fun TextField(state:TextFieldState,label:String,modifier:Modifier,secret:Boolean,error:String?,
-        keyboardOptions:KeyboardOptions,onKeyboardAction:(()->Unit)?,enabled:Boolean)=
-        NothingTextField(state,label,modifier,secret,error,keyboardOptions,onKeyboardAction,enabled)
+        keyboardOptions:KeyboardOptions,onKeyboardAction:(()->Unit)?,enabled:Boolean,placeholder:String?,minLines:Int,maxLines:Int,showLabel:Boolean)=
+        NothingTextField(state,label,modifier,secret,error,keyboardOptions,onKeyboardAction,enabled,placeholder,minLines,maxLines,showLabel)
+    @Composable override fun IconButton(symbol:UiSymbol,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean,
+        selected:Boolean?,filled:Boolean,symbolModifier:Modifier)=NothingIconButton(symbol,label,onClick,modifier,enabled,selected,filled,symbolModifier)
+    @Composable override fun Steps(step:Int,count:Int,modifier:Modifier)=NothingSteps(step,count,modifier)
     @Composable override fun RowStack(content:UiSlot)=content()
     @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,
         actions:UiSlot?,openRequest:Long,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,openRequest,results)

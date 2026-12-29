@@ -79,6 +79,11 @@ internal fun NothingSymbol(
         UiSymbol.Refresh -> R.drawable.modemade_n_refresh
         UiSymbol.Fullscreen -> R.drawable.modemade_n_fullscreen
         UiSymbol.FullscreenExit -> R.drawable.modemade_n_fullscreen_exit
+        UiSymbol.Copy -> R.drawable.modemade_n_copy
+        UiSymbol.Key -> R.drawable.modemade_n_key
+        UiSymbol.Shield -> R.drawable.modemade_n_shield
+        UiSymbol.Keyboard -> R.drawable.modemade_n_keyboard
+        UiSymbol.Undo -> R.drawable.modemade_n_undo
     }
     Image(
         painter = painterResource(resource),

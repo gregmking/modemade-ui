@@ -32,6 +32,7 @@ enum class UiSymbol {
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
+    Copy, Key, Keyboard, Shield, Undo,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
@@ -47,6 +48,8 @@ data class SeekRange(val start: Float, val end: Float)
 interface UiSkin {
     /** Skin-specific default; apps may persist and override the preference. */
     val defaultDynamicColor: Boolean get() = true
+    /** The color of a heading above a group of rows. */
+    val sectionTone: TextTone get() = TextTone.Content
 
     @Composable
     fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit)
@@ -270,7 +273,17 @@ interface UiSkin {
     fun TextField(
         state: TextFieldState, label: String, modifier: Modifier, secret: Boolean, error: String?,
         keyboardOptions: KeyboardOptions, onKeyboardAction: (() -> Unit)?, enabled: Boolean,
+        placeholder: String?, minLines: Int, maxLines: Int, showLabel: Boolean,
     )
+
+    /** [selected] is null for a plain button. [filled] sits on its own background. */
+    @Composable
+    fun IconButton(symbol: UiSymbol, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean,
+        selected: Boolean?, filled: Boolean, symbolModifier: Modifier)
+
+    /** One of a few numbered steps. The caller describes it aloud. */
+    @Composable
+    fun Steps(step: Int, count: Int, modifier: Modifier)
 
     /** Lets the grouped rows of a lazy list respond to each other's swipes. Draws nothing. */
     @Composable

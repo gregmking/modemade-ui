@@ -77,6 +77,11 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.Refresh -> R.drawable.modemade_ic_sync
         UiSymbol.Fullscreen -> R.drawable.modemade_ic_fullscreen
         UiSymbol.FullscreenExit -> R.drawable.modemade_ic_fullscreen_exit
+        UiSymbol.Copy -> R.drawable.modemade_ic_copy
+        UiSymbol.Key -> R.drawable.modemade_ic_key
+        UiSymbol.Shield -> R.drawable.modemade_ic_shield
+        UiSymbol.Keyboard -> R.drawable.modemade_ic_keyboard
+        UiSymbol.Undo -> R.drawable.modemade_ic_undo
     }
     Icon(painterResource(resource), contentDescription = description, modifier = modifier,
         tint = tint.takeOrElse { LocalContentColor.current })
