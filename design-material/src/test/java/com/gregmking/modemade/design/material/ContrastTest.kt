@@ -27,4 +27,15 @@ class ContrastTest {
             assertTrue(contrastRatio(visibleOn(background, listOf(background)), background) >= 4.5f)
         }
     }
+
+    @Test
+    fun widgetColorsStayReadableOnAnyCover() {
+        for (seed in listOf(0xFFD96B38, 0xFF2A5A6C, 0xFFFFE600, 0xFF102040, 0xFF777777)) for (dark in listOf(false, true)) {
+            val colors = materialWidgetPalette(seed.toInt(), dark)
+            assertTrue(contrastRatio(colors.title, colors.container) >= 4.5f)
+            assertTrue(contrastRatio(colors.text, colors.container) >= 4.5f)
+            assertTrue(contrastRatio(colors.onAccent, colors.accent) >= 4.5f)
+            assertTrue(contrastRatio(colors.onQuiet, colors.quiet) >= 4.5f)
+        }
+    }
 }

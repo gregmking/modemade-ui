@@ -12,18 +12,20 @@
     <color name="modemade_now">#BC1029</color>
     <color name="modemade_selected">#171717</color>
     <color name="modemade_on_selected">#FFFFFF</color>
-    <color name="modemade_widget_bg">@color/modemade_surface</color>
-    <color name="modemade_widget_title">@color/modemade_on_surface</color>
-    <color name="modemade_widget_subtitle">@color/modemade_secondary_text</color>
-    <color name="modemade_widget_secondary_text">@color/modemade_secondary_text</color>
-    <color name="modemade_widget_play_bg">@color/modemade_selected</color>
-    <color name="modemade_widget_play_fg">@color/modemade_on_selected</color>
-    <color name="modemade_widget_skip_bg">@color/modemade_raised</color>
-    <color name="modemade_widget_mode_on_bg">@color/modemade_raised</color>
-    <color name="modemade_widget_icon">@color/modemade_on_surface</color>
-    <color name="modemade_widget_art_bg">@color/modemade_raised</color>
-    <color name="modemade_widget_art_stroke">#33000000</color>
-    <color name="modemade_widget_accent">@color/modemade_now</color>
+    <!-- Widgets are dark glass over any wallpaper, day and night. -->
+    <color name="modemade_widget_bg">#9E1C1D1F</color>
+    <color name="modemade_widget_title">#FFFFFF</color>
+    <color name="modemade_widget_subtitle">#C5C5C5</color>
+    <color name="modemade_widget_secondary_text">#C5C5C5</color>
+    <color name="modemade_widget_play_bg">#FFFFFF</color>
+    <color name="modemade_widget_play_fg">#111111</color>
+    <color name="modemade_widget_skip_bg">#26FFFFFF</color>
+    <color name="modemade_widget_mode_on_bg">#40FFFFFF</color>
+    <color name="modemade_widget_icon">#FFFFFF</color>
+    <color name="modemade_widget_art_bg">#26FFFFFF</color>
+    <color name="modemade_widget_art_stroke">#1FFFFFFF</color>
+    <color name="modemade_widget_rest">#77797C</color>
+    <color name="modemade_widget_accent">#FF5257</color>
     <!-- App icons: background, shape, second shape, and where the two meet. -->
     <color name="modemade_icon_background">#111111</color>
     <color name="modemade_icon_mark">#FFFFFF</color>

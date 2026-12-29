@@ -13,12 +13,13 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /** A soft shape with [lobes] waves around its edge, [depth] of the radius deep. */
-internal class LobedShape(private val lobes: Int, private val depth: Float, private val turn: Float = 0f) : Shape {
+class LobedShape(private val lobes: Int, private val depth: Float, private val turn: Float = 0f) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
         Outline.Generic(Path().apply { lobed(lobes, depth, minOf(size.width, size.height) / 2f, Offset(size.width / 2, size.height / 2), turn) })
 }
 
-internal fun Path.lobed(lobes: Int, depth: Float, radius: Float, center: Offset, turn: Float = 0f) {
+/** Adds the outline of a [LobedShape]. */
+fun Path.lobed(lobes: Int, depth: Float, radius: Float, center: Offset, turn: Float = 0f) {
     val points = max(96, lobes * 16)
     for (i in 0 until points) {
         val t = i / points.toFloat() * 2f * PI.toFloat()

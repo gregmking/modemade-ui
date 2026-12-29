@@ -1,5 +1,8 @@
 package com.gregmking.modemade.design.api
 
+import android.graphics.Bitmap
+import android.graphics.RectF
+import android.window.SplashScreenView
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
@@ -350,6 +353,22 @@ interface UiSkin {
     fun RowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modifier) =
         Text(if (decisions.paddedNumbers) number.toString().padStart(2, '0') else number.toString(), modifier, TextRole.Numeric,
             if (current) TextTone.Content else TextTone.Secondary, 1)
+
+    /**
+     * Takes the launch mark off the finished page. [landing] is a play button on that page, if one is
+     * showing. Must end by removing [splash]. Not called with animations off.
+     */
+    fun endLaunch(splash: SplashScreenView, landing: RectF?) = fadeLaunch(splash)
+
+    /** Widget colors from a cover, or null where the skin keeps its own colors around every cover. */
+    fun widgetPalette(cover: Bitmap, dark: Boolean): WidgetPalette? = null
+
+    /** A cover for a home screen widget, [size] pixels square. [rtl] is the phone's reading direction. */
+    fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float, rtl: Boolean = false): Bitmap = plainWidgetCover(source, size, density)
+
+    /** How far along the audio is, for a home screen widget. [level] is how loud each place in it is, when that's known. */
+    fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)? = null): Bitmap =
+        plainWidgetProgress(width, height, density, fraction, ink)
 
     /** The outline of the [index]th person's picture in a row. */
     fun portraitShape(index: Int): Shape = CircleShape

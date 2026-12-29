@@ -182,8 +182,8 @@ internal fun NothingEmptyPage(title: String, detail: String, action: LabeledActi
                 drawCircle(if (lit) c.onPage else c.off, (if (lit) 6.5.dp else 2.5.dp).toPx(), Offset(left + column * pitch, 9.dp.toPx() + row * pitch))
             }
         }
-        NothingText(title, Modifier.padding(top = 44.dp).semantics { heading() }, TextRole.Title)
-        NothingText(detail, Modifier.padding(top = 4.dp), tone = TextTone.Secondary)
+        AppStyledText(title, Modemade.tokens.typography.body.copy(fontSize = 18.sp, lineHeight = 26.sp), Modifier.padding(top = 44.dp).semantics { heading() })
+        if (detail.isNotEmpty()) NothingText(detail, Modifier.padding(top = 4.dp), tone = TextTone.Secondary)
         action?.let {
             NothingClickable(it.onClick, Modifier.padding(top = 22.dp).fillMaxWidth().heightIn(min = 56.dp), it.enabled, RoundedCornerShape(28.dp), c.selected, c.onSelected) {
                 NothingText(it.label, Modifier.padding(horizontal = 20.dp, vertical = 14.dp), TextRole.Section)

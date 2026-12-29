@@ -1,5 +1,8 @@
 package com.gregmking.modemade.design.material
 
+import android.graphics.Bitmap
+import android.graphics.RectF
+import android.window.SplashScreenView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
@@ -107,6 +110,8 @@ import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSkin
+import com.gregmking.modemade.design.api.WidgetCover
+import com.gregmking.modemade.design.api.WidgetInk
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiTokens
 import com.gregmking.modemade.design.api.normalizedProgress
@@ -120,6 +125,11 @@ object MaterialSkin : UiSkin {
 
     override fun haptics(event: UiHaptic) = materialHaptics(event)
     override fun pageTransform(move: PageMove, direction: Int) = materialPageTransform(move, direction)
+    override fun widgetPalette(cover: Bitmap, dark: Boolean) = materialWidgetPalette(cover, dark)
+    override fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float, rtl: Boolean) = materialWidgetCover(source, size, place, density)
+    override fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)?) =
+        materialWidgetProgress(width, height, density, fraction, ink, level)
+    override fun endLaunch(splash: SplashScreenView, landing: RectF?) = landLaunchMark(splash, landing)
     override fun portraitShape(index: Int): Shape = PortraitShapes[index.mod(PortraitShapes.size)]
 
     @Composable
