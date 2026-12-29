@@ -53,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -215,7 +214,6 @@ internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
                 5 -> blob(5, 0.12f, 54f)
                 6 -> {
                     val top = (40 + part(12) * 20) * u
-                    drawCircle(strong, 54 * u, Offset(50 * u, top - 20 * u), alpha = 0f)
                     drawArc(strong, 180f, 180f, true, Offset(-4 * u, top - 54 * u), Size(108 * u, 108 * u))
                     drawRoundRect(strong, Offset(-4 * u, top + 6 * u), Size(70 * u, 26 * u), CornerRadius(13 * u))
                 }
@@ -285,6 +283,8 @@ internal fun MaterialLevelMeter(level: () -> Float, active: Boolean, modifier: M
     }
 }
 
+private val Badge = LobedShape(9, 0.07f)
+
 /** A slim thumb; under the finger, the letter in a soft-edged badge. */
 @Composable
 internal fun MaterialScrollIndex(section: String, fraction: () -> Float, dragging: Boolean, modifier: Modifier) {
@@ -300,9 +300,7 @@ internal fun MaterialScrollIndex(section: String, fraction: () -> Float, draggin
             .clip(CircleShape).background(if (dragging) scheme.primary else scheme.outlineVariant))
         if (pop > 0.01f) Box(Modifier.align(Alignment.TopEnd).padding(end = 26.dp).offset { IntOffset(0, top(140.dp).toInt()) }.size(140.dp)
             .graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop.coerceIn(0f, 1f); transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f) }
-            .clearAndSetSemantics {}.drawBehind {
-                drawPath(Path().apply { lobed(9, 0.07f, size.minDimension / 2, Offset(size.width / 2, size.height / 2)) }, scheme.primary)
-            }, contentAlignment = Alignment.Center) {
+            .clearAndSetSemantics {}.background(scheme.primary, Badge), contentAlignment = Alignment.Center) {
             Text(section, color = scheme.onPrimary, maxLines = 1, fontSize = if (section.length > 2) 40.sp else 72.sp,
                 fontWeight = FontWeight(800), fontFamily = googleSansFlex)
         }

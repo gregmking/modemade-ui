@@ -56,12 +56,16 @@ abstract class MatrixToy(private val playback: Class<out MediaSessionService>) :
         manager.init(object : GlyphMatrixManager.Callback {
             override fun onServiceConnected(name: ComponentName) {
                 manager.register(if (Common.getDeviceMatrixLength() < 20) Glyph.DEVICE_25111p else Glyph.DEVICE_23112)
+                if (matrix == null) return // let go of before it answered
                 connected = true
+                shown = null
+                main.removeCallbacks(again)
                 main.post(again)
             }
 
             override fun onServiceDisconnected(name: ComponentName) {
                 connected = false
+                main.removeCallbacks(again)
             }
         })
         val session = MediaController.Builder(this, SessionToken(this, ComponentName(this, playback))).buildAsync()

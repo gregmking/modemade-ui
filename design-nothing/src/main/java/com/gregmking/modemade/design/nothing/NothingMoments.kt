@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -210,6 +211,7 @@ internal fun NothingLevelMeter(level: () -> Float, active: Boolean, modifier: Mo
             heard[heard.lastIndex] = latest().coerceIn(0f, 1f)
             beat.intValue++
             delay(110)
+            withInfiniteAnimationFrameNanos {}
         }
     }
     Canvas(modifier.fillMaxWidth().height(height)) {

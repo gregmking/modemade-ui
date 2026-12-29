@@ -24,13 +24,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
-import androidx.compose.material3.WideNavigationRail
-import androidx.compose.material3.WideNavigationRailItem
-import androidx.compose.material3.WideNavigationRailDefaults
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -183,13 +176,8 @@ object MaterialSkin : UiSkin {
     ) {
         if (edgeToEdge) return MaterialEdgeScaffold(destinations, selectedIndex, onNavigate, modifier, navigationLayout, accessory, content)
         val colors = Modemade.tokens.colors
-        val adaptiveWide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
         BoxWithConstraints(modifier.fillMaxSize()) {
-            val rail = destinations.isNotEmpty() && when (navigationLayout) {
-                NavigationLayout.Auto -> adaptiveWide && maxWidth >= 600.dp
-                NavigationLayout.Bottom -> false
-                NavigationLayout.Rail -> true
-            }
+            val rail = destinations.isNotEmpty() && roomForRail(navigationLayout, maxWidth)
             val bottom = destinations.isNotEmpty() && !rail
             M3Scaffold(
                 containerColor = colors.page,
@@ -213,36 +201,12 @@ object MaterialSkin : UiSkin {
                             Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                                 .then(if (bottom) Modifier else Modifier.navigationBarsPadding()),
                         ) { accessory() }
-                        if (bottom) {
-                            ShortNavigationBar {
-                                destinations.forEachIndexed { index, destination ->
-                                    val selected = index == selectedIndex
-                                    ShortNavigationBarItem(
-                                        selected = selected,
-                                        onClick = { onNavigate(index) },
-                                        icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                                        label = { TabLabel(destination.label, selected) },
-                                    )
-                                }
-                            }
-                        }
+                        if (bottom) MaterialTabs(destinations, selectedIndex, onNavigate)
                     }
                 },
             ) { padding ->
                 Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-                    if (rail) {
-                        WideNavigationRail(colors = WideNavigationRailDefaults.colors(containerColor = colors.page), arrangement = Arrangement.Center) {
-                            destinations.forEachIndexed { index, destination ->
-                                val selected = index == selectedIndex
-                                WideNavigationRailItem(
-                                    selected = selected, onClick = { onNavigate(index) },
-                                    icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                                    label = { TabLabel(destination.label, selected) },
-                                    railExpanded = false,
-                                )
-                            }
-                        }
-                    }
+                    if (rail) MaterialRail(destinations, selectedIndex, onNavigate)
                     Box(Modifier.weight(1f).fillMaxHeight()) { content() }
                 }
             }

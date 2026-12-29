@@ -29,9 +29,7 @@ import kotlinx.coroutines.launch
 /** [Open] goes into something, [Close] comes back out, [Sideways] is another tab. */
 enum class PageMove { Open, Close, Sideways }
 
-internal fun defaultPageTransform(move: PageMove): ContentTransform = when (move) {
-    PageMove.Open, PageMove.Close, PageMove.Sideways -> fadeIn() togetherWith fadeOut()
-}
+internal fun defaultPageTransform(): ContentTransform = fadeIn() togetherWith fadeOut()
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 private val LocalSharedPages = staticCompositionLocalOf<SharedTransitionScope?> { null }

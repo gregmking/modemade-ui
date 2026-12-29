@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass
@@ -74,14 +75,8 @@ import com.gregmking.modemade.design.api.rememberWavePhase
 internal fun MaterialEdgeScaffold(destinations: List<NavDestination>, selectedIndex: Int, onNavigate: (Int) -> Unit, modifier: Modifier,
     navigationLayout: NavigationLayout, accessory: UiSlot?, content: UiSlot) {
     val colors = Modemade.tokens.colors
-    val adaptiveWide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     BoxWithConstraints(modifier.fillMaxSize().background(colors.page)) {
-        val roomForRail = when (navigationLayout) {
-            NavigationLayout.Auto -> adaptiveWide && maxWidth >= 600.dp
-            NavigationLayout.Bottom -> false
-            NavigationLayout.Rail -> true
-        }
-        val rail = destinations.isNotEmpty() && roomForRail
+        val rail = destinations.isNotEmpty() && roomForRail(navigationLayout, maxWidth)
         val bottom = destinations.isNotEmpty() && !rail
         // The tabs being folded away stay drawn until they're gone.
         var last by remember { mutableStateOf(destinations) }
@@ -89,14 +84,7 @@ internal fun MaterialEdgeScaffold(destinations: List<NavDestination>, selectedIn
         var dock by remember { mutableIntStateOf(0) }
         CompositionLocalProvider(LocalContentColor provides colors.onPage) {
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-                if (rail) WideNavigationRail(colors = WideNavigationRailDefaults.colors(containerColor = colors.page), arrangement = Arrangement.Center) {
-                    destinations.forEachIndexed { index, destination ->
-                        val selected = index == selectedIndex
-                        WideNavigationRailItem(selected = selected, onClick = { onNavigate(index) },
-                            icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                            label = { Text(destination.label, maxLines = 2) }, railExpanded = false)
-                    }
-                }
+                if (rail) MaterialRail(destinations, selectedIndex, onNavigate)
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     CompositionLocalProvider(LocalDockPadding provides with(LocalDensity.current) { dock.toDp() }, content = content)
                 }
@@ -104,14 +92,7 @@ internal fun MaterialEdgeScaffold(destinations: List<NavDestination>, selectedIn
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { dock = it.height }) {
                 Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) { accessory?.invoke() }
                 AnimatedVisibility(bottom, enter = expandVertically(MaterialMotion.surface(), Alignment.Top), exit = shrinkVertically(MaterialMotion.surface(), Alignment.Top)) {
-                    ShortNavigationBar {
-                        last.forEachIndexed { index, destination ->
-                            val selected = index == selectedIndex
-                            ShortNavigationBarItem(selected = selected, onClick = { onNavigate(index) },
-                                icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-                                label = { TabLabel(destination.label, selected) })
-                        }
-                    }
+                    MaterialTabs(last, selectedIndex, onNavigate)
                 }
                 if (!bottom) Box(Modifier.navigationBarsPadding())
             }
@@ -119,9 +100,46 @@ internal fun MaterialEdgeScaffold(destinations: List<NavDestination>, selectedIn
     }
 }
 
+@Composable
+internal fun roomForRail(layout: NavigationLayout, width: Dp): Boolean = when (layout) {
+    NavigationLayout.Auto -> width >= 600.dp &&
+        currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    NavigationLayout.Bottom -> false
+    NavigationLayout.Rail -> true
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MaterialTabs(destinations: List<NavDestination>, selectedIndex: Int, onNavigate: (Int) -> Unit) = ShortNavigationBar {
+    destinations.forEachIndexed { index, destination ->
+        val selected = index == selectedIndex
+        ShortNavigationBarItem(
+            selected = selected, onClick = { onNavigate(index) },
+            icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
+            label = { TabLabel(destination.label, selected) },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MaterialRail(destinations: List<NavDestination>, selectedIndex: Int, onNavigate: (Int) -> Unit) = WideNavigationRail(
+    colors = WideNavigationRailDefaults.colors(containerColor = Modemade.tokens.colors.page), arrangement = Arrangement.Center,
+) {
+    destinations.forEachIndexed { index, destination ->
+        val selected = index == selectedIndex
+        WideNavigationRailItem(
+            selected = selected, onClick = { onNavigate(index) },
+            icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
+            label = { TabLabel(destination.label, selected) },
+            railExpanded = false,
+        )
+    }
+}
+
 /** The open tab's name is heavier, so the pill isn't the only sign of it. */
 @Composable
-internal fun TabLabel(text: String, selected: Boolean) = Text(text, maxLines = 2,
+private fun TabLabel(text: String, selected: Boolean) = Text(text, maxLines = 2,
     color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else Color.Unspecified,
     fontWeight = if (selected) FontWeight.Bold else null)
 

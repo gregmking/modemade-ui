@@ -102,8 +102,10 @@ fun titleHash(title: String): Int {
     return h xor (h ushr 16)
 }
 
-/** Up to two initials, without the small words. */
-fun titleInitials(title: String): String = title.split(' ', ',', '\t').filter { it.isNotBlank() && it.lowercase() !in SmallWords }
-    .take(2).joinToString("") { it.first().uppercase() }
+/** Up to two initials, without the small words, quotes or emoji. A title of nothing but small words keeps them. */
+fun titleInitials(title: String): String {
+    val words = title.split(' ', ',', '\t').mapNotNull { word -> word.dropWhile { !it.isLetterOrDigit() }.ifEmpty { null } }
+    return words.filter { it.lowercase() !in SmallWords }.ifEmpty { words }.take(2).joinToString("") { it.first().uppercase() }
+}
 
 private val SmallWords = setOf("the", "of", "and", "&", "a", "an")
