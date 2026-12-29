@@ -45,6 +45,15 @@ fun Modifier.groupRow(position: GroupPosition): Modifier {
     }
 }
 
+typealias GroupRow = @Composable (GroupPosition) -> Unit
+
+/** Rows that belong together, each told its place. Those that are null are left out. */
+@Composable
+fun AppRowGroup(vararg rows: GroupRow?, modifier: Modifier = Modifier) {
+    val shown = rows.filterNotNull()
+    AppListGroup(modifier) { shown.forEachIndexed { index, row -> row(GroupPosition(index, shown.size)) } }
+}
+
 /** A row in a group for what [AppListRow] doesn't hold: longer text, buttons and fields. */
 @Composable
 fun AppContentRow(

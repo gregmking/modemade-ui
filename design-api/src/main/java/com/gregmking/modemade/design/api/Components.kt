@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
@@ -276,7 +277,7 @@ fun AppTextField(
     modifier: Modifier = Modifier,
     secret: Boolean = false,
     error: String? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardOptions: KeyboardOptions = if (secret) SecretKeyboard else KeyboardOptions.Default,
     onKeyboardAction: (() -> Unit)? = null,
     enabled: Boolean = true,
     placeholder: String? = null,
@@ -284,6 +285,8 @@ fun AppTextField(
     maxLines: Int = minLines,
     showLabel: Boolean = true,
 ) = Modemade.skin.TextField(state, label, modifier, secret, error, keyboardOptions, onKeyboardAction, enabled, placeholder, minLines, maxLines, showLabel)
+
+private val SecretKeyboard = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
 
 /** An icon to tap, with its [label] read out. Give [selected] when it stays on or off. */
 @Composable

@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -148,7 +149,7 @@ internal fun NothingTextField(state: TextFieldState, label: String, modifier: Mo
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (showLabel) NothingText(label, role = TextRole.Label, tone = TextTone.Secondary)
-        if (secret) BasicSecureTextField(state = state, modifier = field, enabled = enabled, textStyle = style, keyboardOptions = keyboardOptions,
+        if (secret) BasicSecureTextField(state = state, textObfuscationMode = TextObfuscationMode.Hidden, modifier = field, enabled = enabled, textStyle = style, keyboardOptions = keyboardOptions,
             onKeyboardAction = action, interactionSource = source, cursorBrush = SolidColor(c.accent), decorator = box)
         else BasicTextField(state = state, modifier = field, enabled = enabled, textStyle = style, keyboardOptions = keyboardOptions,
             onKeyboardAction = action, lineLimits = if (maxLines <= 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minLines, maxLines), interactionSource = source,

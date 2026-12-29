@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import com.gregmking.modemade.design.api.UiSymbol
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.IconToggleButton
@@ -48,7 +49,7 @@ internal fun MaterialTextField(state: TextFieldState, label: String, modifier: M
     val hint: (@Composable () -> Unit)? = placeholder?.let { { Text(it) } }
     val field = modifier.fillMaxWidth().then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label })
     if (secret) OutlinedSecureTextField(
-        state = state, modifier = field, enabled = enabled, label = visible, placeholder = hint, isError = error != null,
+        state = state, textObfuscationMode = TextObfuscationMode.Hidden, modifier = field, enabled = enabled, label = visible, placeholder = hint, isError = error != null,
         supportingText = supporting, keyboardOptions = keyboardOptions, onKeyboardAction = action,
     ) else OutlinedTextField(
         state = state, modifier = field, enabled = enabled, label = visible, placeholder = hint, isError = error != null,
