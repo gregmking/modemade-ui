@@ -35,7 +35,7 @@ A skin differs from another in two ways beyond its colors and components:
 Every decision and moment has a default, so a new skin works before it has any of its own.
 
 1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
-2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with at least `modemade_page` and every `modemade_widget_*` name the other skins have. `SkinColorsTest` compares Nothing's page and token colors with its theme; add the new skin's if it has them.
+2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with at least `modemade_page` and every `modemade_widget_*` name the other skins have. `SkinColorsTest` compares Nothing's page and token colors with its theme; add the new skin's if it has them. Add the widget fonts too, `@font/modemade_widget_title`, `_text` and `_number`: the apps' shared widget layouts use them.
 3. Put it in the Showcase and in its tests, which run the same contracts against every skin.
 4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows and the scripts in `tools/`, which name each skin on purpose.
 
