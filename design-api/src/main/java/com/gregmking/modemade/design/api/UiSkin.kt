@@ -83,6 +83,7 @@ interface UiSkin {
         header: UiSlot?,
         contentBehindDock: Boolean,
         search: LabeledAction?,
+        edgeToEdge: Boolean,
         content: UiSlot,
     )
 
@@ -340,6 +341,15 @@ interface UiSkin {
 
     @Composable
     fun MadeUpCover(title: String, modifier: Modifier) = DefaultMadeUpCover(title, modifier)
+
+    @Composable
+    fun CoverStrip(covers: List<StripCover>, modifier: Modifier) = DefaultCoverStrip(covers, modifier)
+
+    /** A row's place in its list, or a sign that it's the one playing. */
+    @Composable
+    fun RowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modifier) =
+        Text(if (decisions.paddedNumbers) number.toString().padStart(2, '0') else number.toString(), modifier, TextRole.Numeric,
+            if (current) TextTone.Content else TextTone.Secondary, 1)
 
     /** The outline of the [index]th person's picture in a row. */
     fun portraitShape(index: Int): Shape = CircleShape

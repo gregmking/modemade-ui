@@ -46,7 +46,7 @@ fun AppFastScroll(label: String, labels: List<String>, current: () -> Int, scrol
     var held by remember { mutableStateOf<Int?>(null) }
     val index = (held ?: current()).coerceIn(0, labels.lastIndex)
     val sections = remember(labels) { labels.filter(String::isNotBlank).distinct() }
-    val top = 12.dp
+    val top = 12.dp + LocalPageTop.current
     val bottom = 12.dp + LocalDockPadding.current
     Box(Modifier.fillMaxSize()) {
         content()

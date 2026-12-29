@@ -26,6 +26,9 @@ Use `ModemadeTheme(skin, mode, dynamicColor) { ... }`. `UiSkin.Theme` provides t
 | SoundLevels | How loud the sound is, 0 to 1, for AppSeekBar and AppMiniPlayer to draw. The app measures its own playback and never uses the microphone. `at` returns null for a part nobody has heard, which draws at an even, quiet height. Read while drawing, so changes don't recompose. |
 | AppSeekBar with `chapters` | With `durationMs`, a skin may draw one piece per chapter or a ruler of minutes. Passing into another chapter fires `Chapter` instead of `ScrubTick`. |
 | AppPlayerActions / AppIconGroup / AppLikeButton | The player's supplemental controls as data (PlayerAction), the joined buttons at the top of a page, and liking or following. `label` is what is spoken; `name` and `value` are what a skin that writes settings out shows. |
+| AppScaffold(edgeToEdge) / AppPageTop | A page that runs under the status bar, its own header, the mini player and the tabs. The header stays put. Lists start at `LocalPageTop` and end at `LocalDockPadding`. |
+| AppCoverStrip | A few covers to pick up again. Give it the full width of the page, and only if `decisions.recentStrip` says so. |
+| AppRowNumber | A row's place in its list. The row being played may show a sign of sound instead, so say it in the row's `stateDescription` too. |
 | AppPages / Modifier.pageCover | Pages that move the skin's way and follow the back gesture. `content` draws the page it is given, because the one being left is still on screen. A cover with the same key on both pages travels between them. |
 | AppFastScroll | An index beside a list of 40 or more. One adjustable control for TalkBack; the skin draws the index. |
 | AppMadeUpCover / AppEmptyPage / AppLevelMeter | A cover drawn from a title alone, an empty page drawn in the skin's own material, and a moving level. All decorative except the empty page's words and button. |

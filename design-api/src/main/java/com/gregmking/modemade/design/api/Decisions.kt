@@ -12,7 +12,12 @@ enum class SearchPlacement { /** A field at the top of the page. */ Header, /** 
 enum class LibraryHeader { /** A title with its buttons beside it. */ Buttons, /** A title with a count, then plain lines to sort and shuffle. */ Count }
 
 /** What a wall of covers looks like on a phone. [titles] is false when a cover's name shows only while it is held. */
-data class CoverGrid(val columns: Int, val minimum: Dp, val gap: Dp, val rowGap: Dp, val edge: Dp, val titles: Boolean = true)
+data class CoverGrid(val columns: Int, val minimum: Dp, val gap: Dp, val rowGap: Dp, val edge: Dp, val titles: Boolean = true) {
+    /** How many covers fit side by side. Names in large type get a column to themselves. */
+    fun columnsIn(width: Dp, fontScale: Float): Int =
+        if (titles && (fontScale >= 1.5f || width < minimum * 2)) 1
+        else ((width - edge * 2 + gap) / (minimum + gap)).toInt().coerceIn(minOf(2, columns), columns * 3)
+}
 
 /**
  * The choices a skin makes that change how a shared page is put together, rather than how it is
@@ -25,6 +30,8 @@ data class SkinDecisions(
     val coverGrid: CoverGrid = CoverGrid(columns = 2, minimum = 150.dp, gap = 16.dp, rowGap = 16.dp, edge = 24.dp),
     /** A strip of what was played lately above the covers. */
     val recentStrip: Boolean = true,
+    /** Search shows its best match, faces and covers. Otherwise every result is a line under a count. */
+    val searchGallery: Boolean = true,
     /** Pages about one album or show take that cover's colors. */
     val coverColors: Boolean = true,
     /** Song and episode numbers are written 01, 02, 03. */

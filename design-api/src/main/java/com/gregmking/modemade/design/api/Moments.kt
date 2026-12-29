@@ -72,6 +72,10 @@ fun AppIconGroup(actions: List<PlayerAction>, modifier: Modifier = Modifier) = M
 @Composable
 fun AppMadeUpCover(title: String, modifier: Modifier = Modifier) = Modemade.skin.MadeUpCover(title, modifier)
 
+/** The number at the start of a row. The row being played may show a sign of sound instead; say so in the row's own state. */
+@Composable
+fun AppRowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modifier = Modifier) = Modemade.skin.RowNumber(number, current, playing, modifier)
+
 /** The outline of a person's picture, [index]th in its row. */
 @Composable
 fun appPortraitShape(index: Int = 0): Shape = Modemade.skin.portraitShape(index)
