@@ -110,7 +110,7 @@ internal fun materialPageTransform(move: PageMove, direction: Int): ContentTrans
 internal fun MaterialPlayerActions(actions: List<PlayerAction>, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val haptic = rememberUiHaptics()
-    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(Modifier.widthIn(max = 480.dp).fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             actions.forEachIndexed { index, action ->
                 val on = action.checked == true
