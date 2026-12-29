@@ -23,7 +23,7 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 
 Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in both skins, rather than in the app.
 
-Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*`, `@color/modemade_page`, `@color/modemade_now` and `@color/modemade_accent`. An icon keeps colors of its own.
+Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*` and `@color/modemade_page`. Nothing also has its other tokens there, such as `@color/modemade_now` and `@color/modemade_accent`; use those only in `app/src/nothing`, because Material doesn't have them. An icon keeps colors of its own.
 
 ## A skin
 
@@ -35,12 +35,12 @@ A skin differs from another in two ways beyond its colors and components:
 Every decision and moment has a default, so a new skin works before it has any of its own.
 
 1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
-2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with the same names as the other skins. `SkinColorsTest` compares them with the tokens.
+2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with at least `modemade_page` and every `modemade_widget_*` name the other skins have. `SkinColorsTest` compares Nothing's page and token colors with its theme; add the new skin's if it has them. Add the widget fonts too, `@font/modemade_widget_title`, `_text` and `_number`: the apps' shared widget layouts use the first two, and a skin's own layouts can use all three.
 3. Put it in the Showcase and in its tests, which run the same contracts against every skin.
 4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows and the scripts in `tools/`, which name each skin on purpose.
 
 Use only fonts and artwork whose license allows it, and record them in `NOTICES.md`.
 
-Podcasts keeps the Material 3 parts it came with for its Pixel build, in `app/src/material`. Its other skins share `app/src/plain`, made from the components here; a new skin joins them in `app/build.gradle.kts`.
+Podcasts keeps the Material 3 parts it came with for its Pixel build, in `app/src/material`. Its other skins share `app/src/plain`, made from the components here; a new skin joins them in `app/build.gradle.kts`. Its shared code still uses Material 3 too, so Podcasts does not list Nothing in `modemade.foundationOnlySkins`, as Music and Voice do.
 
 `checkSkinIsolation` also reads `app/src/main` and fails where it asks which skin it is in. [One UI on paper](one-ui-paper-test.md) walks a third skin through all of this. [Glyph Matrix](glyph-matrix.md) covers the lights on the back of some Nothing phones.

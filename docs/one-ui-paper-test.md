@@ -14,6 +14,9 @@ Would a third skin fit without new branches in shared code? This walks a possibl
 | `coverColors` | On, as a blurred backdrop in the player rather than a full palette | Yes: `ArtworkTheme` decides how much color a page takes |
 | `paddedNumbers`, `lineTimes` | Off | Yes |
 | `fullBleedCover` | Off: a large rounded cover with room around it | Yes |
+| `aboutCard` | On | Yes, the default |
+| `titleInBar` | On: the title is small in the bar once scrolled | Yes |
+| `recapFillsScreen` | Off to begin with | Yes, the default |
 
 ## Moments
 
