@@ -54,6 +54,7 @@ class ModemadeAppPlugin : Plugin<Project> {
             testOptions { unitTests.isIncludeAndroidResources = true }
             // A language ships only when it is complete.
             lint { error += listOf("MissingTranslation", "ExtraTranslation") }
+            if (NOTHING in skins) glyphMatrix(project)
         }
 
         project.extensions.configure(ApplicationAndroidComponentsExtension::class.java) {
@@ -69,14 +70,38 @@ class ModemadeAppPlugin : Plugin<Project> {
         registerCheck(project, skins)
     }
 
+    /** Only with Nothing's own kit, which every developer gets from Nothing. See docs/glyph-matrix.md. */
+    private fun ApplicationExtension.glyphMatrix(project: Project) {
+        val kit = project.fileTree("libs") { include("glyph-matrix-sdk*.aar") }
+        if (kit.isEmpty || !project.file("src/glyph").exists()) return
+        sourceSets.getByName(NOTHING).run {
+            kotlin.directories += listOf("src/glyph/java", project.rootProject.file("modemade-ui/glyph/java").path)
+            res.directories += "src/glyph/res"
+            manifest.srcFile("src/glyph/AndroidManifest.xml")
+        }
+        project.dependencies.add("${NOTHING}Implementation", kit)
+    }
+
+    /** What shared code may not do: ask which skin it is in. A skin answers through its decisions, or brings a part of its own. */
+    private fun checkSharedCode(project: Project, skins: List<String>) {
+        val names = skins.joinToString("|")
+        val question = Regex("""BuildConfig\.FLAVOR|design\.($names)\b|\b(SelectedSkin|Modemade\.skin)\s*(==|!=|is\b|as\b)|\bis ($names)Skin\b""", RegexOption.IGNORE_CASE)
+        val found = project.fileTree("src/main") { include("**/*.kt", "**/*.java") }.files.sorted().flatMap { file ->
+            file.readLines().mapIndexedNotNull { i, line -> "${file.relativeTo(project.projectDir)}:${i + 1}: ${line.trim()}".takeIf { question.containsMatchIn(line) } }
+        }
+        check(found.isEmpty()) { "Shared code asks which skin it is in:\n" + found.joinToString("\n") }
+        println("src/main: no skin's name in it")
+    }
+
     /** Looks at what is actually resolved, not only at what is declared. */
     private fun registerCheck(project: Project, skins: List<String>) {
         val foundationOnly = project.list("modemade.foundationOnlySkins")
         project.tasks.register("checkSkinIsolation") {
             group = "verification"
-            description = "Checks that each skin's app contains only that skin."
+            description = "Checks that each skin's app contains only that skin, and that shared code never asks which it is."
             notCompatibleWithConfigurationCache("Inspects the resolved runtime dependency graph")
             doLast {
+                checkSharedCode(project, skins)
                 for (skin in skins) for (buildType in listOf("Debug", "Release")) {
                     val name = "$skin${buildType}RuntimeClasspath"
                     val ids = project.configurations.getByName(name).incoming.resolutionResult.allComponents.map { it.id }
@@ -94,5 +119,6 @@ class ModemadeAppPlugin : Plugin<Project> {
 
     private companion object {
         const val GROUP = "com.gregmking.modemade"
+        const val NOTHING = "nothing"
     }
 }

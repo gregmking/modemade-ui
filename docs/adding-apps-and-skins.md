@@ -23,7 +23,7 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 
 Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in both skins, rather than in the app.
 
-Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*` and `@color/modemade_icon_*`.
+Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*`, `@color/modemade_page`, `@color/modemade_now` and `@color/modemade_accent`. An icon keeps colors of its own.
 
 ## A skin
 
@@ -41,4 +41,6 @@ Every decision and moment has a default, so a new skin works before it has any o
 
 Use only fonts and artwork whose license allows it, and record them in `NOTICES.md`.
 
-Podcasts still keeps the Material 3 screens it came with for its Pixel build. `MATERIAL_SCREENS` in its `SelectedSkin.kt` says so; a new skin sets it to `false` and gets the shared ones.
+Podcasts keeps the Material 3 parts it came with for its Pixel build, in `app/src/material`. Its other skins share `app/src/plain`, made from the components here; a new skin joins them in `app/build.gradle.kts`.
+
+`checkSkinIsolation` also reads `app/src/main` and fails where it asks which skin it is in. [One UI on paper](one-ui-paper-test.md) walks a third skin through all of this. [Glyph Matrix](glyph-matrix.md) covers the lights on the back of some Nothing phones.
