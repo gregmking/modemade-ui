@@ -1,6 +1,6 @@
 # Security
 
-Modemade UI is in initial development; no stable versions are supported or distributed yet.
+Security fixes go into the latest [release](https://github.com/gregmking/modemade-ui/releases/latest). Before 1.0, a new version can change or remove parts of the API.
 
 If you discover a vulnerability, look for private vulnerability reporting in this repository’s Security tab. If private reporting is unavailable, open an issue requesting a private reporting channel **without** posting exploit steps, credentials or other sensitive details. Include affected revision, expected and observed behavior, and reproducible details privately where possible.
 
