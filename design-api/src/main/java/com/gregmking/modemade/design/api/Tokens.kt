@@ -45,6 +45,8 @@ data class UiTypography(
     val caption: TextStyle = supporting,
     val section: TextStyle = title,
     val numeric: TextStyle = supporting.copy(fontFeatureSettings = "tnum"),
+    /** The name of a row in a group. */
+    val rowTitle: TextStyle = body,
     /** The name of a page, or of what is playing. */
     val hero: TextStyle = display,
     /** One big number a page is built around. */

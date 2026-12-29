@@ -48,6 +48,7 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
         TextRole.Caption -> t.caption
         TextRole.Section -> t.section
         TextRole.Numeric -> t.numeric
+        TextRole.RowTitle -> t.rowTitle
     }
     val requested = when(tone) {
         TextTone.Content -> LocalNothingInk.current

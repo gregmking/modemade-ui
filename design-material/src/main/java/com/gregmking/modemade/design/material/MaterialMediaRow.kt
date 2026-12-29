@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.ArtworkShape
 import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.LabeledAction
@@ -159,7 +158,7 @@ internal fun MaterialMediaRow(
         current -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> colors.onSurface
     }
-    val titleStyle = rowTitleStyle(current)
+    val titleStyle = Modemade.tokens.typography.rowTitle.let { if (current) it.copy(fontWeight = FontWeight(720)) else it }
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
     val rowDescription = stateDescription
     val rowContent: UiSlot = {
@@ -368,8 +367,3 @@ private fun MaterialMagneticRow(stack: MaterialStack, row: GroupPosition, shape:
         Box(Modifier.fillMaxWidth().graphicsLayer { translationX = live() + neighbor.value }) { content() }
     }
 }
-
-/** The name of a row, which switches among other rows share. */
-@Composable
-internal fun rowTitleStyle(current: Boolean = false) =
-    MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(if (current) 720 else 560))

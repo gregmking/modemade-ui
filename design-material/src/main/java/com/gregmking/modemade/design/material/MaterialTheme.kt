@@ -123,6 +123,7 @@ internal fun materialTokens(scheme: ColorScheme, dark: Boolean): UiTokens {
                     leading = scheme.primary,
                 ),
                 typography = UiTypography(type.displaySmall, type.headlineLarge, type.titleLarge, type.bodyLarge, type.bodyMedium, type.labelLarge, type.bodySmall, type.titleMedium, type.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    rowTitle = type.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(560)),
                     hero = type.headlineLarge.copy(fontSize = 38.sp, lineHeight = 44.sp, fontWeight = FontWeight(750), letterSpacing = (-0.8).sp),
                     readout = type.displayLarge.copy(fontSize = 96.sp, lineHeight = 96.sp, fontWeight = FontWeight(800), letterSpacing = (-3).sp, fontFeatureSettings = "tnum")),
                 shapes = UiShapes(shape.large, shape.extraLarge, RoundedCornerShape(26.dp), groupOuter = 24.dp, groupInner = 8.dp),

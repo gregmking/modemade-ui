@@ -70,7 +70,7 @@ fun AppContentRow(
 @Composable
 fun RowScope.RowText(title: String, detail: String? = null, tone: TextTone = TextTone.Content, more: (@Composable ColumnScope.() -> Unit)? = null) =
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-        AppText(title, tone = tone)
+        AppText(title, role = TextRole.RowTitle, tone = tone)
         if (detail != null) AppText(detail, role = TextRole.Supporting, tone = TextTone.Secondary)
         more?.invoke(this)
     }

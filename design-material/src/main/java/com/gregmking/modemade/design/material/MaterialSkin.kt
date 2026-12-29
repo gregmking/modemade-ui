@@ -265,6 +265,7 @@ object MaterialSkin : UiSkin {
             TextRole.Caption -> type.caption
             TextRole.Section -> type.section
             TextRole.Numeric -> type.numeric
+            TextRole.RowTitle -> type.rowTitle
         }
         val color = when (tone) {
             TextTone.Content -> LocalContentColor.current
@@ -299,7 +300,7 @@ object MaterialSkin : UiSkin {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
                 M3Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-                    style = if (inGroup) rowTitleStyle() else LocalTextStyle.current)
+                    style = if (inGroup) Modemade.tokens.typography.rowTitle else LocalTextStyle.current)
                 detail?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f)) }
             }
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)
