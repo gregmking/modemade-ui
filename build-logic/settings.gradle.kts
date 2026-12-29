@@ -10,3 +10,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "modemade-build-logic"
+include(":settings", ":app")
