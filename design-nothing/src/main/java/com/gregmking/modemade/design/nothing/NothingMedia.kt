@@ -260,7 +260,7 @@ internal fun NothingMiniPlayer(title:String,subtitle:String?,artwork:UiSlot,play
                 if(actions.isNotEmpty())customActions=actions.map{CustomAccessibilityAction(it.label){it.onClick();true}}
             },shape=RoundedCornerShape(12.dp),clickLabel=openLabel) {
                 Row(Modifier.fillMaxWidth().padding(vertical=6.dp).graphicsLayer{translationX=gestures.offset();translationY=gestures.lift();alpha=gestures.alpha()},
-                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))){artwork()}
                     Column(Modifier.weight(1f)) {
                         AppStyledText(title,Modemade.tokens.typography.label.copy(fontSize=15.sp,lineHeight=20.sp),maxLines=1)

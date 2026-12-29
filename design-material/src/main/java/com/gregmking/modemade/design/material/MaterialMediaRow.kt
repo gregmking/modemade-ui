@@ -181,7 +181,7 @@ internal fun MaterialMediaRow(
                     .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                     .padding(horizontal = 16.dp, vertical = if (artwork != null) 8.dp else 10.dp),
                 verticalAlignment = if (supportingContent != null) Alignment.Top else Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 leading?.invoke()
                 artwork?.let {
