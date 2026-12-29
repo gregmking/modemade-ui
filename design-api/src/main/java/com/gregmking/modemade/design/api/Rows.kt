@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/** Built from tokens alone, so every skin gets these without drawing them itself. */
+// Built from tokens alone, so every skin gets these without drawing them itself.
 
 /** The background of one row in a group, like that of [AppListRow]. */
 @Composable

@@ -127,6 +127,6 @@ internal fun materialTokens(scheme: ColorScheme, dark: Boolean): UiTokens {
                     readout = type.displayLarge.copy(fontSize = 96.sp, lineHeight = 96.sp, fontWeight = FontWeight(800), letterSpacing = (-3).sp, fontFeatureSettings = "tnum")),
                 shapes = UiShapes(shape.large, shape.extraLarge, RoundedCornerShape(26.dp), groupOuter = 24.dp, groupInner = 8.dp),
                 spacing = UiSpacing(8.dp, 12.dp, 16.dp, 12.dp, 48.dp, groupGap = 3.dp, textInset = 12.dp),
-                motion = UiMotion(120.milliseconds, 220.milliseconds, 320.milliseconds, MaterialMotion.surface(), MaterialMotion.component(), MaterialMotion.color(), MaterialMotion.fade(), MaterialMotion.surface()),
+                motion = UiMotion(120.milliseconds, 220.milliseconds, 320.milliseconds, MaterialMotion.surface(), MaterialMotion.component(), MaterialMotion.fade(), MaterialMotion.surface()),
     )
 }

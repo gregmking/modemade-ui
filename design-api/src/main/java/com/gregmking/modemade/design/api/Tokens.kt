@@ -63,7 +63,6 @@ data class UiMotion(
     val emphasized: Duration,
     val surfaceSpec: FiniteAnimationSpec<Float> = tween(emphasized.inWholeMilliseconds.toInt()),
     val componentSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
-    val effectsSpec: FiniteAnimationSpec<Float> = tween(standard.inWholeMilliseconds.toInt()),
     val fadeSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
     /** A cover on its way from a page to the next. */
     val boundsSpec: FiniteAnimationSpec<Rect> = tween(emphasized.inWholeMilliseconds.toInt()),

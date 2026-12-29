@@ -388,5 +388,5 @@ interface UiSkin {
         DefaultScrollIndex(section, fraction, dragging, modifier)
 
     /** How a page arrives and leaves. [direction] is 1 to the next tab and -1 to the previous one. */
-    fun pageTransform(move: PageMove, direction: Int): ContentTransform = defaultPageTransform(move)
+    fun pageTransform(move: PageMove, direction: Int): ContentTransform = defaultPageTransform()
 }

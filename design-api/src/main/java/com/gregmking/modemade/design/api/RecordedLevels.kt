@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -112,6 +113,8 @@ fun rememberSoundLevels(recorded: RecordedLevels?, position: () -> Long, duratio
                 if (told != from) { from = told; since = System.nanoTime() }
                 now.floatValue = recorded.near(told + ((System.nanoTime() - since) / 1_000_000L).coerceAtMost(400L))
                 delay(80)
+                // Frames stop with the screen, and so does this.
+                withInfiniteAnimationFrameNanos {}
             }
         }
     }
