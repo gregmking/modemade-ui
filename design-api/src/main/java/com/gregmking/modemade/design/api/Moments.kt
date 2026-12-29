@@ -1,17 +1,27 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /** The color of text and icons where this is drawn. */
 val Modemade.ink: Color
@@ -83,10 +93,91 @@ fun AppRowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modi
 @Composable
 fun appPortraitShape(index: Int = 0): Shape = Modemade.skin.portraitShape(index)
 
-/** The way a skin plays an empty page: a drawing about its own material, never a stock picture. [mark] is the app's own color, the one its icon has. */
+/** What will be on a page that is empty now: records, shows, or a list of things in order. */
+enum class EmptyScene { Library, Shows, Queue }
+
+/** What a setting is about, told by the color behind its icon. A skin in one color ignores it. */
+enum class SettingTone { Accent, Warm, Cool, Green, Neutral }
+
+/** A word under the column [at] of a chart. */
+data class ChartLabel(val at: Int, val text: String)
+
+/** An empty page: the skin draws the [scene] its own way. [mark] is the app's own color, the one its icon has. */
 @Composable
-fun AppEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier = Modifier, mark: Color = Color.Unspecified) =
-    Modemade.skin.EmptyPage(title, detail, action, modifier, mark)
+fun AppEmptyPage(
+    title: String,
+    detail: String,
+    action: LabeledAction?,
+    scene: EmptyScene,
+    modifier: Modifier = Modifier,
+    mark: Color = Color.Unspecified,
+) = Modemade.skin.EmptyPage(title, detail, action, modifier, mark, scene)
+
+/** The shape behind an icon at the start of a setting. */
+@Composable
+fun AppSettingBadge(tone: SettingTone = SettingTone.Accent, modifier: Modifier = Modifier, content: UiSlot) =
+    Modemade.skin.SettingBadge(tone, modifier, content)
+
+/** A [symbol] in an [AppSettingBadge]. */
+@Composable
+fun AppSettingIcon(symbol: UiSymbol, tone: SettingTone = SettingTone.Accent, modifier: Modifier = Modifier) =
+    AppSettingBadge(tone, modifier) { AppSymbol(symbol) }
+
+/** The app itself, at the top of its settings. [mark] fills the space it is given: use [AppIconMark]. [tag] is decoration, never read out, and not every skin shows it. */
+@Composable
+fun AppAboutCard(
+    name: String,
+    version: String,
+    mark: UiSlot,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    tag: String = "",
+) = Modemade.skin.AboutCard(name, version, summary, tag, mark, modifier)
+
+/** Choosing a theme from small pictures of it. [labels] are in the order of [ThemeMode]. */
+@Composable
+fun AppThemePreview(
+    mode: ThemeMode,
+    onMode: (ThemeMode) -> Unit,
+    labels: List<String>,
+    modifier: Modifier = Modifier,
+) = Modemade.skin.ThemePreview(mode, onMode, labels, modifier)
+
+/** A chart with one column per value. [highlight] is the column to point out. TalkBack hears [description] instead of the picture and its [labels]. */
+@Composable
+fun AppStatsChart(
+    values: List<Long>,
+    highlight: Int?,
+    labels: List<ChartLabel>,
+    description: String,
+    modifier: Modifier = Modifier,
+    height: Dp = 110.dp,
+) = Modemade.skin.StatsChart(values, highlight, labels, description, modifier, height)
+
+/** The app's launcher icon, cut the way a launcher cuts it: [foreground] is drawn half as large again as the space, which shows its middle. */
+@Composable
+fun AppIconMark(foreground: Painter, background: Color, modifier: Modifier = Modifier) =
+    Canvas(modifier.fillMaxSize().clipToBounds().background(background)) {
+        val whole = Size(size.width * 1.5f, size.height * 1.5f)
+        translate((size.width - whole.width) / 2, (size.height - whole.height) / 2) { with(foreground) { draw(whole) } }
+    }
+
+/** The words under a chart of [count] columns, each centered on its own column and kept inside the chart. One that would touch the word before it is left out. For skins to draw [AppStatsChart] with. */
+@Composable
+fun ChartLabels(labels: List<ChartLabel>, count: Int, modifier: Modifier = Modifier, text: @Composable (String) -> Unit) =
+    Layout({ labels.forEach { text(it.text) } }, modifier.fillMaxWidth()) { words, constraints ->
+        val placed = words.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        layout(constraints.maxWidth, placed.maxOfOrNull { it.height } ?: 0) {
+            var taken = 0
+            placed.forEachIndexed { i, word ->
+                val middle = constraints.maxWidth * (labels[i].at + 0.5f) / count.coerceAtLeast(1)
+                val x = (middle - word.width / 2f).roundToInt().coerceIn(0, (constraints.maxWidth - word.width).coerceAtLeast(0))
+                if (i > 0 && x < taken) return@forEachIndexed
+                word.placeRelative(x, 0)
+                taken = x + word.width + 4.dp.roundToPx()
+            }
+        }
+    }
 
 /** How loud something is, moving. [level] is read while drawing. Decorative: say what is happening in text. */
 @Composable

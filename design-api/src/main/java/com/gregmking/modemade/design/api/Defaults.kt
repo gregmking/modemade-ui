@@ -1,13 +1,13 @@
 package com.gregmking.modemade.design.api
 
-import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,9 +24,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** What a new skin gets until it draws its own: plain, correct, and made only from its tokens. */
@@ -68,5 +75,47 @@ internal fun DefaultScrollIndex(section: String, fraction: () -> Float, dragging
             .size(72.dp).clip(CircleShape).background(colors.selected), contentAlignment = Alignment.Center) {
             AppStyledText(section, Modemade.tokens.typography.headline, color = colors.onSelected, maxLines = 1)
         }
+    }
+}
+
+@Composable
+internal fun DefaultSettingBadge(modifier: Modifier, content: UiSlot) =
+    Box(modifier.size(36.dp), contentAlignment = Alignment.Center) { content() }
+
+@Composable
+internal fun DefaultAboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
+    AppSurface(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) { mark() }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (tag.isNotEmpty()) AppText(tag, Modifier.clearAndSetSemantics {}, TextRole.Caption, TextTone.Secondary)
+                AppText(name, role = TextRole.Title)
+                AppText(version, role = TextRole.Numeric, tone = TextTone.Secondary)
+                summary?.let { AppText(it, role = TextRole.Supporting, tone = TextTone.Secondary) }
+            }
+        }
+    }
+
+@Composable
+internal fun DefaultThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) =
+    AppChoice(labels.map { Choice(it) }, mode.ordinal, { onMode(ThemeMode.entries[it]) }, modifier)
+
+@Composable
+internal fun DefaultStatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) {
+    val most = (values.maxOrNull() ?: 0L).coerceAtLeast(1L)
+    val colors = Modemade.tokens.colors
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height)) {
+            val pitch = size.width / values.size.coerceAtLeast(1)
+            val bar = pitch * 0.64f
+            values.forEachIndexed { i, value ->
+                val at = if (rtl) values.lastIndex - i else i
+                val tall = if (value > 0L) (size.height * value / most).coerceAtLeast(4.dp.toPx()) else 2.dp.toPx()
+                drawRoundRect(if (i == highlight) colors.accent else colors.outline,
+                    Offset(at * pitch + (pitch - bar) / 2, size.height - tall), Size(bar, tall), CornerRadius(minOf(bar, tall) / 2))
+            }
+        }
+        ChartLabels(labels, values.size) { AppText(it, role = TextRole.Caption, tone = TextTone.Secondary, maxLines = 1) }
     }
 }

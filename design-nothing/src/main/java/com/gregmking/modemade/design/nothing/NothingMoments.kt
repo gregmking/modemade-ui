@@ -1,12 +1,5 @@
 package com.gregmking.modemade.design.nothing
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.takeOrElse
-import kotlinx.coroutines.delay
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -34,12 +27,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.AppStyledText
+import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.HapticBeat
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
@@ -72,6 +72,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /** Like a mechanical switch: one clean click, or two quick ones, never a swell. */
 internal fun nothingHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
@@ -173,21 +174,88 @@ internal fun madeUpDot(hash: UInt, x: Int, y: Int): Boolean {
     }
 }
 
-/** A page of dots with one lit: the place where the first thing will go. */
+/** What an empty page shows, drawn on its field of dots: a record, a microphone sending, a list. '#' is lit, 'o' is dim and '@' stands out. */
+private fun emptyPicture(scene: EmptyScene): List<String> = when (scene) {
+    EmptyScene.Library -> RecordDots
+    EmptyScene.Shows -> MicrophoneDots
+    EmptyScene.Queue -> ListDots
+}
+private val RecordDots = listOf(
+    "......ooooo......",
+    "....oo.....oo....",
+    "...o.........o...",
+    "..o...####..@.o..",
+    "..o..#........o..",
+    ".o..#..........o.",
+    ".o..#..###..#..o.",
+    ".o..#..#.#..#..o.",
+    ".o..#..###..#..o.",
+    ".o..#.......#..o.",
+    "..o..#.....#..o..",
+    "..o...#####...o..",
+    "...o.........o...",
+    "....oo.....oo....",
+    "......ooooo......",
+)
+private val MicrophoneDots = listOf(
+    "......#####......",
+    "....##.....##..@.",
+    "...#....#....#...",
+    "..#....###....#..",
+    "..#....###....#..",
+    "..#....###....#..",
+    "..#....###....#..",
+    "..#....###....#..",
+    "...#....#....#...",
+    "........#........",
+    "........#........",
+    "......#####......",
+)
+private val ListDots = listOf(
+    "@.@..##########..",
+    ".................",
+    "@.@..######......",
+    ".................",
+    ".................",
+    "o.o..oooooooooooo",
+    ".................",
+    "o.o..oooooooo....",
+    ".................",
+    ".................",
+    "o.o..ooooooooo...",
+    ".................",
+    "o.o..ooooo.......",
+)
+
+/** A field of dots with a few lit: what will be here, once there is something. */
 @Composable
-internal fun NothingEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) {
+internal fun NothingEmptyPage(
+    title: String,
+    detail: String,
+    action: LabeledAction?,
+    modifier: Modifier,
+    scene: EmptyScene,
+) {
     val c = Modemade.tokens.colors
+    val picture = emptyPicture(scene)
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 24.dp)) {
-        Canvas(Modifier.fillMaxWidth().height(306.dp)) {
-            val pitch = 18.dp.toPx()
-            val columns = (floor(size.width / pitch).toInt()).coerceAtLeast(1).let { if (it % 2 == 0) it - 1 else it }
+        Canvas(Modifier.fillMaxWidth().height(228.dp)) {
+            val pitch = 12.dp.toPx()
+            val rows = 19
+            // Odd, so that the picture has a middle to stand on.
+            val columns = floor(size.width / pitch).toInt().coerceAtLeast(17).let { if (it % 2 == 0) it - 1 else it }
             val left = (size.width - (columns - 1) * pitch) / 2
-            for (row in 0..16) for (column in 0 until columns) {
-                val lit = row == 8 && column == columns / 2
-                drawCircle(if (lit) c.onPage else c.off, (if (lit) 6.5.dp else 2.5.dp).toPx(), Offset(left + column * pitch, 9.dp.toPx() + row * pitch))
+            val top = (size.height - (rows - 1) * pitch) / 2
+            val firstRow = (rows - picture.size) / 2
+            val firstColumn = (columns - picture[0].length) / 2
+            for (row in 0 until rows) for (column in 0 until columns) {
+                val dot = picture.getOrNull(row - firstRow)?.getOrNull(column - firstColumn)
+                drawCircle(if (dot == '#' || dot == '@') c.onPage else if (dot == 'o') c.outline else c.off,
+                    when (dot) { '@' -> 4.6.dp; '#' -> 3.6.dp; 'o' -> 2.6.dp; else -> 1.2.dp }.toPx(), Offset(left + column * pitch, top + row * pitch))
             }
         }
-        AppStyledText(title, Modemade.tokens.typography.body.copy(fontSize = 18.sp, lineHeight = 26.sp), Modifier.padding(top = 44.dp).semantics { heading() })
+        AppStyledText(title, Modemade.tokens.typography.body.copy(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
+            Modifier.padding(top = 28.dp).semantics { heading() })
         if (detail.isNotEmpty()) NothingText(detail, Modifier.padding(top = 4.dp), tone = TextTone.Secondary)
         action?.let {
             NothingClickable(it.onClick, Modifier.padding(top = 22.dp).fillMaxWidth().heightIn(min = 56.dp), it.enabled, RoundedCornerShape(28.dp), c.selected, c.onSelected) {

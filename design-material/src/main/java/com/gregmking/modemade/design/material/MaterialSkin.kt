@@ -8,6 +8,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.ReadOnlyComposable
+import com.gregmking.modemade.design.api.EmptyScene
+import com.gregmking.modemade.design.api.SettingTone
+import com.gregmking.modemade.design.api.ChartLabel
+import androidx.compose.material3.LocalTextStyle
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.SoundLevels
 import com.gregmking.modemade.design.api.StripCover
@@ -148,7 +152,23 @@ object MaterialSkin : UiSkin {
     override fun MadeUpCover(title: String, modifier: Modifier) = MaterialMadeUpCover(title, modifier)
 
     @Composable
-    override fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) = MaterialEmptyPage(title, detail, action, modifier, mark)
+    override fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color, scene: EmptyScene) =
+        MaterialEmptyPage(title, detail, action, modifier, mark, scene)
+
+    @Composable
+    override fun SettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) = MaterialSettingBadge(tone, modifier, content)
+
+    @Composable
+    override fun AboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
+        MaterialAboutCard(name, version, summary, mark, modifier)
+
+    @Composable
+    override fun ThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) =
+        MaterialThemePreview(mode, onMode, labels, modifier)
+
+    @Composable
+    override fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) =
+        MaterialStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable
     override fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = MaterialLevelMeter(level, active, modifier, height, color)
@@ -245,6 +265,7 @@ object MaterialSkin : UiSkin {
             TextRole.Caption -> type.caption
             TextRole.Section -> type.section
             TextRole.Numeric -> type.numeric
+            TextRole.RowTitle -> type.rowTitle
         }
         val color = when (tone) {
             TextTone.Content -> LocalContentColor.current
@@ -267,17 +288,19 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun Toggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier,
-        detail: String?, enabled: Boolean) {
+        detail: String?, enabled: Boolean, leading: UiSlot?, inGroup: Boolean) {
         Row(
             modifier.fillMaxWidth().heightIn(min = 56.dp)
                 .clip(Modemade.tokens.shapes.surface)
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = Modemade.tokens.spacing.rowInset, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Modemade.tokens.spacing.iconGap),
         ) {
+            leading?.invoke()
             Column(Modifier.weight(1f)) {
-                M3Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f))
+                M3Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+                    style = if (inGroup) Modemade.tokens.typography.rowTitle else LocalTextStyle.current)
                 detail?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f)) }
             }
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)

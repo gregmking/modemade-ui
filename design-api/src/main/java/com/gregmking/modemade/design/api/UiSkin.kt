@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.Dp
 typealias UiSlot = @Composable () -> Unit
 
 enum class SurfaceTone { Page, Surface, Raised, Selected }
-enum class TextRole { Display, Headline, Title, Body, Supporting, Label, Caption, Section, Numeric }
+enum class TextRole { Display, Headline, Title, Body, Supporting, Label, Caption, Section, Numeric, RowTitle }
 enum class TextTone { Content, Secondary, Accent, Error }
 enum class ButtonKind { Primary, Secondary, Text }
 enum class StatusKind { Empty, Loading, Error }
@@ -35,7 +35,7 @@ data class GroupPosition(val index: Int, val count: Int) {
 /** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
 enum class UiSymbol {
     Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
-    Podcast, Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Back, ChevronRight, More,
+    Podcast, Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Palette, Back, ChevronRight, More,
     Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, UpNext, Transcript, Output,
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
@@ -123,6 +123,9 @@ interface UiSkin {
         modifier: Modifier,
         detail: String?,
         enabled: Boolean,
+        leading: UiSlot?,
+        /** It is a row among others, so its icon and words line up with theirs. */
+        inGroup: Boolean,
     )
 
     @Composable
@@ -376,8 +379,23 @@ interface UiSkin {
 
     /** [mark] is the app's own color, for a skin that draws in it. Unspecified where the app gave none. */
     @Composable
-    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) =
+    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color, scene: EmptyScene) =
         Status(StatusKind.Empty, title, modifier, detail, action)
+
+    @Composable
+    fun SettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) = DefaultSettingBadge(modifier, content)
+
+    @Composable
+    fun AboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
+        DefaultAboutCard(name, version, summary, tag, mark, modifier)
+
+    @Composable
+    fun ThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) =
+        DefaultThemePreview(mode, onMode, labels, modifier)
+
+    @Composable
+    fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) =
+        DefaultStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable
     fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = DefaultLevelMeter(level, active, modifier, height, color)
