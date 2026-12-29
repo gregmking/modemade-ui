@@ -12,4 +12,8 @@ gradlePlugin {
         id = "modemade.app"
         implementationClass = "com.gregmking.modemade.conventions.ModemadeAppPlugin"
     }
+    plugins.register("profiles") {
+        id = "modemade.profiles"
+        implementationClass = "com.gregmking.modemade.conventions.ModemadeProfilesPlugin"
+    }
 }

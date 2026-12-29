@@ -1,0 +1,37 @@
+# Adding an app or a skin
+
+An app is its own repository with this one as the submodule `modemade-ui/`, pinned to a commit. Each skin is a separate build of the app that contains only that skin: its components, fonts, icons and app icon. A new skin therefore adds nothing to the size of the existing builds.
+
+## An app
+
+1. Add the submodule and the build setup. `settings.gradle.kts`:
+
+   ```kotlin
+   pluginManagement {
+       includeBuild("modemade-ui/build-logic")
+       repositories { google(); mavenCentral(); gradlePluginPortal() }
+   }
+   plugins { id("modemade.settings") }
+   ```
+
+   `app/build.gradle.kts`, after the Android and Compose plugins: `id("modemade.app")`. It sets the SDK levels, one flavor per skin, debug builds that install side by side, unsigned shrunk releases, the language list and `checkSkinIsolation`. The app keeps its namespace, application ID, version and libraries.
+
+2. In `gradle.properties`, list the skins: `modemade.skins=material,nothing`. List in `modemade.foundationOnlySkins` those whose build must not contain Material 3.
+3. In `app/src/<skin>`, supply `SelectedSkin`, the license notices and the two drawings of the app icon, `ic_launcher_foreground` and `ic_launcher_monochrome`. Everything else goes in `app/src/main`, without asking which skin is selected.
+4. Name the language of `res/values` in `app/src/main/res/resources.properties`.
+5. For startup profiles, add a `:baselineprofile` module with `id("modemade.profiles")`. Copy the one in Modemade Voice, the smallest.
+
+Build screens from the `App…` components. If something is missing that another app could use, add it here, in both skins, rather than in the app.
+
+Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*` and `@color/modemade_icon_*`.
+
+## A skin
+
+1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
+2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with the same names as the other skins. `SkinColorsTest` compares them with the tokens.
+3. Put it in the Showcase and in its tests, which run the same contracts against every skin.
+4. In each app, add the name to `modemade.skins` and create `app/src/<skin>`.
+
+Use only fonts and artwork whose license allows it, and record them in `NOTICES.md`.
+
+Podcasts still keeps the Material 3 screens it came with for its Pixel build. `MATERIAL_SCREENS` in its `SelectedSkin.kt` says so; a new skin sets it to `false` and gets the shared ones.

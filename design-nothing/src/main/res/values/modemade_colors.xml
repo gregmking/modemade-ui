@@ -23,4 +23,9 @@
     <color name="modemade_widget_art_bg">@color/modemade_raised</color>
     <color name="modemade_widget_art_stroke">#33000000</color>
     <color name="modemade_widget_accent">@color/modemade_accent</color>
+    <!-- App icons: background, shape, second shape, and where the two meet. -->
+    <color name="modemade_icon_background">#111111</color>
+    <color name="modemade_icon_mark">#FFFFFF</color>
+    <color name="modemade_icon_accent">#E3262E</color>
+    <color name="modemade_icon_overlap">#FFFFFF</color>
 </resources>
