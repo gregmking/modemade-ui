@@ -66,6 +66,7 @@ import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.api.normalizedProgress
+import com.gregmking.modemade.design.api.launchLanding
 import com.gregmking.modemade.design.api.rememberMiniGestures
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.rememberWavePhase
@@ -190,7 +191,7 @@ internal fun MaterialMiniPlayer(title: String, subtitle: String?, artwork: UiSlo
                     Color.Transparent, c.onPrimary, Modifier.size(48.dp)) { it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Next) }
             }
             PlayButton(playing, toggleLabel, onToggle, toggleEnabled, remember { MutableInteractionSource() }, round = 26.dp, square = 18.dp, icon = 28.dp,
-                container = c.primaryContainer, content = c.onPrimaryContainer, modifier = Modifier.size(52.dp))
+                container = c.primaryContainer, content = c.onPrimaryContainer, modifier = Modifier.launchLanding().size(52.dp))
         }
     }
 }

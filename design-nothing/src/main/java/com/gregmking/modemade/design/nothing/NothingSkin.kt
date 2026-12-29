@@ -1,5 +1,8 @@
 package com.gregmking.modemade.design.nothing
 
+import android.graphics.Bitmap
+import android.graphics.RectF
+import android.window.SplashScreenView
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.takeOrElse
@@ -72,6 +75,11 @@ object NothingSkin:UiSkin {
         NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick,titles)
     @Composable override fun Dialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit)=
         NothingDialog(title,message,confirmLabel,dismissLabel,onConfirm,onDismiss)
+    override fun widgetCover(source:Bitmap,size:Int,place:WidgetCover,density:Float,rtl:Boolean)=nothingWidgetCover(source,size,place,density,rtl)
+    override fun widgetProgress(width:Int,height:Int,density:Float,fraction:Float,ink:WidgetInk,level:((Float)->Float?)?)=
+        nothingWidgetProgress(width,height,density,fraction,ink,level)
+    /** A cut, on the frame the last dots light. */
+    override fun endLaunch(splash:SplashScreenView,landing:RectF?)=splash.remove()
     @Composable override fun Slider(value:Float,label:String,onValueChange:(Float)->Unit,modifier:Modifier,enabled:Boolean)=
         NothingSlider(value,label,onValueChange,modifier,enabled)
     @Composable override fun SeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,

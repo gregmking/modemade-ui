@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For home screen widgets. Every skin has this name. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/geist_mono" android:fontVariationSettings="'wght' 340" />
+</font-family>
