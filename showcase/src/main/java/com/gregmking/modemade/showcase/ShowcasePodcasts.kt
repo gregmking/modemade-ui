@@ -940,7 +940,7 @@ private fun PodcastPlayerControls(state: PodcastFixtureState, displayed: Int, sc
         AppSeekBar(
             position = { state.fraction(state.current) }, label = stringResource(R.string.podcast_seek),
             onCommit = { state.seek((it * e.duration).roundToInt()) }, playing = state.playing,
-            chapters = podcastChapterFractions.mapIndexed { i, f -> SeekChapter(f, chapterLabels[i]) }, durationMs = e.duration * 1000L, levels = showcaseLevels,
+            chapters = podcastChapterFractions.mapIndexed { i, f -> SeekChapter(f, chapterLabels[i]) }, levels = showcaseLevels,
             highlights = if (chaptersWithAds) listOf(SeekRange(0.52f, 0.57f)) else emptyList(),
             interactionKey = state.current, onPreviewChange = onPreview, onTouchChange = onTouch,
             positionLabel = { f -> podcastTime((f * e.duration).roundToInt()) },

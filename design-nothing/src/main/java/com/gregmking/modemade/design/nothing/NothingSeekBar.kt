@@ -1,46 +1,28 @@
 package com.gregmking.modemade.design.nothing
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.SeekChapter
-import com.gregmking.modemade.design.api.SeekInteraction
 import com.gregmking.modemade.design.api.SeekRange
 import com.gregmking.modemade.design.api.SoundLevels
 import com.gregmking.modemade.design.api.UiColors
 import com.gregmking.modemade.design.api.normalizedProgress
 import com.gregmking.modemade.design.api.normalizedSeekRange
 import com.gregmking.modemade.design.api.rememberSeekInteraction
-import com.gregmking.modemade.design.api.shown
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -49,19 +31,22 @@ private val Dot = 4.3.dp
 private const val ROWS = 9
 
 /**
- * A row of dots for the whole song. What has played stands as tall as it was loud, what is left
- * is one dot high, and a single red column is where the sound is now.
+ * A row of dots for the whole song or episode, with a red column where the sound is now. What has
+ * been heard of a song stands as tall as it was loud. Everything else is one dot high, and so is an
+ * episode, where only the start of a chapter stands two high.
  */
 @Composable
 internal fun NothingSeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
     positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-    onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?) {
+    onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?,chapters:List<SeekChapter>) {
     val c=Modemade.tokens.colors
-    val interaction=rememberSeekInteraction(position,label,onCommit,enabled,positionLabel,2.5.dp,interactionKey,onPreviewChange,onTouchChange,steps=56)
+    val starts=remember(chapters){chapters.mapNotNull{normalizedProgress(it.start)}.filter{it>0f}.sorted()}
+    val heard=levels.takeIf{chapters.isEmpty()}
+    val interaction=rememberSeekInteraction(position,label,onCommit,enabled,positionLabel,2.5.dp,interactionKey,onPreviewChange,onTouchChange,steps=56,stops=starts)
     val validMarks=remember(marks){marks.mapNotNull(::normalizedProgress)}
     val validHighlights=remember(highlights){highlights.mapNotNull(::normalizedSeekRange)}
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Canvas(modifier.fillMaxWidth().widthIn(min=48.dp).height(56.dp).then(interaction.modifier)) {
+        Canvas(modifier.fillMaxWidth().widthIn(min=48.dp).height(if(heard!=null)56.dp else 48.dp).then(interaction.modifier)) {
             val columns=(floor((size.width-Dot.toPx())/Pitch.toPx()).toInt()+1).coerceAtLeast(2)
             val across=(size.width-5.dp.toPx())/(columns-1)
             val up=Pitch.toPx()
@@ -70,11 +55,14 @@ internal fun NothingSeekBar(position:()->Float?,label:String,onCommit:(Float)->U
             fun x(column:Int)=2.5.dp.toPx()+column*across
             val now=(interaction.fraction()*(columns-1)).roundToInt()
             val ink=c.onPage
+            val chapterColumns=starts.map{(it*(columns-1)).roundToInt()}
             for(column in 0 until columns) {
                 val height=when {
-                    column<now -> (levels.shown(column/(columns-1f))*ROWS).roundToInt().coerceIn(1,ROWS)
+                    column!=now&&column in chapterColumns -> 2
+                    column<now -> ((heard?.at(column/(columns-1f))?:0f)*ROWS).roundToInt().coerceIn(1,ROWS)
                     column>now -> 1
-                    playing&&!interaction.scrubbing&&levels!=null -> (levels.now*ROWS).roundToInt().coerceIn(2,ROWS)
+                    heard==null -> 4
+                    playing&&!interaction.scrubbing -> (heard.now*ROWS).roundToInt().coerceIn(2,ROWS)
                     else -> ROWS
                 }
                 val color=if(column<now)ink else if(column>now)c.off else if(interaction.enabled)c.now else c.outline
@@ -92,77 +80,6 @@ internal fun NothingSeekBar(position:()->Float?,label:String,onCommit:(Float)->U
                 if(interaction.focused)drawRect(c.onPage,Offset(x(now)-6.dp.toPx(),1.dp.toPx()),Size(12.dp.toPx(),size.height-2.dp.toPx()),style=Stroke(2.dp.toPx()))
             }
         }
-    }
-}
-
-private val MinuteWidth = 14.dp
-
-/**
- * Minutes on a ruler that slides under one red line, and below it the whole episode as one thin
- * line. Pull the ruler to be exact; touch the line to go far.
- * [compact] leaves the line alone.
- */
-@Composable
-internal fun NothingRuler(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
-    positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-    onPreviewChange:((Float?)->Unit)?,onTouchChange:((Boolean)->Unit)?,chapters:List<SeekChapter>,durationMs:Long,compact:Boolean) {
-    val c=Modemade.tokens.colors
-    val starts=remember(chapters){chapters.mapNotNull{normalizedProgress(it.start)}.sorted()}
-    val inner=remember(starts){starts.filter{it>0f}}
-    val minutes=durationMs/60_000f
-    // Either track can be held; the other follows it.
-    var pulled by remember(interactionKey){mutableStateOf<Float?>(null)}
-    var touched by remember(interactionKey){mutableStateOf<Float?>(null)}
-    val ruler=rememberSeekInteraction({touched?:position()},label,onCommit,enabled,positionLabel,0.dp,interactionKey,{pulled=it;onPreviewChange?.invoke(it)},onTouchChange,
-        steps=minutes.roundToInt().coerceAtLeast(1),stops=inner,travel=MinuteWidth*minutes.coerceAtLeast(1f))
-    val line=rememberSeekInteraction({pulled?:position()},label,onCommit,enabled,positionLabel,0.dp,interactionKey,{touched=it;onPreviewChange?.invoke(it)},onTouchChange,
-        steps=40,stops=inner)
-    val validHighlights=remember(highlights){highlights.mapNotNull(::normalizedSeekRange)}
-    val validMarks=remember(marks,inner){marks.mapNotNull(::normalizedProgress).filter{it !in inner}}
-    val measurer=rememberTextMeasurer()
-    val code=Modemade.tokens.typography.numeric.copy(fontSize=12.sp,lineHeight=16.sp,color=c.secondaryText)
-    val names=remember(starts,durationMs,code){starts.map{measurer.measure(clock((it*durationMs).toLong()),code)}}
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        // The line's touch target reaches up under the ruler's foot, where there's nothing to pull.
-        Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy((-8).dp)) {
-            // The line below says everything this does, once.
-            if(!compact)Box(Modifier.fillMaxWidth().height(112.dp).clearAndSetSemantics{}) {
-                Canvas(Modifier.matchParentSize().then(ruler.modifier).clipToBounds()) {
-                    val fraction=ruler.fraction()
-                    val minute=MinuteWidth.toPx()
-                    val middle=size.width/2
-                    fun x(at:Float)=middle+(at-fraction)*minutes*minute
-                    val quiet=c.outline
-                    val first=floor(fraction*minutes-middle/minute).toInt().coerceAtLeast(0)
-                    val last=(first+(size.width/minute).toInt()+2).coerceAtMost(floor(minutes).toInt())
-                    for(m in first..last) {
-                        val at=x(m/minutes.coerceAtLeast(.01f))
-                        drawLine(if(at<=middle)c.onPage else quiet,Offset(at,88.dp.toPx()),Offset(at,104.dp.toPx()),1.5.dp.toPx())
-                    }
-                    validHighlights.forEach{drawLine(c.onPage,Offset(x(it.start),107.dp.toPx()),Offset(x(it.end),107.dp.toPx()),2.dp.toPx())}
-                    validMarks.forEach{val at=x(it);drawLine(c.onPage,Offset(at,70.dp.toPx()),Offset(at,84.dp.toPx()),2.dp.toPx(),StrokeCap.Round)}
-                    starts.forEachIndexed{i,start->
-                        val at=x(start)
-                        drawLine(if(at<=middle)c.onPage else quiet,Offset(at,44.dp.toPx()),Offset(at,104.dp.toPx()),2.5.dp.toPx())
-                        if(at>-80.dp.toPx()&&at<size.width)drawText(names[i],topLeft=Offset(at+7.dp.toPx(),42.dp.toPx()))
-                    }
-                    drawLine(if(ruler.enabled)c.now else c.outline,Offset(middle,6.dp.toPx()),Offset(middle,108.dp.toPx()),2.5.dp.toPx())
-                }
-            }
-            EpisodeLine(line,inner,validHighlights,c)
-        }
-    }
-}
-
-@Composable
-private fun EpisodeLine(interaction:SeekInteraction,starts:List<Float>,highlights:List<SeekRange>,c:UiColors) {
-    Canvas(Modifier.padding(horizontal=24.dp).fillMaxWidth().height(48.dp).then(interaction.modifier)) {
-        val y=size.height/2
-        val at=size.width*interaction.fraction()
-        drawThinLine(c,at,y,if(interaction.enabled)c.now else c.outline,9.dp.toPx())
-        starts.forEach{drawLine(c.onPage,Offset(size.width*it,y-5.dp.toPx()),Offset(size.width*it,y+5.dp.toPx()),1.5.dp.toPx())}
-        highlights.forEach{drawLine(c.onPage,Offset(size.width*it.start,y+10.dp.toPx()),Offset(size.width*it.end,y+10.dp.toPx()),2.dp.toPx())}
-        if(interaction.focused)drawRect(c.onPage,Offset(at-6.dp.toPx(),y-13.dp.toPx()),Size(12.dp.toPx(),26.dp.toPx()),style=Stroke(2.dp.toPx()))
     }
 }
 

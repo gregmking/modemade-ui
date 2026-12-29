@@ -131,8 +131,7 @@ fun AppAboutCard(
     mark: UiSlot,
     modifier: Modifier = Modifier,
     summary: String? = null,
-    tag: String = "",
-) = Modemade.skin.AboutCard(name, version, summary, tag, mark, modifier)
+) = Modemade.skin.AboutCard(name, version, summary, mark, modifier)
 
 /** Choosing a theme from small pictures of it. [labels] are in the order of [ThemeMode]. */
 @Composable

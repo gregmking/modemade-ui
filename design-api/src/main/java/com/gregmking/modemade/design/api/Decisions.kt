@@ -40,6 +40,8 @@ data class SkinDecisions(
     val lineTimes: Boolean = false,
     /** Playing now takes the whole width of the cover. */
     val fullBleedCover: Boolean = true,
+    /** Settings open with a card about the app. Otherwise its name and version are a row under About. */
+    val aboutCard: Boolean = true,
 )
 
 val Modemade.decisions: SkinDecisions

@@ -7,10 +7,8 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.Layout
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -58,7 +55,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
         Column(Modifier.fillMaxSize()) {
             if(showHeader&&!edgeToEdge) {
                 if(header!=null)Box(Modifier.fillMaxWidth()){header()}
-                else Row(Modifier.fillMaxWidth().padding(horizontal=24.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,
+                else Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     NothingText(title,Modifier.weight(1f),TextRole.Display,maxLines=2)
                     actions?.invoke()
@@ -189,9 +186,8 @@ internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,
             val close={keyboard?.hide();expanded=false;Unit}
             Column(Modifier.fillMaxSize().background(c.page).safeDrawingPadding()) {
                 val typed=field.text.toString().trim()
-                AppStyledText(typed.ifBlank{hint},Modemade.tokens.typography.hero.copy(fontSize=if(typed.length in 1..9)64.sp else 40.sp,
-                    lineHeight=if(typed.length in 1..9)72.sp else 46.sp,letterSpacing=(-1.2).sp),
-                    Modifier.padding(horizontal=24.dp).padding(top=8.dp).then(if(typed.isEmpty())Modifier.clearAndSetSemantics{} else Modifier.semantics{heading()}),
+                AppStyledText(typed.ifBlank{hint},Modemade.tokens.typography.hero,
+                    Modifier.padding(horizontal=20.dp).padding(top=12.dp,bottom=4.dp).then(if(typed.isEmpty())Modifier.clearAndSetSemantics{} else Modifier.semantics{heading()}),
                     color=if(typed.isEmpty())c.secondaryText else c.onPage,maxLines=1)
                 Box(Modifier.weight(1f).fillMaxWidth()){results(close)}
                 Row(Modifier.padding(horizontal=16.dp,vertical=8.dp).fillMaxWidth().heightIn(min=60.dp).clip(RoundedCornerShape(30.dp)).background(c.surface)

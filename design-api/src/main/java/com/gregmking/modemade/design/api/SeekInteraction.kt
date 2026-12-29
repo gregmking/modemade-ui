@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.isSpecified
 import kotlin.math.abs
 
 /** A finite normalized position, with out-of-range finite values clamped. */
@@ -89,11 +88,6 @@ fun rememberSeekInteraction(
     steps: Int = 20,
     /** Fractions that feel stronger to pass, such as where chapters start. */
     stops: List<Float> = emptyList(),
-    /**
-     * For a track that slides under a fixed mark: how long the whole of it is. Dragging then
-     * pulls the track along, and a tap that doesn't drag leaves the position alone.
-     */
-    travel: Dp = Dp.Unspecified,
 ): SeekInteraction {
     val latestPosition by rememberUpdatedState(position)
     val available by remember { derivedStateOf { normalizedProgress(latestPosition()) != null } }
@@ -108,7 +102,6 @@ fun rememberSeekInteraction(
     val scrubbing by remember(draft) { derivedStateOf { draft.fraction != null } }
     val progress = { if (canSeek) draft.fraction ?: normalizedProgress(latestPosition()) ?: 0f else normalizedProgress(latestPosition()) ?: 0f }
     val haptic by rememberUpdatedState(rememberUiHaptics())
-    val latestTravel by rememberUpdatedState(travel)
     val latestSteps by rememberUpdatedState(steps)
     val latestStops by rememberUpdatedState(stops)
 
@@ -143,19 +136,15 @@ fun rememberSeekInteraction(
                 } finally { touch?.invoke(false) }
             }
         }
-        // A sliding track always has a whole-length one beside it, and that one takes the keys.
-        if (!travel.isSpecified) input = input.seekKeyboard({ latestPosition() }, { latestCommit(it) }) { focused = it }
+        input = input.seekKeyboard({ latestPosition() }, { latestCommit(it) }) { focused = it }
         input = input
             .pointerInput(draft, trackInset, interactionKey) {
                 val inset = trackInset.toPx()
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = true)
                     val start = down.position
-                    val pulled = latestTravel.isSpecified
-                    val origin = normalizedProgress(latestPosition()) ?: 0f
                     fun fractionAt(x: Float): Float =
-                        if (pulled) (origin - (x - start.x) / latestTravel.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
-                        else ((x - inset) / (size.width - inset * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        ((x - inset) / (size.width - inset * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     var dragging = false
                     var previousStep = -1
                     var previousStop = -1
@@ -189,7 +178,7 @@ fun rememberSeekInteraction(
                                             change.position.y < 0f || change.position.y > size.height)) break
                                 report(change.position.x)
                                 change.consume()
-                                if (latestKey == interactionKey && (dragging || !pulled)) {
+                                if (latestKey == interactionKey) {
                                     if (!dragging) haptic(UiHaptic.Select)
                                     draft.finish()?.let { if (it != applied) commit(it) }
                                 }

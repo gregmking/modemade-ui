@@ -83,12 +83,11 @@ internal fun DefaultSettingBadge(modifier: Modifier, content: UiSlot) =
     Box(modifier.size(36.dp), contentAlignment = Alignment.Center) { content() }
 
 @Composable
-internal fun DefaultAboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
+internal fun DefaultAboutCard(name: String, version: String, summary: String?, mark: UiSlot, modifier: Modifier) =
     AppSurface(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) { mark() }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (tag.isNotEmpty()) AppText(tag, Modifier.clearAndSetSemantics {}, TextRole.Caption, TextTone.Secondary)
                 AppText(name, role = TextRole.Title)
                 AppText(version, role = TextRole.Numeric, tone = TextTone.Secondary)
                 summary?.let { AppText(it, role = TextRole.Supporting, tone = TextTone.Secondary) }

@@ -42,16 +42,17 @@ internal val mono = FontFamily(mono(340), mono(400), mono(600))
 private fun type(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, family: FontFamily = geist) =
     TextStyle(fontFamily = family, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 internal val typography = UiTypography(
-    display = type(40, 46, family = serif),
-    headline = type(30, 36, FontWeight.SemiBold),
+    display = type(29, 36, family = serif),
+    headline = type(22, 28, FontWeight.Medium),
     title = type(20, 26, FontWeight.SemiBold),
     body = type(16, 23),
     supporting = type(14, 20),
     label = type(14, 20, FontWeight.Medium),
     caption = type(12, 18),
-    section = type(16, 22, FontWeight.SemiBold),
+    section = type(14, 20, FontWeight.Medium),
     numeric = type(14, 20, family = mono).copy(fontFeatureSettings = "tnum"),
-    hero = type(40, 46, family = serif).copy(letterSpacing = (-0.6).sp),
+    hero = type(29, 36, family = serif).copy(letterSpacing = (-0.3).sp),
+    rowTitle = type(17, 22),
     readout = type(112, 104, FontWeight(340), mono).copy(letterSpacing = (-7).sp, fontFeatureSettings = "tnum"),
 )
 internal fun contrast(a: Color, b: Color): Float {
@@ -62,22 +63,22 @@ internal fun contrast(a: Color, b: Color): Float {
 internal fun highContrastInk(background: Color): Color =
     if (contrast(background, Color.Black) >= contrast(background, Color.White)) Color.Black else Color.White
 internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTokens {
-    val page = if (dark) Color(0xFF111111) else Color(0xFFF2F2F0)
-    val surface = if (dark) Color(0xFF1D1D1D) else Color.White
-    val raised = if (dark) Color(0xFF2C2C2C) else Color(0xFFE4E4E2)
+    val page = if (dark) Color(0xFF1B1B1B) else Color(0xFFF2F2F0)
+    val surface = if (dark) Color(0xFF303030) else Color.White
+    val raised = if (dark) Color(0xFF3E3E3E) else Color(0xFFE4E4E2)
     val ink = if (dark) Color(0xFFF8F8F8) else Color(0xFF171717)
-    val secondary = if (dark) Color(0xFFC5C5C5) else Color(0xFF565656)
-    val red = if (dark) Color(0xFFFF777A) else Color(0xFFBC1029)
+    val secondary = if (dark) Color(0xFFB4B4B4) else Color(0xFF565656)
+    val red = if (dark) Color(0xFFFF8A8C) else Color(0xFFBC1029)
     // Quiet unless someone asks for their wallpaper's color. Red is kept for one thing: now.
     val accent = wallpaperAccent?.takeIf {
         contrast(it,page)>=4.5f && contrast(it,surface)>=4.5f && contrast(it,raised)>=4.5f
     } ?: ink
     return UiTokens(
         UiColors(page,ink,surface,ink,raised,ink,secondary,accent,highContrastInk(accent),
-            ink,highContrastInk(ink),if(dark) Color(0xFF898989) else Color(0xFF737373),red,
-            now=if(dark) Color(0xFFFF5257) else red,row=Color.Unspecified,line=if(dark) Color(0xFF3A3A3A) else Color(0xFFCFCFCC)),
-        typography, UiShapes(RoundedCornerShape(16.dp),CircleShape,RoundedCornerShape(2.dp),0.dp,0.dp),
-        UiSpacing(8.dp,12.dp,20.dp,24.dp,48.dp,0.dp,textInset=0.dp,rowInset=0.dp,textButtonInset=20.dp,iconGap=14.dp),
+            ink,highContrastInk(ink),if(dark) Color(0xFF8E8E8E) else Color(0xFF737373),red,
+            now=if(dark) Color(0xFFFF5257) else red,row=surface,line=if(dark) Color(0xFF474747) else Color(0xFFCFCFCC)),
+        typography, UiShapes(RoundedCornerShape(16.dp),CircleShape,RoundedCornerShape(8.dp),16.dp,4.dp),
+        UiSpacing(8.dp,12.dp,20.dp,12.dp,48.dp,1.dp,textInset=8.dp,rowInset=16.dp,textButtonInset=20.dp,iconGap=14.dp),
         UiMotion(100.milliseconds,180.milliseconds,240.milliseconds,straight(),straight(),straight(),straight()),
     )
 }
@@ -86,7 +87,7 @@ internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTok
 internal fun <T> straight(millis: Int = 180): FiniteAnimationSpec<T> = tween(millis, easing = LinearEasing)
 
 /** A dot that is off. */
-val UiColors.off: Color get() = if (page.luminance() < .5f) Color(0xFF4C4C4C) else Color(0xFFBDBDB9)
+val UiColors.off: Color get() = if (page.luminance() < .5f) Color(0xFF565656) else Color(0xFFBDBDB9)
 
 @Composable
 private fun wallpaperAccent(dark: Boolean): Color {

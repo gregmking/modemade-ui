@@ -21,6 +21,7 @@ import com.gregmking.modemade.design.api.*
 /** Independent, Foundation-only OS5-inspired skin. No Material widgets or OEM assets. */
 object NothingSkin:UiSkin {
     override val defaultDynamicColor=false
+    override val sectionTone=TextTone.Secondary
     override val decisions=SkinDecisions(
         search=SearchPlacement.Dock,
         libraryHeader=LibraryHeader.Count,
@@ -31,6 +32,7 @@ object NothingSkin:UiSkin {
         paddedNumbers=true,
         lineTimes=true,
         fullBleedCover=false,
+        aboutCard=false,
     )
     override val ink:Color @Composable @ReadOnlyComposable get()=LocalNothingInk.current
     override fun haptics(event:UiHaptic)=nothingHaptics(event)
@@ -42,11 +44,8 @@ object NothingSkin:UiSkin {
     @Composable override fun MadeUpCover(title:String,modifier:Modifier)=NothingMadeUpCover(title,modifier)
     @Composable override fun EmptyPage(title:String,detail:String,action:LabeledAction?,modifier:Modifier,mark:Color,scene:EmptyScene)=
         NothingEmptyPage(title,detail,action,modifier,scene)
-    @Composable override fun SettingBadge(tone:SettingTone,modifier:Modifier,content:UiSlot)=NothingSettingBadge(modifier,content)
-    @Composable override fun AboutCard(name:String,version:String,summary:String?,tag:String,mark:UiSlot,modifier:Modifier)=
-        NothingAboutCard(name,version,summary,tag,mark,modifier)
-    @Composable override fun ThemePreview(mode:ThemeMode,onMode:(ThemeMode)->Unit,labels:List<String>,modifier:Modifier)=
-        NothingThemePreview(mode,onMode,labels,modifier)
+    /** Settings are words alone here. */
+    @Composable override fun SettingBadge(tone:SettingTone,modifier:Modifier,content:UiSlot)=Unit
     @Composable override fun StatsChart(values:List<Long>,highlight:Int?,labels:List<ChartLabel>,description:String,modifier:Modifier,height:Dp)=
         NothingStatsChart(values,highlight,labels,description,modifier,height)
     @Composable override fun LevelMeter(level:()->Float,active:Boolean,modifier:Modifier,height:Dp,color:Color)=NothingLevelMeter(level,active,modifier,height,color)
@@ -92,9 +91,8 @@ object NothingSkin:UiSkin {
         NothingSlider(value,label,onValueChange,modifier,enabled)
     @Composable override fun SeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
         positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-        onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?,chapters:List<SeekChapter>,durationMs:Long,compact:Boolean)=
-        if(chapters.isNotEmpty()&&durationMs>0)NothingRuler(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,onTouchChange,chapters,durationMs,compact)
-        else NothingSeekBar(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,playing,onTouchChange,levels)
+        onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?,chapters:List<SeekChapter>)=
+        NothingSeekBar(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,playing,onTouchChange,levels,chapters)
     @Composable override fun Segmented(labels:List<String>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=
         NothingChoice(labels.map{Choice(it)},selectedIndex,onSelect,modifier)
     @Composable override fun MiniPlayer(title:String,subtitle:String?,artwork:UiSlot,playing:Boolean,toggleLabel:String,openLabel:String,
@@ -109,7 +107,7 @@ object NothingSkin:UiSkin {
         NothingSymbol(symbol,description,modifier,tint.takeOrElse{LocalNothingInk.current})
     @Composable override fun ActionPair(primary:LabeledAction,secondary:LabeledAction?,modifier:Modifier)=NothingActionPair(primary,secondary,modifier)
     @Composable override fun Choice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=NothingChoice(options,selectedIndex,onSelect,modifier)
-    @Composable override fun ListGroup(modifier:Modifier,content:UiSlot){Column(modifier.fillMaxWidth()){content()}}
+    @Composable override fun ListGroup(modifier:Modifier,content:UiSlot)=NothingGroup(modifier,content)
     @Composable override fun Switch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modifier,enabled:Boolean)=
         NothingSwitch(checked,onCheckedChange,modifier,enabled)
     @Composable override fun Panel(onDismiss:()->Unit,closeLabel:String,maxWidth:Dp,content:@Composable ColumnScope.()->Unit)=
@@ -118,7 +116,7 @@ object NothingSkin:UiSkin {
         keyboardOptions:KeyboardOptions,onKeyboardAction:(()->Unit)?,enabled:Boolean,placeholder:String?,minLines:Int,maxLines:Int,showLabel:Boolean)=
         NothingTextField(state,label,modifier,secret,error,keyboardOptions,onKeyboardAction,enabled,placeholder,minLines,maxLines,showLabel)
     @Composable override fun IconButton(symbol:UiSymbol,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean,
-        selected:Boolean?,filled:Boolean,symbolModifier:Modifier)=NothingIconButton(symbol,label,onClick,modifier,enabled,selected,filled,symbolModifier)
+        selected:Boolean?,filled:Boolean,symbolModifier:Modifier)=NothingIconButton(symbol,label,onClick,modifier,enabled,selected,symbolModifier)
     @Composable override fun Steps(step:Int,count:Int,modifier:Modifier)=NothingSteps(step,count,modifier)
     @Composable override fun RowStack(content:UiSlot)=content()
     @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,

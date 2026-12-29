@@ -123,8 +123,10 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
     val focus by source.collectIsFocusedAsState()
     val press by source.collectIsPressedAsState()
     val haptic=rememberUiHaptics()
-    Row(modifier.fillMaxWidth().heightIn(min=56.dp).clip(RoundedCornerShape(12.dp))
-        .then(if(focus) Modifier.border(2.dp,c.onPage,RoundedCornerShape(12.dp)) else Modifier)
+    // A row in a group is already cut to its place in it.
+    val shape=RoundedCornerShape(if(inGroup)Modemade.tokens.shapes.groupInner else 12.dp)
+    Row(modifier.fillMaxWidth().heightIn(min=52.dp).then(if(inGroup)Modifier else Modifier.clip(shape))
+        .then(if(focus) Modifier.border(2.dp,c.onPage,shape) else Modifier)
         .then(if(press&&enabled)Modifier.background(c.onPage.copy(alpha=.08f))else Modifier)
         .toggleable(checked,interactionSource=source,indication=null,enabled=enabled,role=Role.Switch){
             haptic(UiHaptic.Select); onCheckedChange(it)
@@ -132,7 +134,7 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
         horizontalArrangement=Arrangement.spacedBy(if(leading!=null)Modemade.tokens.spacing.iconGap else 16.dp)) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {
-            NothingText(label,tone=if(enabled)TextTone.Content else TextTone.Secondary)
+            NothingText(label,role=TextRole.RowTitle,tone=if(enabled)TextTone.Content else TextTone.Secondary)
             detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary) }
         }
         NothingSwitch(checked,null,Modifier,enabled)
@@ -143,18 +145,19 @@ internal fun NothingToggle(label:String,checked:Boolean,onCheckedChange:(Boolean
 internal fun NothingSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modifier,enabled:Boolean) {
     val c=Modemade.tokens.colors
     val haptic=rememberUiHaptics()
-    val fill by animateColorAsState(if(checked&&enabled)c.accent else c.raised,label="nothing-switch")
+    val fill by animateColorAsState(if(checked&&enabled)c.accent else c.outline,label="nothing-switch")
     val at by animateFloatAsState(if(checked)1f else -1f,Modemade.tokens.motion.componentSpec,label="nothing-thumb")
     val source=remember{MutableInteractionSource()}
     val focus by source.collectIsFocusedAsState()
     Box(modifier.then(if(onCheckedChange!=null)Modifier.sizeIn(minWidth=52.dp,minHeight=48.dp).toggleable(checked,interactionSource=source,
         indication=null,enabled=enabled,role=Role.Switch){haptic(UiHaptic.Select);onCheckedChange(it)} else Modifier),contentAlignment=Alignment.Center) {
-        Box(Modifier.size(52.dp,30.dp).clip(CircleShape).background(fill).border(if(focus)2.dp else 1.dp,if(focus)c.onPage else c.outline,CircleShape)
-            .padding(4.dp),contentAlignment=androidx.compose.ui.BiasAlignment(at.coerceIn(-1f,1f),0f)) {
-            Box(Modifier.size(22.dp).background(if(checked&&enabled)c.onAccent else c.secondaryText,CircleShape))
+        Box(Modifier.alpha(if(enabled)1f else .5f).size(40.dp,28.dp).clip(CircleShape).background(fill)
+            .then(if(focus)Modifier.border(2.dp,c.onPage,CircleShape)else Modifier).padding(2.dp),contentAlignment=androidx.compose.ui.BiasAlignment(at.coerceIn(-1f,1f),0f)) {
+            Box(Modifier.size(24.dp).background(if(checked&&enabled)c.onAccent else c.surface,CircleShape))
         }
     }
 }
+/** One capsule for all of them, with the chosen one filled in. */
 @Composable
 internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier) {
     if(options.isEmpty())return
@@ -168,17 +171,17 @@ internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)
                 val source=remember { MutableInteractionSource() }
                 val focus by source.collectIsFocusedAsState()
                 val pressed by source.collectIsPressedAsState()
-                val fill=if(selected)c.selected else c.raised
+                val fill=if(selected)c.selected else Color.Transparent
                 val ink=if(selected)c.onSelected else c.onSurface
                 // Width is provided by the parent or wraps in a single column; labels never disappear.
-                Box(Modifier.then(if(vertical)Modifier.fillMaxWidth() else Modifier.width((maxWidth-8.dp*(options.size-1))/options.size))
+                Box(Modifier.then(if(vertical)Modifier.fillMaxWidth() else Modifier.width((maxWidth-6.dp)/options.size))
                     .heightIn(min=48.dp).clip(CircleShape).background(fill)
                     .then(if(focus) Modifier.border(2.dp,ink,CircleShape) else Modifier)
                     .then(if(pressed) Modifier.background(ink.copy(alpha=.12f)) else Modifier)
                     .selectable(selected,source,null,role=Role.RadioButton,onClick={if(!selected){haptic(UiHaptic.Select);onSelect(i)}})
                     .semantics { if(option.iconOnly) contentDescription=option.label }
                     .padding(horizontal=8.dp,vertical=8.dp),contentAlignment=Alignment.Center) {
-                    CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides fill) {
+                    CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides if(selected)c.selected else c.raised) {
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             option.icon?.invoke()
                             if(!option.iconOnly||option.icon==null) NothingText(option.label,role=TextRole.Label,align=TextAlign.Center)
@@ -187,8 +190,8 @@ internal fun NothingChoice(options:List<Choice>,selectedIndex:Int,onSelect:(Int)
                 }
             }
         }
-        if(stacked)Column(Modifier.selectableGroup(),verticalArrangement=Arrangement.spacedBy(8.dp)){items(true)}
-        else Row(Modifier.selectableGroup(),horizontalArrangement=Arrangement.spacedBy(8.dp)){items(false)}
+        val track=Modifier.clip(RoundedCornerShape(27.dp)).background(c.raised).padding(3.dp).selectableGroup()
+        if(stacked)Column(track){items(true)} else Row(track){items(false)}
     }
 }
 @Composable
@@ -274,14 +277,14 @@ internal fun NothingStatus(kind:StatusKind,title:String,modifier:Modifier,detail
         action?.let { NothingButton(it.label,it.onClick,Modifier,ButtonKind.Secondary,it.enabled) }
     }
 }
-/** Round, on a quiet background. One that is on also has a dot, so color isn't the only sign. */
+/** A plain sign with nothing behind it. One that is on has a round of its own and a dot, so color isn't the only sign. */
 @Composable
 internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean,
-    selected:Boolean?,filled:Boolean,symbolModifier:Modifier) {
+    selected:Boolean?,symbolModifier:Modifier) {
     val c=Modemade.tokens.colors
     val haptic=rememberUiHaptics()
-    // The surface already stands off the page, so [filled] has nothing to add.
-    val fill=if(selected==true)c.raised else c.surface
+    val fill=if(selected==true)c.raised else Color.Transparent
+    val ink=if(selected==true)c.onRaised else LocalNothingInk.current
     val source=remember{MutableInteractionSource()}
     val focus by source.collectIsFocusedAsState()
     val pressed by source.collectIsPressedAsState()
@@ -289,13 +292,13 @@ internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,mod
     val action=if(selected!=null)Modifier.toggleable(selected,source,null,enabled=enabled,role=Role.Checkbox,onValueChange={act()})
         else Modifier.clickable(source,null,enabled=enabled,role=Role.Button,onClick=act)
     Box(modifier.size(48.dp).alpha(if(enabled)1f else .38f).clip(CircleShape).background(fill)
-        .then(if(pressed)Modifier.background(c.onRaised.copy(alpha=.12f))else Modifier)
-        .then(if(focus)Modifier.border(2.dp,c.onRaised,CircleShape)else Modifier)
+        .then(if(pressed)Modifier.background(ink.copy(alpha=.12f))else Modifier)
+        .then(if(focus)Modifier.border(2.dp,ink,CircleShape)else Modifier)
         .semantics{contentDescription=label}.then(action),contentAlignment=Alignment.Center) {
-        NothingSymbol(symbol,null,symbolModifier.size(22.dp),c.onRaised)
+        NothingSymbol(symbol,null,symbolModifier.size(24.dp),ink)
         if(selected==true)Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(6.dp).background(c.onRaised,CircleShape))
     }
 }
 @Composable
 internal fun NothingSteps(step:Int,count:Int,modifier:Modifier)=
-    NothingText(stringResource(R.string.modemade_step,step,count),modifier,TextRole.Numeric)
+    NothingText(stringResource(R.string.modemade_step,step,count),modifier.padding(end=Modemade.tokens.spacing.textInset),TextRole.Numeric)

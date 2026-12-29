@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,7 +33,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
@@ -89,42 +86,43 @@ internal fun nothingHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
 internal fun nothingPageTransform(): ContentTransform =
     fadeIn(tween(90, 90, LinearEasing)) togetherWith fadeOut(tween(90, easing = LinearEasing))
 
-/** Settings written out as words. What each is set to is the bold part. */
+/** One card of settings, side by side: what each is, and under it what it is set to. */
 @Composable
 internal fun NothingPlayerActions(actions: List<PlayerAction>, modifier: Modifier) {
-    val c = Modemade.tokens.colors
-    val type = Modemade.tokens.typography
-    FlowRow(modifier.fillMaxWidth().drawBehind { drawLine(c.line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) },
-        horizontalArrangement = Arrangement.SpaceBetween) {
-        actions.forEach { action ->
-            NothingClickable(action.onClick, Modifier.semantics {
+    val tokens = Modemade.tokens
+    val c = tokens.colors
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val stacked = LocalDensity.current.fontScale >= 1.5f || maxWidth < 88.dp * actions.size
+        val cell: @Composable (PlayerAction, Modifier) -> Unit = { action, place ->
+            NothingClickable(action.onClick, place.semantics {
                 action.checked?.let { toggleableState = ToggleableState(it) }
-                action.value?.let { stateDescription = it }
-            }, action.enabled, RoundedCornerShape(12.dp), description = action.label, event = UiHaptic.Press) {
-                Row(Modifier.heightIn(min = 48.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val value = action.value
-                    val strong = type.label.copy(fontWeight = FontWeight.SemiBold)
-                    AppStyledText(action.name, if (value == null) strong else type.supporting, color = if (value == null || !action.enabled) LocalNothingInk.current else c.secondaryText)
-                    if (value != null) AppStyledText(value, if (value.any(Char::isDigit)) type.numeric.copy(fontWeight = FontWeight.SemiBold) else strong)
+                action.value?.takeIf { it !in action.label }?.let { stateDescription = it }
+            }, action.enabled, RoundedCornerShape(tokens.shapes.groupInner), c.row, c.onSurface, action.label, event = UiHaptic.Press) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).clearAndSetSemantics {}) {
+                    // With nothing to be set to, its name is what there is to read.
+                    if (action.value == null) AppStyledText(action.name, tokens.typography.body.copy(lineHeight = 22.sp), maxLines = 1)
+                    else AppStyledText(action.name, tokens.typography.supporting.copy(fontSize = 13.sp, lineHeight = 18.sp), color = c.secondaryText, maxLines = 1)
+                    action.value?.let { AppStyledText(it, tokens.typography.body.copy(lineHeight = 22.sp), maxLines = 1) }
                 }
             }
         }
+        val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(tokens.shapes.groupOuter))
+        if (stacked) Column(card, Arrangement.spacedBy(tokens.spacing.groupGap)) { actions.forEach { cell(it, Modifier.fillMaxWidth()) } }
+        else Row(card, Arrangement.spacedBy(tokens.spacing.groupGap)) { actions.forEach { cell(it, Modifier.weight(1f).heightIn(min = 62.dp)) } }
     }
 }
 
-/** Buttons that share one capsule. */
+/** Plain signs beside each other. One that is on is filled in. */
 @Composable
 internal fun NothingIconGroup(actions: List<PlayerAction>, modifier: Modifier) {
     val c = Modemade.tokens.colors
-    CompositionLocalProvider(LocalNothingInk provides c.onSurface, LocalNothingFill provides c.surface) {
-        Row(modifier.clip(CircleShape).background(c.surface).padding(horizontal = if (actions.size > 1) 4.dp else 0.dp)) {
-            actions.forEach { action ->
-                val on = action.checked == true
-                NothingClickable(action.onClick, Modifier.size(48.dp).then(action.checked?.let { v -> Modifier.semantics { toggleableState = ToggleableState(v) } } ?: Modifier),
-                    action.enabled, description = action.label, event = UiHaptic.Press) {
-                    Box(Modifier.size(36.dp).background(if (on) c.selected else androidx.compose.ui.graphics.Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
-                        NothingSymbol(action.symbol, modifier = Modifier.size(22.dp), tint = if (on) c.onSelected else c.onSurface)
-                    }
+    Row(modifier) {
+        actions.forEach { action ->
+            val on = action.checked == true
+            NothingClickable(action.onClick, Modifier.size(48.dp).then(action.checked?.let { v -> Modifier.semantics { toggleableState = ToggleableState(v) } } ?: Modifier),
+                action.enabled, description = action.label, event = UiHaptic.Press) {
+                Box(Modifier.size(36.dp).background(if (on) c.selected else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
+                    NothingSymbol(action.symbol, modifier = Modifier.size(24.dp), tint = if (on) c.onSelected else LocalNothingInk.current)
                 }
             }
         }
@@ -259,7 +257,7 @@ internal fun NothingEmptyPage(
         if (detail.isNotEmpty()) NothingText(detail, Modifier.padding(top = 4.dp), tone = TextTone.Secondary)
         action?.let {
             NothingClickable(it.onClick, Modifier.padding(top = 22.dp).fillMaxWidth().heightIn(min = 56.dp), it.enabled, RoundedCornerShape(28.dp), c.selected, c.onSelected) {
-                NothingText(it.label, Modifier.padding(horizontal = 20.dp, vertical = 14.dp), TextRole.Section)
+                NothingText(it.label, Modifier.padding(horizontal = 20.dp, vertical = 14.dp), TextRole.Label)
             }
         }
     }

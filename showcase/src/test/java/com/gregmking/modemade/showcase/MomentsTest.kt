@@ -96,7 +96,7 @@ open class MomentsTest {
         rule.setContent {
             ProvideUiHaptics({ felt += it }) {
                 ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
-                    AppSeekBar({ 0.3f }, "Position", {}, chapters = listOf(SeekChapter(0f, "One"), SeekChapter(0.5f, "Two")), durationMs = 600_000)
+                    AppSeekBar({ 0.3f }, "Position", {}, chapters = listOf(SeekChapter(0f, "One"), SeekChapter(0.5f, "Two")))
                 }
             }
         }
@@ -147,10 +147,9 @@ open class MomentsTest {
         rule.runOnIdle { assertEquals(ThemeMode.Dark, mode) }
     }
 
-    @Test fun theAppsPlateIsReadOnceAndWithoutItsDecoration() {
-        show { AppAboutCard("Modemade Music", "1.0", {}, summary = "128 songs", tag = "MODEMADE // AUDIO") }
+    @Test fun theAppsCardIsReadAsOne() {
+        show { AppAboutCard("Modemade Music", "1.0", {}, summary = "128 songs") }
         rule.onNode(hasText("Modemade Music") and hasText("1.0") and hasText("128 songs")).assertIsDisplayed()
-        rule.onNodeWithText("MODEMADE // AUDIO").assertDoesNotExist()
     }
 
     @Test fun theVersionStaysInSightWithLargeText() {

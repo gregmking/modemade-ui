@@ -29,7 +29,7 @@ data class UiColors(
     val leading: Color = onSurface,
     /** The place in time: where the sound is, which row is playing. Besides that, only the one column a chart points out. */
     val now: Color = accent,
-    /** Behind a row in a group. Unspecified leaves rows on the page, with lines between them. */
+    /** Behind a row in a group. */
     val row: Color = surface,
     /** A line between things. Only a divider: nothing depends on seeing it. */
     val line: Color = outline,
