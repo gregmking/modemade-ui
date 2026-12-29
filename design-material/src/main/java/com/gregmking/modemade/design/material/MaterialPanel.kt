@@ -27,15 +27,16 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import com.gregmking.modemade.design.api.Modemade
+import androidx.compose.material3.MaterialTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MaterialPanel(onDismiss: () -> Unit, maxWidth: Dp, content: @Composable ColumnScope.() -> Unit) = ModalBottomSheet(
     onDismissRequest = onDismiss,
+    modifier = Modifier.belowStatusBar(),
     sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     sheetMaxWidth = maxWidth,
-    containerColor = Modemade.tokens.colors.page,
+    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     content = content,
 )
 
@@ -64,10 +65,12 @@ internal fun MaterialTextField(state: TextFieldState, label: String, modifier: M
 internal fun MaterialIconButton(symbol: UiSymbol, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean,
     selected: Boolean?, filled: Boolean, symbolModifier: Modifier) {
     val glyph: @Composable () -> Unit = { MaterialSymbol(symbol, label, symbolModifier, Color.Unspecified) }
+    // Back and More are plain in a bar, whatever is behind them.
+    val tinted = filled && symbol != UiSymbol.Back && symbol != UiSymbol.More
     when {
         selected != null && filled -> FilledTonalIconToggleButton(selected, { onClick() }, IconButtonDefaults.toggleableShapes(), modifier, enabled, content = glyph)
         selected != null -> IconToggleButton(selected, { onClick() }, IconButtonDefaults.toggleableShapes(), modifier, enabled, content = glyph)
-        filled -> FilledTonalIconButton(onClick, IconButtonDefaults.shapes(), modifier, enabled, content = glyph)
+        tinted -> FilledTonalIconButton(onClick, IconButtonDefaults.shapes(), modifier, enabled, content = glyph)
         else -> IconButton(onClick, IconButtonDefaults.shapes(), modifier, enabled, content = glyph)
     }
 }

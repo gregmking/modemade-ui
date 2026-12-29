@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -41,10 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -52,16 +54,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.LabeledAction
-import com.gregmking.modemade.design.api.SoundLevels
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
@@ -69,8 +66,6 @@ import com.gregmking.modemade.design.api.normalizedProgress
 import com.gregmking.modemade.design.api.launchLanding
 import com.gregmking.modemade.design.api.rememberMiniGestures
 import com.gregmking.modemade.design.api.rememberUiHaptics
-import com.gregmking.modemade.design.api.rememberWavePhase
-import com.gregmking.modemade.design.api.shown
 
 /** Play and pause swap inside a shape that is round at rest and squares up while sound plays. */
 @Composable
@@ -130,8 +125,8 @@ internal fun MaterialTransport(playing: Boolean, toggleLabel: String, onToggle: 
                 Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     before?.let {
                         val share by share(0, 1f)
-                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[0], RoundedCornerShape(36.dp),
-                            scheme.primaryContainer, scheme.onPrimaryContainer, Modifier.weight(share.coerceAtLeast(0.2f)).fillMaxHeight()) {
+                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[0], RoundedCornerShape(height / 3),
+                            scheme.secondaryContainer, scheme.onSecondaryContainer, Modifier.weight(share.coerceAtLeast(0.2f)).fillMaxHeight()) {
                             it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Previous, modifier = Modifier.size(34.dp))
                         }
                     }
@@ -141,8 +136,8 @@ internal fun MaterialTransport(playing: Boolean, toggleLabel: String, onToggle: 
                         container = scheme.primary, content = scheme.onPrimary, modifier = Modifier.weight(share.coerceAtLeast(0.2f)).fillMaxHeight())
                     after?.let {
                         val next by share(2, 1f)
-                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[2], RoundedCornerShape(36.dp),
-                            scheme.primaryContainer, scheme.onPrimaryContainer, Modifier.weight(next.coerceAtLeast(0.2f)).fillMaxHeight()) {
+                        Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, enabled && it.enabled, interactions[2], RoundedCornerShape(height / 3),
+                            scheme.secondaryContainer, scheme.onSecondaryContainer, Modifier.weight(next.coerceAtLeast(0.2f)).fillMaxHeight()) {
                             it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Next, modifier = Modifier.size(34.dp))
                         }
                     }
@@ -160,58 +155,49 @@ internal fun MaterialTransport(playing: Boolean, toggleLabel: String, onToggle: 
     }
 }
 
-/** What is playing, as a card in the cover's own strong color. The wave is the progress and the pulse at once. */
+/** What is playing, on a quiet card over the page. The ring around its button is how far along it is. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MaterialMiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
     openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
-    extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean, levels: SoundLevels?) {
+    extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean) {
     val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(20.dp)
     val haptic = rememberUiHaptics()
     val actions = listOfNotNull(previous, next).filter { it.enabled }
     val gesture = rememberMiniGestures(previous, next, onOpen, interactionKey, MaterialMotion.component<Float>(), shown = title)
-    Surface(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = shape, color = c.primary, contentColor = c.onPrimary) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Surface(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), shape = shape, color = c.surfaceContainerHighest, contentColor = c.onSurface) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.weight(1f).clip(shape).then(gesture.modifier).combinedClickable(role = Role.Button, onClickLabel = openLabel, onClick = onOpen)
                 .semantics(mergeDescendants = true) {
                     if (actions.isNotEmpty()) customActions = actions.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
                 }.padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).graphicsLayer { translationX = gesture.offset(); translationY = gesture.lift(); alpha = gesture.alpha() }) { artwork() }
+                Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).graphicsLayer { translationX = gesture.offset(); translationY = gesture.lift(); alpha = gesture.alpha() }) { artwork() }
                 Column(Modifier.weight(1f).graphicsLayer { translationX = gesture.offset() * 0.6f; translationY = gesture.lift(); alpha = gesture.alpha() }) {
-                    Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (progress != null) MiniWave(progress, playing, levels, Modifier.padding(top = 2.dp).fillMaxWidth().height(20.dp).semantics { subtitle?.let { text = AnnotatedString(it) } })
-                    else if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             extra?.let {
                 Pressable({ haptic(UiHaptic.Press); it.onClick() }, it.label, it.enabled, remember { MutableInteractionSource() }, RoundedCornerShape(24.dp),
-                    Color.Transparent, c.onPrimary, Modifier.size(48.dp)) { it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Next) }
+                    Color.Transparent, c.onSurface, Modifier.size(48.dp)) { it.icon?.invoke() ?: MaterialSymbol(UiSymbol.Next) }
             }
-            PlayButton(playing, toggleLabel, onToggle, toggleEnabled, remember { MutableInteractionSource() }, round = 26.dp, square = 18.dp, icon = 28.dp,
-                container = c.primaryContainer, content = c.onPrimaryContainer, modifier = Modifier.launchLanding().size(52.dp))
+            Box(Modifier.size(56.dp).then(if (progress != null) Modifier.progressRing(progress, c.primary, c.outlineVariant) else Modifier), contentAlignment = Alignment.Center) {
+                PlayButton(playing, toggleLabel, onToggle, toggleEnabled, remember { MutableInteractionSource() }, round = 24.dp, square = 24.dp, icon = 26.dp,
+                    container = Color.Transparent, content = c.onSurface, modifier = Modifier.launchLanding().size(48.dp))
+            }
         }
     }
 }
 
-@Composable
-private fun MiniWave(progress: () -> Float?, playing: Boolean, levels: SoundLevels?, modifier: Modifier) {
-    val color = LocalContentColor.current
-    val phase = rememberWavePhase(playing)
-    val amount = animateFloatAsState(if (playing) 1f else 0f, MaterialMotion.color(), label = "mini-wave")
-    val path = remember { Path() }
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Canvas(modifier) {
-            val y = size.height / 2
-            val at = 3.dp.toPx() + (size.width - 6.dp.toPx()) * (normalizedProgress(progress()) ?: 0f)
-            drawTrack(at + 5.dp.toPx(), size.width, y, color.copy(alpha = 0.4f), 4.dp)
-            drawWave(path, 3.dp.toPx(), at, y, color, 4.dp.toPx(), 18.dp.toPx(), phase.floatValue) { x ->
-                amount.value * (2.dp.toPx() + 3.dp.toPx() * levels.shown(x / size.width))
-            }
-            if (at <= 3.dp.toPx()) drawCircle(color, 2.dp.toPx(), Offset(3.dp.toPx(), y))
-        }
-    }
+/** Reads [progress] only while drawing, so a playing song doesn't recompose the page. */
+private fun Modifier.progressRing(progress: () -> Float?, ink: Color, track: Color) = drawBehind {
+    val stroke = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
+    val side = 44.dp.toPx()
+    val corner = Offset((size.width - side) / 2, (size.height - side) / 2)
+    val turn = (normalizedProgress(progress()) ?: 0f) * 360f
+    drawArc(track, 0f, 360f, false, corner, Size(side, side), style = stroke)
+    if (turn > 0f) drawArc(ink, -90f, turn, false, corner, Size(side, side), style = stroke)
 }

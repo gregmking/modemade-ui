@@ -1,10 +1,7 @@
 package com.gregmking.modemade.design.material
 
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -31,7 +29,6 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -39,47 +36,32 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.Choice
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.rememberUiHaptics
 
-/** Connected paired actions: source-inspired spring weighting, never undersize text or targets. */
+/** Two actions joined into one shape. Large text and narrow pages stack them. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction?, modifier: Modifier) {
     val haptic = rememberUiHaptics()
+    @Composable fun Piece(action: LabeledAction, tonal: Boolean, shapes: ButtonShapes, modifier: Modifier) {
+        val press = { haptic(UiHaptic.Press); action.onClick() }
+        val tall = modifier.heightIn(min = 56.dp)
+        if (tonal) FilledTonalButton(press, shapes, tall, enabled = action.enabled) { ActionContent(action) }
+        else Button(press, shapes, tall, enabled = action.enabled) { ActionContent(action) }
+    }
+    val round = ButtonShapes(CircleShape, RoundedCornerShape(16.dp))
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val stack = LocalDensity.current.fontScale >= 1.3f || maxWidth < 300.dp
-        if (stack || secondary == null) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button({ haptic(UiHaptic.Press); primary.onClick() }, Modifier.fillMaxWidth().heightIn(min = 64.dp), enabled = primary.enabled) {
-                    ActionContent(primary)
-                }
-                secondary?.let {
-                    FilledTonalButton({ haptic(UiHaptic.Press); it.onClick() }, Modifier.fillMaxWidth().heightIn(min = 64.dp), enabled = it.enabled) {
-                        ActionContent(it)
-                    }
-                }
-            }
-        } else {
-            val first = remember { MutableInteractionSource() }
-            val second = remember { MutableInteractionSource() }
-            val firstDown by first.collectIsPressedAsState()
-            val secondDown by second.collectIsPressedAsState()
-            val w1 by animateFloatAsState(1.35f + if (firstDown) 0.08f else if (secondDown) -0.08f else 0f, MaterialMotion.component(), label = "action-primary")
-            val w2 by animateFloatAsState(1f + if (secondDown) 0.06f else if (firstDown) -0.06f else 0f, MaterialMotion.component(), label = "action-secondary")
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = { haptic(UiHaptic.Press); primary.onClick() }, enabled = primary.enabled,
-                    shapes = ButtonShapes(RoundedCornerShape(32.dp, 12.dp, 12.dp, 32.dp), RoundedCornerShape(16.dp)),
-                    interactionSource = first, modifier = Modifier.weight(w1).heightIn(min = 64.dp)) { ActionContent(primary) }
-                FilledTonalButton(onClick = { haptic(UiHaptic.Press); secondary.onClick() }, enabled = secondary.enabled,
-                    shapes = ButtonShapes(RoundedCornerShape(12.dp, 32.dp, 32.dp, 12.dp), RoundedCornerShape(16.dp)),
-                    interactionSource = second, modifier = Modifier.weight(w2).heightIn(min = 64.dp)) { ActionContent(secondary) }
-            }
+        if (secondary == null) Piece(primary, false, round, Modifier.fillMaxWidth())
+        else if (LocalDensity.current.fontScale >= 1.3f || maxWidth < 300.dp) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Piece(primary, false, round, Modifier.fillMaxWidth())
+            Piece(secondary, true, round, Modifier.fillMaxWidth())
+        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Piece(primary, false, ButtonShapes(RoundedCornerShape(28.dp, 8.dp, 8.dp, 28.dp), RoundedCornerShape(16.dp)), Modifier.weight(1f))
+            Piece(secondary, true, ButtonShapes(RoundedCornerShape(8.dp, 28.dp, 28.dp, 8.dp), RoundedCornerShape(16.dp)), Modifier.weight(1f))
         }
     }
 }
@@ -87,7 +69,7 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
 @Composable
 private fun ActionContent(action: LabeledAction) {
     action.icon?.let { it(); Spacer(Modifier.width(8.dp)) }
-    Text(action.label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight(720)))
+    Text(action.label, style = MaterialTheme.typography.titleMedium)
 }
 
 /** Two or three short choices that decide something for the whole page, across its width. Any more, or large text, and it is a [MaterialChoice]. */
@@ -97,7 +79,7 @@ internal fun MaterialSegmented(labels: List<String>, selectedIndex: Int, onSelec
     if (labels.size > 3 || LocalDensity.current.fontScale >= 1.3f) return MaterialChoice(labels.map { Choice(it) }, selectedIndex, onSelect, modifier)
     val haptic = rememberUiHaptics()
     val scheme = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         labels.forEachIndexed { index, label ->
             val checked = index == selectedIndex
             ToggleButton(
@@ -109,8 +91,8 @@ internal fun MaterialSegmented(labels: List<String>, selectedIndex: Int, onSelec
                 },
                 colors = ToggleButtonDefaults.colors(containerColor = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer),
                 contentPadding = PaddingValues(horizontal = 12.dp),
-                modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics { role = Role.RadioButton; selected = checked },
-            ) { Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 2, textAlign = TextAlign.Center) }
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { role = Role.RadioButton; selected = checked },
+            ) { Text(label, maxLines = 2, textAlign = TextAlign.Center) }
         }
     }
 }
@@ -154,7 +136,7 @@ private fun ChoiceButton(option: Choice, index: Int, count: Int, checked: Boolea
             index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
         },
-        colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
         contentPadding = PaddingValues(horizontal = if (iconOnly) 12.dp else 14.dp, vertical = 8.dp),
         modifier = (if (iconOnly) Modifier.size(48.dp) else Modifier.heightIn(min = 48.dp)).semantics {
             role = Role.RadioButton; selected = checked

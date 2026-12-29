@@ -25,15 +25,18 @@ val LocalPageTop = compositionLocalOf<Dp> { 0.dp }
 /**
  * A page of an edge-to-edge [AppScaffold], with [header] staying put over it. The page runs under the
  * header and the status bar and starts its content [LocalPageTop] down. With [fade], what scrolls
- * under the header disappears into the page's own color, so the header stays readable.
+ * under the header disappears into the page's own color, so the header stays readable. A skin that
+ * keeps titles in a bar gets that bar instead.
  */
 @Composable
 fun AppPageTop(modifier: Modifier = Modifier, header: UiSlot? = null, fade: Boolean = true, content: UiSlot) {
     val page = Modemade.tokens.colors.page
+    val bar = Modemade.decisions.titleInBar
     val shade by animateFloatAsState(if (fade) 1f else 0f, Modemade.tokens.motion.fadeSpec, label = "page-top")
     SubcomposeLayout(modifier) { constraints ->
         val top = subcompose("header") {
-            Box(Modifier.fillMaxWidth().drawBehind { if (shade > 0f) drawRect(Brush.verticalGradient(0.72f to page, 1f to page.copy(alpha = 0f)), alpha = shade) }
+            Box(Modifier.fillMaxWidth().drawBehind { if (shade > 0f && bar) drawRect(page, alpha = shade)
+                else if (shade > 0f) drawRect(Brush.verticalGradient(0.72f to page, 1f to page.copy(alpha = 0f)), alpha = shade) }
                 .windowInsetsPadding(WindowInsets.statusBars), contentAlignment = Alignment.TopStart) { header?.invoke() }
         }.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
         val under = top.height.toDp()

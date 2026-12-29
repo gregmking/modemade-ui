@@ -42,6 +42,10 @@ data class SkinDecisions(
     val fullBleedCover: Boolean = true,
     /** Settings open with a card about the app. Otherwise its name and version are a row under About. */
     val aboutCard: Boolean = true,
+    /** A page's name moves into a plain bar once it has scrolled away. Otherwise the page fades out under its buttons. */
+    val titleInBar: Boolean = false,
+    /** A year's Recap is drawn to the edges of the screen, behind the row that shows how far along you are. */
+    val recapFillsScreen: Boolean = false,
 )
 
 val Modemade.decisions: SkinDecisions

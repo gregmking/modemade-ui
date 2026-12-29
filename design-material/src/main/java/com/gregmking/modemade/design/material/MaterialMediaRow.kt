@@ -116,6 +116,9 @@ private class MaterialStack {
 
 private val LocalStack = staticCompositionLocalOf<MaterialStack?> { null }
 
+/** In a group that rounds its own outer corners, a row that wasn't told its place is taken to be in the middle. */
+private val LocalInGroup = staticCompositionLocalOf { false }
+
 @Composable
 internal fun MaterialRowStack(content: UiSlot) {
     CompositionLocalProvider(LocalStack provides remember { MaterialStack() }, content = content)
@@ -124,8 +127,8 @@ internal fun MaterialRowStack(content: UiSlot) {
 @Composable
 internal fun MaterialListGroup(modifier: Modifier, content: UiSlot) {
     val stack = remember { MaterialStack() }
-    CompositionLocalProvider(LocalStack provides stack) {
-        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Modemade.tokens.spacing.groupGap)) { content() }
+    CompositionLocalProvider(LocalStack provides stack, LocalInGroup provides true) {
+        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(Modemade.tokens.shapes.groupOuter)), verticalArrangement = Arrangement.spacedBy(Modemade.tokens.spacing.groupGap)) { content() }
     }
 }
 
@@ -140,25 +143,26 @@ internal fun MaterialMediaRow(
 ) {
     val colors = Modemade.tokens.colors
     val stack = LocalStack.current ?: remember { MaterialStack() }
+    val placed = !LocalInGroup.current || position.count > 1
     // The row being played is a piece of its own, round at every corner.
-    val topExposed by remember(stack, position, current) { derivedStateOf {
-        current || position.index == 0 || stack.detached && (stack.holds(position) || stack.holds(position, -1)) } }
-    val bottomExposed by remember(stack, position, current) { derivedStateOf {
-        current || position.index == position.count - 1 || stack.detached && (stack.holds(position) || stack.holds(position, 1)) } }
+    val topExposed by remember(stack, position, current, placed) { derivedStateOf {
+        current || placed && position.index == 0 || stack.detached && (stack.holds(position) || stack.holds(position, -1)) } }
+    val bottomExposed by remember(stack, position, current, placed) { derivedStateOf {
+        current || placed && position.index == position.count - 1 || stack.detached && (stack.holds(position) || stack.holds(position, 1)) } }
     val top by animateDpAsState(if (topExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-top")
     val bottom by animateDpAsState(if (bottomExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-bottom")
     val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
     val fill by animateColorAsState(when {
         selected == true -> colors.selected
-        current -> MaterialTheme.colorScheme.primaryContainer
+        current -> MaterialTheme.colorScheme.secondaryContainer
         else -> colors.surface
     }, MaterialMotion.fade(), label = "row-fill")
     val titleColor = when {
         selected == true -> colors.onSelected
-        current -> MaterialTheme.colorScheme.onPrimaryContainer
+        current -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> colors.onSurface
     }
-    val titleStyle = Modemade.tokens.typography.rowTitle.let { if (current) it.copy(fontWeight = FontWeight(720)) else it }
+    val titleStyle = Modemade.tokens.typography.rowTitle.let { if (current) it.copy(fontWeight = FontWeight.SemiBold) else it }
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
     val rowDescription = stateDescription
     val rowContent: UiSlot = {
@@ -175,13 +179,13 @@ internal fun MaterialMediaRow(
                     }
                 }.heightIn(min = if (artwork != null) maxOf(56.dp, artworkSize + 16.dp) else 56.dp)
                     .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = if (artwork != null) 8.dp else 10.dp),
                 verticalAlignment = if (supportingContent != null) Alignment.Top else Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 leading?.invoke()
                 artwork?.let {
-                    val imageShape = if (artworkShape == ArtworkShape.Circle) CircleShape else RoundedCornerShape(artworkSize * 0.29f)
+                    val imageShape = if (artworkShape == ArtworkShape.Circle) CircleShape else RoundedCornerShape(artworkSize * 0.22f)
                     Box(Modifier.size(artworkSize).clip(imageShape), contentAlignment = Alignment.Center) {
                         it()
                         if (current) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.52f)), contentAlignment = Alignment.Center) {
@@ -206,7 +210,7 @@ internal fun MaterialMediaRow(
                 if (liked) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides visibleOn(fill, listOf(colors.accent, colors.onSurface))) {
                     MaterialSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp))
                 }
-                trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight(550), fontFeatureSettings = "tnum"),
+                trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     color = if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText,
                     // One width for every time, so the hearts beside them line up.
                     textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 40.dp)) }

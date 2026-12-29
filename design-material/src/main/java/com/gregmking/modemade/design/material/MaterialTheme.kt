@@ -122,12 +122,12 @@ internal fun materialTokens(scheme: ColorScheme, dark: Boolean): UiTokens {
                     error = scheme.error,
                     leading = scheme.primary,
                 ),
-                typography = UiTypography(type.displaySmall, type.headlineLarge, type.titleLarge, type.bodyLarge, type.bodyMedium, type.labelLarge, type.bodySmall, type.titleMedium, type.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                    rowTitle = type.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(560)),
-                    hero = type.headlineLarge.copy(fontSize = 38.sp, lineHeight = 44.sp, fontWeight = FontWeight(750), letterSpacing = (-0.8).sp),
+                typography = UiTypography(type.displaySmall, type.headlineLarge, type.titleLarge, type.bodyLarge, type.bodyMedium, type.labelLarge, type.bodySmall, type.titleSmall.copy(fontWeight = FontWeight.SemiBold), type.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    rowTitle = type.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    hero = type.displaySmall,
                     readout = type.displayLarge.copy(fontSize = 96.sp, lineHeight = 96.sp, fontWeight = FontWeight(800), letterSpacing = (-3).sp, fontFeatureSettings = "tnum")),
-                shapes = UiShapes(shape.large, shape.extraLarge, RoundedCornerShape(26.dp), groupOuter = 24.dp, groupInner = 8.dp),
-                spacing = UiSpacing(8.dp, 12.dp, 16.dp, 12.dp, 48.dp, groupGap = 3.dp, textInset = 12.dp),
+                shapes = UiShapes(shape.large, shape.extraLarge, RoundedCornerShape(CoverCorner), groupOuter = 16.dp, groupInner = 4.dp),
+                spacing = UiSpacing(8.dp, 12.dp, 16.dp, 16.dp, 48.dp, groupGap = 2.dp, textInset = 16.dp),
                 motion = UiMotion(120.milliseconds, 220.milliseconds, 320.milliseconds, MaterialMotion.surface(), MaterialMotion.component(), MaterialMotion.fade(), MaterialMotion.surface()),
     )
 }

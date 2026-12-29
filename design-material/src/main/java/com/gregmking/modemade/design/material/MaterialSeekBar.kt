@@ -67,7 +67,7 @@ internal fun MaterialSeekBar(
     val interaction = rememberSeekInteraction(position, label, onCommit, enabled, positionLabel, inset, interactionKey, onPreviewChange, onTouchChange,
         steps = 40, stops = stops)
     val colors = Modemade.tokens.colors
-    val inactive = MaterialTheme.colorScheme.primaryContainer
+    val inactive = quietContainer
     val active = colors.accent
     val activeHighlight = visibleOn(active, listOf(colors.onAccent, colors.onSurface))
     val inactiveHighlight = visibleOn(inactive, listOf(colors.onSurface, colors.onAccent))

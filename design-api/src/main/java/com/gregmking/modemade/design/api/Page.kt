@@ -38,6 +38,12 @@ fun AppPage(
     aside: UiSlot? = null,
     titleStyle: TextStyle = Modemade.tokens.typography.hero,
     content: @Composable ColumnScope.() -> Unit,
+) = Modemade.skin.Page(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
+
+@Composable
+internal fun DefaultPage(
+    title: String, backLabel: String, onBack: (() -> Unit)?, modifier: Modifier, foot: (@Composable ColumnScope.() -> Unit)?,
+    above: UiSlot?, aside: UiSlot?, titleStyle: TextStyle, content: @Composable ColumnScope.() -> Unit,
 ) = AppScaffold(title, emptyList(), 0, {}, modifier, showHeader = false) {
     val spacing = Modemade.tokens.spacing
     val tight = LocalDensity.current.fontScale >= 1.5f || LocalConfiguration.current.screenHeightDp < 480
@@ -63,3 +69,8 @@ fun AppPage(
         }
     }
 }
+
+/** The first page of an app. A skin without a page of its own for it shows [plain]. The first of [actions] is the one to take. */
+@Composable
+fun AppWelcomePage(symbol: UiSymbol, title: String, detail: String, actions: List<LabeledAction>, plain: UiSlot) =
+    Modemade.skin.WelcomePage(symbol, title, detail, actions, plain)

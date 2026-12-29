@@ -11,11 +11,28 @@ The Pixel implementation is intended to feel at home alongside current first-par
 - [Predictive back guidance](https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back) and [touch feedback](https://developer.android.com/develop/ui/views/haptics/haptic-feedback): named Material spatial/effects springs distinguish large surfaces, small controls, fades and color changes. Native click/gesture handling and permission-free LocalHapticFeedback are preferred to bypassing device settings with custom vibrations. Only distinct media actions/selection/threshold/scrub feedback are added. Real predictive back gesture and physical haptic behavior still need device testing.
 - [Compose accessibility](https://developer.android.com/develop/ui/compose/accessibility): localized labels, correct selected/disabled/state semantics, meaningful action alternatives, natural font scaling/large-text layout, minimum interactive size and contrast-safe informational marks. A waveform stops when animation duration scale is zero; idle/scrubbing tracks are straight.
 
+## One look for every app
+
+`MaterialParts.kt`, `MaterialPage.kt`, `MaterialPoster.kt` and `MaterialWelcome.kt` hold what the apps' own Pixel screens are put together from. Use these before drawing anything new.
+
+- **Lists:** rows are grouped, 2 dp apart, 16 dp corners outside and 4 dp inside. The heading over a group is small and in the main color. Whatever belongs to the row is in it: a picture, an icon, a switch with a tick.
+- **Page names:** a tab's name stands beside its buttons (`MaterialTabHead`). A page's name is large under the bar and moves into it as the page scrolls. Back and More are plain icons.
+- **One album, artist or show:** the cover beside the name, then two joined buttons (`MaterialCoverHead`). The page takes one set of colors from the cover.
+- **Player:** a framed cover on one quiet color, the name in as many lines as it needs, the wave, three joined buttons and a floating toolbar (`MaterialPlayer`).
+- **Sheets** have a handle, one title and what's in them (`MaterialSheet`). **Search** is a field in a bar, with Settings beside it and not in it.
+- **Welcome and setup:** a picture, a short name, a sentence or two, and the button at the bottom. Setup shows its progress in the bar.
+- **Recap** is a set of posters in flat colors to the edges of the screen, the same by day and by night (`Poster`). The status bar's icons follow the page.
+- **Icons:** one or two thick, simple shapes on white, with a gradient that runs along the shape. No outlines, see-through parts or small signs inside other shapes.
+
+Where Google's own apps differ from each other, follow current Material 3 Expressive guidance or an app that was redesigned for it, not the older app.
+
+A setting only this look needs goes in `SkinDecisions` with a default that leaves other skins as they are (`titleInBar`, `recapFillsScreen`).
+
 ## The wave and the shapes
 
-- One wave runs through the skin: the progress bar, the mini player and the level meter. It is as tall as the sound was, and lies flat when paused.
+- One wave runs through the skin: the progress bar and the level meter. It is as tall as the sound was, and lies flat when paused.
 - Play is round at rest and squares up while sound plays. The pressed button takes room from its neighbours, which give way.
-- Pages grow from what was tapped and the old one steps back. A liked heart tilts and pops. Haptics rise into a click.
+- Pages grow from what was tapped and the old one steps back. Haptics rise into a click.
 - Made-up covers, people's pictures and empty pages use the same family of soft shapes. A cover is three tones of one color, one shape over another.
 - A setting's icon sits on a round, tinted ground. The hue says what the setting is about and stays the same whatever the wallpaper: the accent for how the app looks, warm for sound, green for what the app reads, blue for files and what is kept on the phone, neutral for the app itself.
 

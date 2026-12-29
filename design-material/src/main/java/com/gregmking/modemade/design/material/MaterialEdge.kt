@@ -55,11 +55,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass
 import com.gregmking.modemade.design.api.LocalDockPadding
 import com.gregmking.modemade.design.api.Modemade
@@ -116,7 +114,7 @@ internal fun MaterialTabs(destinations: List<NavDestination>, selectedIndex: Int
         ShortNavigationBarItem(
             selected = selected, onClick = { onNavigate(index) },
             icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-            label = { TabLabel(destination.label, selected) },
+            label = { Text(destination.label, maxLines = 2) },
         )
     }
 }
@@ -131,17 +129,11 @@ internal fun MaterialRail(destinations: List<NavDestination>, selectedIndex: Int
         WideNavigationRailItem(
             selected = selected, onClick = { onNavigate(index) },
             icon = if (selected) destination.selectedIcon ?: destination.icon else destination.icon,
-            label = { TabLabel(destination.label, selected) },
+            label = { Text(destination.label, maxLines = 2) },
             railExpanded = false,
         )
     }
 }
-
-/** The open tab's name is heavier, so the pill isn't the only sign of it. */
-@Composable
-private fun TabLabel(text: String, selected: Boolean) = Text(text, maxLines = 2,
-    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else Color.Unspecified,
-    fontWeight = if (selected) FontWeight.Bold else null)
 
 /** What was played lately: the newest cover is wide and named, the next ones narrow as they reach the edge. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -160,9 +152,9 @@ internal fun MaterialCoverStrip(covers: List<StripCover>, modifier: Modifier) {
                 alpha = if (info.maxSize > info.minSize) (1f - (info.maxSize - info.size) / (info.maxSize - info.minSize) * 4f).coerceIn(0f, 1f) else 1f
                 translationX = info.maskRect.left
             }.background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB8180B06)))).padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 14.dp)) {
-                Text(cover.title, color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight(700)),
+                Text(cover.title, color = Color.White, style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                cover.detail?.let { Text(it, color = Color.White, style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp, fontWeight = FontWeight(550)), maxLines = 1) }
+                cover.detail?.let { Text(it, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 1) }
             }
         }
     }

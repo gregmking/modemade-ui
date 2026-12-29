@@ -116,15 +116,14 @@ internal fun MaterialPlayerActions(actions: List<PlayerAction>, modifier: Modifi
     val scheme = MaterialTheme.colorScheme
     val haptic = rememberUiHaptics()
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Row(Modifier.widthIn(max = 480.dp).fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.widthIn(max = 480.dp).fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             actions.forEachIndexed { index, action ->
                 val on = action.checked == true
-                val fill by animateColorAsState(if (on) scheme.primary else scheme.primaryContainer.copy(alpha = 0.72f), MaterialMotion.fade(), label = "action-fill")
-                val ink by animateColorAsState(if (on) scheme.onPrimary else scheme.onPrimaryContainer, MaterialMotion.fade(), label = "action-ink")
+                val fill by animateColorAsState(if (on) scheme.primary else scheme.secondaryContainer, MaterialMotion.fade(), label = "action-fill")
+                val ink by animateColorAsState(if (on) scheme.onPrimary else scheme.onSecondaryContainer, MaterialMotion.fade(), label = "action-ink")
                 Pressable({ haptic(UiHaptic.Press); action.onClick() }, action.label, action.enabled, remember { MutableInteractionSource() },
-                    joined(index, actions.size, 26.dp, 10.dp), fill, ink,
-                    Modifier.weight(1f).fillMaxHeight().then(action.checked?.let { c -> Modifier.semantics { toggleableState = ToggleableState(c) } } ?: Modifier)) {
-                    if (action.showValue && action.value != null) Text(action.value.orEmpty(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+                    joined(index, actions.size, 28.dp, 8.dp), fill, ink, Modifier.weight(1f).fillMaxHeight().toggled(action)) {
+                    if (action.showValue && action.value != null) Text(action.value.orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     else MaterialSymbol(action.symbol)
                 }
             }
@@ -138,27 +137,24 @@ private fun joined(index: Int, count: Int, outer: Dp, inner: Dp): RoundedCornerS
     return RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
 }
 
+internal fun Modifier.toggled(action: PlayerAction) = action.checked?.let { on -> semantics { toggleableState = ToggleableState(on) } } ?: this
+
+/** Plain icons, as in any bar. Only what is on has a ground. */
 @Composable
-internal fun MaterialIconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) {
-    val colors = Modemade.tokens.colors
+internal fun MaterialIconGroup(actions: List<PlayerAction>, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
-    val fill = if (tinted) scheme.primaryContainer else colors.page
-    val ink = if (tinted) scheme.onPrimaryContainer else colors.onPage
     val haptic = rememberUiHaptics()
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        actions.forEachIndexed { index, action ->
+    Row(modifier) {
+        actions.forEach { action ->
             val on = action.checked == true
-            Pressable({ haptic(UiHaptic.Press); action.onClick() }, action.label, action.enabled, remember { MutableInteractionSource() },
-                joined(index, actions.size, 24.dp, 10.dp), if (on) colors.accent else fill, if (on) colors.onAccent else ink,
-                Modifier.size(if (index == 0 && actions.size > 1) 52.dp else 48.dp, 48.dp)
-                    .then(action.checked?.let { c -> Modifier.semantics { toggleableState = ToggleableState(c) } } ?: Modifier)) {
-                MaterialSymbol(action.symbol)
-            }
+            Pressable({ haptic(UiHaptic.Press); action.onClick() }, action.label, action.enabled, remember { MutableInteractionSource() }, CircleShape,
+                if (on) scheme.secondaryContainer else Color.Transparent, if (on) scheme.onSecondaryContainer else scheme.onSurface,
+                Modifier.size(48.dp).toggled(action)) { MaterialSymbol(action.symbol) }
         }
     }
 }
 
-/** A circle that squares up, tilts and pops when liked. */
+/** A circle that squares up and pops when liked. */
 @Composable
 internal fun MaterialLikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
     val scheme = MaterialTheme.colorScheme
@@ -166,17 +162,16 @@ internal fun MaterialLikeButton(liked: Boolean, label: String, onClick: () -> Un
     val source = remember { MutableInteractionSource() }
     val down by source.collectIsPressedAsState()
     val bounce = spring<Float>(dampingRatio = 0.42f, stiffness = 420f)
-    val corner by animateDpAsState(if (liked) 20.dp else 28.dp, MaterialMotion.component(), label = "like-shape")
-    val turn by animateFloatAsState(if (liked) -6f else 0f, bounce, label = "like-turn")
+    val corner by animateDpAsState(if (liked) 16.dp else 24.dp, MaterialMotion.component(), label = "like-shape")
     var popped by remember { mutableStateOf(false) }
     LaunchedEffect(popped) { if (popped) { kotlinx.coroutines.delay(90); popped = false } }
     val scale by animateFloatAsState(when { popped -> 1.18f; down -> 0.9f; else -> 1f }, bounce, label = "like-pop")
-    val fill by animateColorAsState(if (liked) scheme.primary else scheme.primaryContainer, MaterialMotion.fade(), label = "like-fill")
-    val ink by animateColorAsState(if (liked) scheme.onPrimary else scheme.onPrimaryContainer, MaterialMotion.fade(), label = "like-ink")
+    val fill by animateColorAsState(if (liked) scheme.primary else scheme.secondaryContainer, MaterialMotion.fade(), label = "like-fill")
+    val ink by animateColorAsState(if (liked) scheme.onPrimary else scheme.onSecondaryContainer, MaterialMotion.fade(), label = "like-ink")
     Pressable({ haptic(if (liked) UiHaptic.Select else UiHaptic.Like); if (!liked) popped = true; onClick() }, label, enabled, source,
         RoundedCornerShape(corner.coerceAtLeast(0.dp)), fill, ink,
-        modifier.size(56.dp).graphicsLayer { rotationZ = turn; scaleX = scale; scaleY = scale }.semantics { toggleableState = ToggleableState(liked) }) {
-        MaterialSymbol(if (liked) UiSymbol.LikeFilled else UiSymbol.Like, modifier = Modifier.size(26.dp))
+        modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }.semantics { toggleableState = ToggleableState(liked) }) {
+        MaterialSymbol(if (liked) UiSymbol.LikeFilled else UiSymbol.Like)
     }
 }
 
@@ -313,12 +308,12 @@ internal fun MaterialEmptyPage(
         }
         Column(Modifier.widthIn(max = 480.dp).padding(horizontal = 32.dp).padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, Modifier.semantics { heading() }, textAlign = TextAlign.Center,
-                style = Modemade.tokens.typography.hero.copy(fontSize = 34.sp, lineHeight = 40.sp))
-            Text(detail, Modifier.padding(top = 12.dp), textAlign = TextAlign.Center, color = Modemade.tokens.colors.secondaryText,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 25.sp))
+                style = MaterialTheme.typography.headlineSmall)
+            Text(detail, Modifier.padding(top = 8.dp), textAlign = TextAlign.Center, color = Modemade.tokens.colors.secondaryText,
+                style = MaterialTheme.typography.bodyLarge)
             action?.let {
-                Button(it.onClick, Modifier.padding(top = 24.dp).heightIn(min = 60.dp).widthIn(min = 190.dp), enabled = it.enabled) {
-                    Text(it.label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                Button(it.onClick, Modifier.padding(top = 24.dp).heightIn(min = 56.dp), enabled = it.enabled) {
+                    Text(it.label, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
