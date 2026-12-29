@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +31,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.ConsumeSearchOpenRequest
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.UiSlot
@@ -54,6 +56,7 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
             modifier = if (isExpandedInput) Modifier.focusRequester(requester) else Modifier,
             textFieldState = field,
             searchBarState = state,
+            textStyle = if (expanded) MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.bodyLarge,
             onSearch = { inputKeyboard?.hide(); onSearch() },
             placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = {

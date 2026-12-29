@@ -227,8 +227,8 @@ internal fun MaterialMadeUpCover(title: String, modifier: Modifier) {
 
 /** The app's wave with nothing to carry yet: a ripple that rises and dies away. */
 @Composable
-internal fun MaterialEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) {
-    val color = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+internal fun MaterialEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) {
+    val color = mark.takeOrElse { MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) }
     val phase = rememberWavePhase(true)
     val path = remember { Path() }
     Column(modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {

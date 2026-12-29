@@ -374,8 +374,9 @@ interface UiSkin {
     /** The outline of the [index]th person's picture in a row. */
     fun portraitShape(index: Int): Shape = CircleShape
 
+    /** [mark] is the app's own color, for a skin that draws in it. Unspecified where the app gave none. */
     @Composable
-    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) =
+    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier, mark: Color) =
         Status(StatusKind.Empty, title, modifier, detail, action)
 
     @Composable

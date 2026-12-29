@@ -40,7 +40,7 @@ object NothingSkin:UiSkin {
     @Composable override fun LikeButton(liked:Boolean,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean)=NothingLikeButton(liked,label,onClick,modifier,enabled)
     @Composable override fun PlayButton(playing:Boolean,label:String,onToggle:()->Unit,modifier:Modifier,enabled:Boolean,icon:Dp)=NothingPlay(playing,label,onToggle,modifier,enabled,icon)
     @Composable override fun MadeUpCover(title:String,modifier:Modifier)=NothingMadeUpCover(title,modifier)
-    @Composable override fun EmptyPage(title:String,detail:String,action:LabeledAction?,modifier:Modifier)=NothingEmptyPage(title,detail,action,modifier)
+    @Composable override fun EmptyPage(title:String,detail:String,action:LabeledAction?,modifier:Modifier,mark:Color)=NothingEmptyPage(title,detail,action,modifier)
     @Composable override fun LevelMeter(level:()->Float,active:Boolean,modifier:Modifier,height:Dp,color:Color)=NothingLevelMeter(level,active,modifier,height,color)
     @Composable override fun ScrollIndex(section:String,letters:List<String>,fraction:()->Float,dragging:Boolean,modifier:Modifier)=
         NothingScrollIndex(section,letters,fraction,dragging,modifier)
