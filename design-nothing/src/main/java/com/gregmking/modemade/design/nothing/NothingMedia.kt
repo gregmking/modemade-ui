@@ -202,7 +202,6 @@ internal fun NothingMediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modif
 @Composable
 internal fun NothingTransport(playing:Boolean,label:String,onToggle:()->Unit,modifier:Modifier,before:LabeledAction?,after:LabeledAction?,
     enabled:Boolean,leading:LabeledAction?,trailing:LabeledAction?) {
-    val c=Modemade.tokens.colors
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
             val play=if(constraints.hasBoundedHeight)minOf(maxHeight,88.dp).coerceAtLeast(56.dp) else 88.dp

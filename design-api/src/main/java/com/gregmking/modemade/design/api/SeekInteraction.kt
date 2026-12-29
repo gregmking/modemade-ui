@@ -133,7 +133,7 @@ fun rememberSeekInteraction(
         }
     }
     if (canSeek) {
-        if (onTouchChange != null) input = input.pointerInput(draft, interactionKey, onTouchChange != null) {
+        if (onTouchChange != null) input = input.pointerInput(draft, interactionKey) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val touch = latestTouch
