@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,12 +46,12 @@ internal fun DefaultMadeUpCover(title: String, modifier: Modifier) {
 }
 
 @Composable
-internal fun DefaultLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) {
-    val color = Modemade.tokens.colors.accent
+internal fun DefaultLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) {
+    val ink = color.takeOrElse { Modemade.tokens.colors.accent }
     Canvas(modifier.fillMaxWidth().height(height)) {
         val amount = if (active) level().coerceIn(0f, 1f) else 0f
         val h = 4.dp.toPx() + (size.height - 4.dp.toPx()) * amount
-        drawRoundRect(color, Offset(0f, (size.height - h) / 2), Size(size.width, h), CornerRadius(h / 2))
+        drawRoundRect(ink, Offset(0f, (size.height - h) / 2), Size(size.width, h), CornerRadius(h / 2))
     }
 }
 

@@ -379,7 +379,7 @@ interface UiSkin {
         Status(StatusKind.Empty, title, modifier, detail, action)
 
     @Composable
-    fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) = DefaultLevelMeter(level, active, modifier, height)
+    fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = DefaultLevelMeter(level, active, modifier, height, color)
 
     /** The index beside a long list. [section] is the current label, [letters] every label in order. */
     @Composable

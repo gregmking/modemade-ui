@@ -90,8 +90,8 @@ fun AppEmptyPage(title: String, detail: String, action: LabeledAction?, modifier
 
 /** How loud something is, moving. [level] is read while drawing. Decorative: say what is happening in text. */
 @Composable
-fun AppLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier = Modifier, height: Dp = 48.dp) =
-    Modemade.skin.LevelMeter(level, active, modifier, height)
+fun AppLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier = Modifier, height: Dp = 48.dp, color: Color = Color.Unspecified) =
+    Modemade.skin.LevelMeter(level, active, modifier, height, color)
 
 /** A stable hash of a title; skins pick a made-up cover's shape and color from its bits. */
 fun titleHash(title: String): Int {

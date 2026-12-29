@@ -17,16 +17,11 @@ import com.gregmking.modemade.design.api.PlayerAction
 import com.gregmking.modemade.design.api.PageMove
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ShortNavigationBar
@@ -163,7 +158,7 @@ object MaterialSkin : UiSkin {
     override fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) = MaterialEmptyPage(title, detail, action, modifier)
 
     @Composable
-    override fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) = MaterialLevelMeter(level, active, modifier, height)
+    override fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = MaterialLevelMeter(level, active, modifier, height, color)
 
     @Composable
     override fun ScrollIndex(section: String, letters: List<String>, fraction: () -> Float, dragging: Boolean, modifier: Modifier) =
@@ -392,7 +387,7 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun Segmented(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
-        MaterialChoice(labels.map { Choice(it) }, selectedIndex, onSelect, modifier)
+        MaterialSegmented(labels, selectedIndex, onSelect, modifier)
     }
 
     @Composable

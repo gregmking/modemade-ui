@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -18,11 +19,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 /**
  * A page of text, rows and buttons that scrolls when it has to, for settings and setup. [foot] stays at the
- * bottom of the screen, or follows the rest where that would leave too little room. [above] goes over the title.
+ * bottom of the screen, or follows the rest where that would leave too little room. [aside] stands beside Back, at the
+ * end, and [above] over the title. [titleStyle] is for a page whose title is an event of its own.
  */
 @Composable
 fun AppPage(
@@ -32,6 +35,8 @@ fun AppPage(
     modifier: Modifier = Modifier,
     foot: (@Composable ColumnScope.() -> Unit)? = null,
     above: UiSlot? = null,
+    aside: UiSlot? = null,
+    titleStyle: TextStyle = Modemade.tokens.typography.hero,
     content: @Composable ColumnScope.() -> Unit,
 ) = AppScaffold(title, emptyList(), 0, {}, modifier, showHeader = false) {
     val spacing = Modemade.tokens.spacing
@@ -42,9 +47,12 @@ fun AppPage(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = spacing.page, vertical = spacing.normal),
                 Arrangement.spacedBy(16.dp),
             ) {
-                if (onBack != null) AppIconButton(UiSymbol.Back, backLabel, onBack, filled = true)
+                if (onBack != null || aside != null) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                    if (onBack != null) AppIconButton(UiSymbol.Back, backLabel, onBack, filled = true)
+                    if (aside != null) Box(Modifier.weight(1f), Alignment.CenterEnd) { aside() }
+                }
                 above?.invoke()
-                AppText(title, Modifier.padding(horizontal = spacing.textInset).semantics { heading() }, TextRole.Display)
+                AppStyledText(title, titleStyle, Modifier.padding(horizontal = spacing.textInset).padding(top = if (onBack == null) 4.dp else 0.dp).semantics { heading() })
                 content()
                 if (foot != null && tight) Column(verticalArrangement = Arrangement.spacedBy(spacing.compact), content = foot)
             }
