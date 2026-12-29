@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.gregmking.modemade.build"
+group = "com.gregmking.modemade.conventions"
 
 dependencies {
     // Each app brings the Android plugin itself, at its own version.
@@ -13,11 +13,11 @@ gradlePlugin {
     plugins {
         register("settings") {
             id = "modemade.settings"
-            implementationClass = "com.gregmking.modemade.build.ModemadeSettingsPlugin"
+            implementationClass = "com.gregmking.modemade.conventions.ModemadeSettingsPlugin"
         }
         register("app") {
             id = "modemade.app"
-            implementationClass = "com.gregmking.modemade.build.ModemadeAppPlugin"
+            implementationClass = "com.gregmking.modemade.conventions.ModemadeAppPlugin"
         }
     }
 }
