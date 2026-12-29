@@ -85,6 +85,7 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.Shield -> R.drawable.modemade_ic_shield
         UiSymbol.Keyboard -> R.drawable.modemade_ic_keyboard
         UiSymbol.Undo -> R.drawable.modemade_ic_undo
+        UiSymbol.Edit -> R.drawable.modemade_ic_edit
     }
     Icon(painterResource(resource), contentDescription = description, modifier = modifier,
         tint = tint.takeOrElse { LocalContentColor.current })
