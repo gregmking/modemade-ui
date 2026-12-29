@@ -17,7 +17,32 @@ Use Android Studio or the CLI. Set the SDK path with the Android SDK environment
 ./gradlew :showcase:installDebug
 ```
 
-Use `gradlew.bat` on Windows. The first command matches CI; the next two build/install the debug showcase beside a future release. The API has JVM tests for seek normalization and draft behavior; Material tests cover contrast and magnetic physics, and the showcase runs Robolectric Compose interaction/semantics and actual fixture render capture tests. Nothing includes its own contrast tests; the same semantic and gesture tests run against both skins. Both fixture renderers have light/dark, compact/expanded and large-font capture coverage. All redistributed font/vector/MaterialKolor notices are byte-verified in the debug APK, and in the shrunk release APK by the release check. Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It signs and publishes nothing. Host renders are review previews, not screenshot goldens or physical device evidence. See `docs/component-contracts.md`.
+Use `gradlew.bat` on Windows. The first command matches CI; the next two build/install the debug showcase beside a future release. The API has JVM tests for seek normalization and draft behavior; Material tests cover contrast and magnetic physics, and the showcase runs Robolectric Compose interaction/semantics and actual fixture render capture tests. Nothing includes its own contrast tests; the same semantic and gesture tests run against both skins. Both fixture renderers have light/dark, compact/expanded and large-font capture coverage. All redistributed font/vector/MaterialKolor notices are byte-verified in the debug APK, and in the shrunk release APK by the release check. Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It signs and publishes nothing. CI compares the host renders with approved images; they are not physical device evidence. See `docs/component-contracts.md`.
+
+## Visual changes
+
+The render tests draw the Showcase screens in the Pixel and Nothing looks. CI compares each one, pixel for pixel, with the approved image of the same name in `showcase/approved-renders/`. It fails if a screen changed, is missing, or has no approved image.
+
+When it fails, open the run from the pull request. The run's summary lists the screens, and its `visual-changes.html` artifact shows the approved image, the new one and the changed pixels side by side.
+
+If you did not mean to change them, fix the code. If you did, take the new images from that same run and commit them, from the repository root:
+
+```sh
+rm -r showcase/approved-renders
+gh run download <run-id> -n modemade-showcase-renders -D showcase/approved-renders
+git add showcase/approved-renders
+```
+
+The run ID is the number after `/actions/runs/` in the run's address. Without the GitHub CLI, download the `modemade-showcase-renders` artifact from the run page and replace the folder's contents with it. Look at the images in the pull request before merging: committing them is the approval. Adding, renaming or removing a screen works the same way.
+
+Take the images from CI, not from your own machine, because text and edges can be drawn slightly differently on another operating system. A Compose, Robolectric or font update can also change many screens at once; review and approve those the same way.
+
+To compare local renders anyway:
+
+```sh
+./gradlew :showcase:testDebugUnitTest
+java scripts/CompareRenders.java showcase/approved-renders showcase/build/showcase-renders showcase/build/visual-changes
+```
 
 ## Boundaries
 
