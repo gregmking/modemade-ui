@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Actual application-like fixture screens on a controlled host frame clock, not mockups/goldens. */
+/** Actual application-like fixture screens on a controlled host frame clock. CI compares them with showcase/approved-renders. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-notnight-420dpi")

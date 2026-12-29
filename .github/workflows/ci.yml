@@ -56,18 +56,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Verify complete host-rendered showcase
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          expected = set(Path("showcase/render-manifest.txt").read_text().splitlines())
-          renders = Path("showcase/build/showcase-renders")
-          actual = {p.name for p in renders.glob("*.png")}
-          assert len(expected) == 38 and actual == expected, (expected - actual, actual - expected)
-          for name in expected:
-              data = (renders / name).read_bytes()
-              assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 24, name
-          PY
+      # Exact comparison, for both looks. CONTRIBUTING.md says how to approve an intended change.
+      - name: Compare the showcase screens with the approved images
+        id: visual
+        run: java scripts/CompareRenders.java showcase/approved-renders showcase/build/showcase-renders showcase/build/visual-changes
+
+      # One page, not zipped, so it opens in the browser straight from the run.
+      - name: Keep the visual changes page
+        if: failure() && steps.visual.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: showcase/build/visual-changes/visual-changes.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Keep host-rendered showcase screens
         if: always()
