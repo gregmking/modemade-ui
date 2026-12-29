@@ -27,8 +27,10 @@ fun AppScaffold(
     header: UiSlot? = null,
     /** The caller pads its pages by [LocalDockPadding], so a skin may let them show through its dock. */
     contentBehindDock: Boolean = false,
+    /** Opens search. Only a skin that decided on [SearchPlacement.Dock] draws it, beside its tabs. */
+    search: LabeledAction? = null,
     content: UiSlot,
-) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, contentBehindDock, content)
+) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, contentBehindDock, search, content)
 
 @Composable
 fun AppSurface(
@@ -107,7 +109,9 @@ fun AppMediaTile(
     subtitle: String? = null,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
-) = Modemade.skin.MediaTile(title, artwork, onClick, modifier, subtitle, enabled, onLongClick)
+    /** False for a wall of covers in a skin whose [CoverGrid] has no titles; they then show while held. */
+    titles: Boolean = true,
+) = Modemade.skin.MediaTile(title, artwork, onClick, modifier, subtitle, enabled, onLongClick, titles)
 
 @Composable
 fun AppDialog(
@@ -147,7 +151,13 @@ fun AppSeekBar(
     onPreviewChange: ((Float?) -> Unit)? = null,
     playing: Boolean = false,
     onTouchChange: ((Boolean) -> Unit)? = null,
-) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange)
+    /** How loud it is. With none, the bar keeps an even height. */
+    levels: SoundLevels? = null,
+    /** Two or more turn the bar into one made of chapters. */
+    chapters: List<SeekChapter> = emptyList(),
+    /** Needed with [chapters], for a skin that measures minutes. */
+    durationMs: Long = 0L,
+) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters, durationMs)
 
 @Composable
 fun AppSegmented(
@@ -174,7 +184,10 @@ fun AppMiniPlayer(
     next: LabeledAction? = null,
     interactionKey: Any? = null,
     toggleEnabled: Boolean = true,
-) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled)
+    levels: SoundLevels? = null,
+    /** The time played, for a skin that writes it. */
+    time: (() -> String)? = null,
+) = Modemade.skin.MiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled, levels, time)
 
 /** Optional before/after actions default to previous/next glyphs. Leading/trailing are independent supplemental modes (e.g. speed/queue), labels/icons caller-supplied. Time-based transport chronology is LTR even in RTL. */
 @Composable
@@ -249,8 +262,10 @@ fun AppSearchBar(
     modifier: Modifier = Modifier,
     actions: UiSlot? = null,
     openRequest: Long = 0L,
+    /** How many results there are, or null while looking. */
+    resultCount: Int? = null,
     results: @Composable (onClose: () -> Unit) -> Unit,
-) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, results)
+) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, resultCount, results)
 
 /** Only the switch: pass a null [onCheckedChange] when the row around it toggles, so it isn't a second target. */
 @Composable

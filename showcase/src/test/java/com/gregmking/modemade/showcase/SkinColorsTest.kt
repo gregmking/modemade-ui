@@ -35,7 +35,7 @@ class SkinColorsTest {
         for ((id, color) in listOf(
             R.color.modemade_page to colors.page, R.color.modemade_surface to colors.surface, R.color.modemade_raised to colors.raised,
             R.color.modemade_on_surface to colors.onSurface, R.color.modemade_secondary_text to colors.secondaryText,
-            R.color.modemade_outline to colors.outline, R.color.modemade_accent to colors.accent, R.color.modemade_on_accent to colors.onAccent,
+            R.color.modemade_outline to colors.outline, R.color.modemade_accent to colors.accent, R.color.modemade_now to colors.now, R.color.modemade_on_accent to colors.onAccent,
             R.color.modemade_selected to colors.selected, R.color.modemade_on_selected to colors.onSelected,
         )) assertEquals(context.resources.getResourceEntryName(id), color, Color(context.getColor(id)))
     }

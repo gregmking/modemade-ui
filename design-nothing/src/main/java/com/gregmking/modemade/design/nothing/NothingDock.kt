@@ -7,48 +7,41 @@ import android.content.IntentFilter
 import android.os.PowerManager
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import com.gregmking.modemade.design.api.Modemade
 
-/** True for what sits in the dock, which then needs no card of its own. */
-internal val LocalNothingDock = staticCompositionLocalOf { false }
+/** What is drawn behind floating pieces, and where it starts. */
+internal class NothingBackdrop(val layer: GraphicsLayer) {
+    var origin: LayoutCoordinates? = null
+}
 
-private val DockShape = RoundedCornerShape(32.dp)
+internal val LocalNothingBackdrop = staticCompositionLocalOf<NothingBackdrop?> { null }
 
-/** Battery saver asks for less work; the dock is then solid. */
+/** Battery saver asks for less work; the glass is then solid. */
 @Composable
 internal fun rememberFrosted(): Boolean {
     val context = LocalContext.current
@@ -64,50 +57,38 @@ internal fun rememberFrosted(): Boolean {
     return !saving
 }
 
-/** Draws the content as usual, and keeps it for the dock to blur. */
-internal fun Modifier.dockBackdrop(layer: GraphicsLayer) = drawWithContent {
-    layer.record { this@drawWithContent.drawContent() }
-    drawLayer(layer)
+/** Draws the content as usual, and keeps it for the glass to blur. */
+internal fun Modifier.recordBackdrop(backdrop: NothingBackdrop) = onPlaced { backdrop.origin = it }.drawWithContent {
+    backdrop.layer.record { this@drawWithContent.drawContent() }
+    drawLayer(backdrop.layer)
 }
 
 /**
- * The mini player and the navigation as one floating piece. With a [backdrop], what scrolls
- * behind it shows through as a soft blur; only the dock's own area is blurred, and a strong tint
- * over it keeps text readable whatever is behind.
+ * One floating piece of glass: tabs, search and the mini player are each their own. What scrolls
+ * behind shows through as a soft blur of only this piece's area, and a strong tint keeps what is
+ * on it readable whatever is behind. Without a backdrop it is solid.
  */
 @Composable
-internal fun NothingDock(backdrop: GraphicsLayer?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Modifier.nothingGlass(shape: Shape): Modifier {
+    val backdrop = LocalNothingBackdrop.current
     val c = Modemade.tokens.colors
-    val radius = with(LocalDensity.current) { 28.dp.toPx() }
+    val radius = with(LocalDensity.current) { 24.dp.toPx() }
     val blurred = rememberGraphicsLayer()
     val blur = remember(radius) { BlurEffect(radius, radius, TileMode.Clamp) }
     var at by remember { mutableStateOf(Offset.Zero) }
-    Column(modifier
-        // Its margin goes when there is nothing in it.
-        .layout { measurable, constraints ->
-            val side = 12.dp.roundToPx()
-            val gap = 8.dp.roundToPx()
-            val dock = measurable.measure(constraints.offset(horizontal = -2 * side))
-            if (dock.height == 0) layout(constraints.minWidth, 0) {}
-            else layout(constraints.constrainWidth(dock.width + 2 * side), dock.height + 2 * gap) { dock.place(side, gap) }
-        }
-        .widthIn(max = 540.dp).fillMaxWidth()
-        .onPlaced { at = it.positionInParent() }
-        .clip(DockShape)
+    return onPlaced { here -> backdrop?.origin?.takeIf { it.isAttached }?.let { at = it.localPositionOf(here, Offset.Zero) } }
+        .clip(shape)
         .drawBehind {
             if (backdrop == null) drawRect(c.surface)
             else {
                 blurred.renderEffect = blur
-                blurred.record { translate(-at.x, -at.y) { drawLayer(backdrop) } }
+                blurred.record { translate(-at.x, -at.y) { drawLayer(backdrop.layer) } }
                 drawRect(c.page)
                 drawLayer(blurred)
                 drawRect(c.surface.copy(alpha = .84f))
             }
         }
-        .border(1.dp, c.outline.copy(alpha = .26f), DockShape)
+        .border(1.dp, c.onSurface.copy(alpha = .07f), shape)
         // A tap between two buttons shouldn't reach the row behind.
-        .pointerInput(Unit) { detectTapGestures {} },
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        CompositionLocalProvider(LocalNothingDock provides true) { content() }
-    }
+        .pointerInput(Unit) { detectTapGestures {} }
 }

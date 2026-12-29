@@ -163,8 +163,10 @@ class NothingRenderTest {
             }
         }
         val bar = rule.onNodeWithContentDescription("Waiting for audio").captureToImage().asAndroidBitmap()
-        val played = bar.getPixel(bar.width / 4, bar.height / 2)
-        val remaining = bar.getPixel(bar.width * 3 / 4, bar.height / 2)
+        // The darkest pixel on each side is the middle of one of its dots.
+        fun dot(from: Int, to: Int) = (from until to).flatMap { x -> (0 until bar.height).map { y -> bar.getPixel(x, y) } }.minBy { ColorUtils.calculateLuminance(it) }
+        val played = dot(0, bar.width / 3)
+        val remaining = dot(bar.width * 2 / 3, bar.width)
         assertTrue("played and remaining track look the same", ColorUtils.calculateContrast(played, remaining) >= 3.0)
     }
 

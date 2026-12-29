@@ -78,6 +78,9 @@ import com.gregmking.modemade.design.api.AppMediaTile
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppScaffold
 import com.gregmking.modemade.design.api.AppSearchBar
+import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.SeekChapter
+import androidx.compose.runtime.mutableLongStateOf
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.AppSlider
 import com.gregmking.modemade.design.api.AppStatus
@@ -89,7 +92,6 @@ import com.gregmking.modemade.design.api.AppTransport
 import com.gregmking.modemade.design.api.ButtonKind
 import com.gregmking.modemade.design.api.Choice
 import com.gregmking.modemade.design.api.GroupPosition
-import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.NavDestination
 import com.gregmking.modemade.design.api.SeekRange
@@ -130,7 +132,9 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
         val e = state.episode
         val show = podcastShows[e.show]
         val title = stringResource(e.title)
+        var openSearch by remember { mutableLongStateOf(0L) }
         AppScaffold(
+            search = if (state.page == null) LabeledAction(stringResource(R.string.podcast_search), { openSearch++ }) else null,
             title = tabs[state.tab].label,
             destinations = if (page?.kind == PodcastFixturePageKind.Settings) emptyList() else tabs,
             selectedIndex = state.tab,
@@ -157,17 +161,16 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
         ) {
             Column(Modifier.fillMaxSize()) {
                 if (page == null) {
-                    // Quiet pill search and a separate settings action, above the scrolling sections.
+                    // Search opens from the dock; the page keeps only its settings.
+                    Box(Modifier.align(Alignment.End).padding(horizontal = 12.dp)) {
+                        NothingPodcastIcon(UiSymbol.Settings, stringResource(R.string.podcast_settings), bare = true) { state.navigate(PodcastFixturePageKind.Settings) }
+                    }
                     AppSearchBar(
                         field = field, hint = stringResource(R.string.podcast_search),
                         backLabel = stringResource(R.string.podcast_back), clearLabel = stringResource(R.string.podcast_clear),
                         onSearch = { state.lastSearch = field.text.toString() },
                         modifier = Modifier.fillMaxWidth(),
-                        actions = {
-                            NothingPodcastIcon(UiSymbol.Settings, stringResource(R.string.podcast_settings), bare = true) {
-                                state.navigate(PodcastFixturePageKind.Settings)
-                            }
-                        },
+                        openRequest = openSearch,
                     ) { close ->
                         NothingPodcastSearch(state, field.text.toString(), close) { field.setTextAndPlaceCursorAtEnd(it) }
                     }
@@ -859,7 +862,7 @@ private fun NothingPodcastPlayerControls(state: PodcastFixtureState, displayed: 
         AppSeekBar(
             position = { state.fraction(state.current) }, label = stringResource(R.string.podcast_seek),
             onCommit = { state.seek((it * e.duration).roundToInt()) }, playing = state.playing,
-            marks = podcastChapterFractions.drop(1), highlights = if (state.current == 0) listOf(SeekRange(0.52f, 0.57f)) else emptyList(),
+            chapters = podcastChapterFractions.mapIndexed { i, f -> SeekChapter(f, labels[i]) }, durationMs = e.duration * 1000L, highlights = if (state.current == 0) listOf(SeekRange(0.52f, 0.57f)) else emptyList(),
             interactionKey = state.current, onPreviewChange = onPreview, onTouchChange = onTouch,
             positionLabel = { f -> podcastTime((f * e.duration).roundToInt()) },
         )

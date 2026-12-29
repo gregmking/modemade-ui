@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.isSpecified
 import kotlin.math.abs
 
 /** A finite normalized position, with out-of-range finite values clamped. */
@@ -84,6 +85,15 @@ fun rememberSeekInteraction(
     onTouchChange: ((Boolean) -> Unit)? = null,
     // Continuous value controls may update after horizontal slop is won, never on speculative down.
     onContinuousChange: ((Float) -> Unit)? = null,
+    /** How many even steps a drag ticks through. */
+    steps: Int = 20,
+    /** Fractions that feel stronger to pass, such as where chapters start. */
+    stops: List<Float> = emptyList(),
+    /**
+     * For a track that slides under a fixed mark: how long the whole of it is. Dragging then
+     * pulls the track along, and a tap that doesn't drag leaves the position alone.
+     */
+    travel: Dp = Dp.Unspecified,
 ): SeekInteraction {
     val latestPosition by rememberUpdatedState(position)
     val available by remember { derivedStateOf { normalizedProgress(latestPosition()) != null } }
@@ -98,6 +108,9 @@ fun rememberSeekInteraction(
     val scrubbing by remember(draft) { derivedStateOf { draft.fraction != null } }
     val progress = { if (canSeek) draft.fraction ?: normalizedProgress(latestPosition()) ?: 0f else normalizedProgress(latestPosition()) ?: 0f }
     val haptic by rememberUpdatedState(rememberUiHaptics())
+    val latestTravel by rememberUpdatedState(travel)
+    val latestSteps by rememberUpdatedState(steps)
+    val latestStops by rememberUpdatedState(stops)
 
     var input = Modifier.semantics {
         contentDescription = label
@@ -130,17 +143,22 @@ fun rememberSeekInteraction(
                 } finally { touch?.invoke(false) }
             }
         }
+        // A sliding track always has a whole-length one beside it, and that one takes the keys.
+        if (!travel.isSpecified) input = input.seekKeyboard({ latestPosition() }, { latestCommit(it) }) { focused = it }
         input = input
-            .seekKeyboard({ latestPosition() }, { latestCommit(it) }) { focused = it }
             .pointerInput(draft, trackInset, interactionKey) {
                 val inset = trackInset.toPx()
-                fun fractionAt(x: Float): Float =
-                    ((x - inset) / (size.width - inset * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = true)
                     val start = down.position
+                    val pulled = latestTravel.isSpecified
+                    val origin = normalizedProgress(latestPosition()) ?: 0f
+                    fun fractionAt(x: Float): Float =
+                        if (pulled) (origin - (x - start.x) / latestTravel.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        else ((x - inset) / (size.width - inset * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     var dragging = false
                     var previousStep = -1
+                    var previousStop = -1
                     // Snapshot callbacks for this touch session; a changed key invalidates it.
                     val commit = latestCommit
                     val preview = latestPreview
@@ -149,9 +167,12 @@ fun rememberSeekInteraction(
                     fun report(x: Float) {
                         val fraction = fractionAt(x)
                         draft.update(fraction)
-                        val step = (fraction * 20).toInt()
-                        if (dragging && previousStep >= 0 && step != previousStep) haptic(UiHaptic.ScrubTick)
+                        val step = (fraction * latestSteps.coerceAtLeast(1)).toInt()
+                        val stop = latestStops.count { it <= fraction }
+                        if (dragging && previousStop >= 0 && stop != previousStop) haptic(UiHaptic.Chapter)
+                        else if (dragging && previousStep >= 0 && step != previousStep) haptic(UiHaptic.ScrubTick)
                         previousStep = step
+                        previousStop = stop
                         preview?.invoke(draft.fraction)
                     }
                     try {
@@ -168,7 +189,7 @@ fun rememberSeekInteraction(
                                             change.position.y < 0f || change.position.y > size.height)) break
                                 report(change.position.x)
                                 change.consume()
-                                if (latestKey == interactionKey) {
+                                if (latestKey == interactionKey && (dragging || !pulled)) {
                                     if (!dragging) haptic(UiHaptic.Select)
                                     draft.finish()?.let { if (it != applied) commit(it) }
                                 }

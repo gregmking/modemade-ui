@@ -27,6 +27,13 @@ Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supp
 
 ## A skin
 
+A skin differs from another in two ways beyond its colors and components:
+
+- **Decisions** (`SkinDecisions`): small settings that change how a shared page is put together, such as where search sits or how many covers fit a row. Shared code asks what was decided. It never asks which skin it is, and has no skin's name in it.
+- **Moments**: a few things a skin draws itself, such as the progress bar, a made-up cover or an empty page. They take plain values and callbacks, never playback or data.
+
+Every decision and moment has a default, so a new skin works before it has any of its own.
+
 1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
 2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with the same names as the other skins. `SkinColorsTest` compares them with the tokens.
 3. Put it in the Showcase and in its tests, which run the same contracts against every skin.

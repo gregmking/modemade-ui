@@ -65,7 +65,9 @@ internal fun NothingMusicRenderer(state: MusicState, field: TextFieldState, onEx
         stringResource(R.string.music_songs), stringResource(R.string.music_library))
     val symbols = listOf(UiSymbol.Artists, UiSymbol.Albums, UiSymbol.Songs, UiSymbol.Playlists)
     val filled = listOf(UiSymbol.ArtistsSelected, UiSymbol.AlbumsSelected, UiSymbol.SongsSelected, UiSymbol.PlaylistsSelected)
+    var openSearch by remember { mutableLongStateOf(0L) }
     AppScaffold(
+        search = if (route == null) LabeledAction(stringResource(R.string.music_search_hint), { openSearch++ }) else null,
         title = stringResource(R.string.music_app),
         destinations = labels.mapIndexed { index, label ->
             NavDestination(label, icon = { AppSymbol(symbols[index]) }, selectedIcon = { AppSymbol(filled[index]) })
@@ -74,13 +76,13 @@ internal fun NothingMusicRenderer(state: MusicState, field: TextFieldState, onEx
         onNavigate = state::navigate,
         navigationLayout = NavigationLayout.Auto,
         header = {
+            if (route == null) Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterEnd) {
+                NothingMusicIcon(UiSymbol.Settings, stringResource(R.string.music_settings), onClick = { state.open(MusicRoute.Settings) })
+            }
             if (route == null) AppSearchBar(
                 field, stringResource(R.string.music_search_hint), stringResource(R.string.music_back),
                 stringResource(R.string.music_clear), onSearch = { /* Results filter as the query changes. */ },
-                actions = {
-                    NothingMusicIcon(UiSymbol.Settings, stringResource(R.string.music_settings),
-                        onClick = { state.open(MusicRoute.Settings) })
-                },
+                openRequest = openSearch,
             ) { close -> NothingMusicSearch(state, field.text.toString(), close) }
             else NothingMusicDetailHeader(state, { state.back(onExit) })
         },
@@ -556,7 +558,7 @@ private fun NothingMusicControls(state: MusicState) {
                 stringResource(if (liked) R.string.music_unlike else R.string.music_like), checked = liked,
                 onClick = { state.toggleLike(state.current) })
         }
-        AppSeekBar(position = { state.position }, label = stringResource(R.string.music_seek), onCommit = state::seek,
+        AppSeekBar(levels = showcaseLevels, position = { state.position }, label = stringResource(R.string.music_seek), onCommit = state::seek,
             positionLabel = { fraction -> resources.getString(R.string.music_position_format, musicTime((fraction * track.seconds).roundToInt()), musicTime(track.seconds)) },
             interactionKey = state.current, onPreviewChange = { state.preview = it }, playing = state.playing,
             onTouchChange = { state.touching = it })

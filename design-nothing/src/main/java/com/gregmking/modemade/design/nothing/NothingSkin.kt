@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.nothing
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.background
@@ -16,12 +18,33 @@ import com.gregmking.modemade.design.api.*
 /** Independent, Foundation-only OS5-inspired skin. No Material widgets or OEM assets. */
 object NothingSkin:UiSkin {
     override val defaultDynamicColor=false
+    override val decisions=SkinDecisions(
+        search=SearchPlacement.Dock,
+        libraryHeader=LibraryHeader.Count,
+        coverGrid=CoverGrid(columns=3,minimum=112.dp,gap=2.dp,rowGap=2.dp,edge=0.dp,titles=false),
+        recentStrip=false,
+        coverColors=false,
+        paddedNumbers=true,
+        lineTimes=true,
+        fullBleedCover=false,
+    )
+    override val ink:Color @Composable @ReadOnlyComposable get()=LocalNothingInk.current
+    override fun haptics(event:UiHaptic)=nothingHaptics(event)
+    override fun pageTransform(move:PageMove,direction:Int)=nothingPageTransform()
+    @Composable override fun PlayerActions(actions:List<PlayerAction>,modifier:Modifier)=NothingPlayerActions(actions,modifier)
+    @Composable override fun IconGroup(actions:List<PlayerAction>,modifier:Modifier)=NothingIconGroup(actions,modifier)
+    @Composable override fun LikeButton(liked:Boolean,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean)=NothingLikeButton(liked,label,onClick,modifier,enabled)
+    @Composable override fun MadeUpCover(title:String,modifier:Modifier)=NothingMadeUpCover(title,modifier)
+    @Composable override fun EmptyPage(title:String,detail:String,action:LabeledAction?,modifier:Modifier)=NothingEmptyPage(title,detail,action,modifier)
+    @Composable override fun LevelMeter(level:()->Float,active:Boolean,modifier:Modifier,height:Dp)=NothingLevelMeter(level,active,modifier,height)
+    @Composable override fun ScrollIndex(section:String,letters:List<String>,fraction:()->Float,dragging:Boolean,modifier:Modifier)=
+        NothingScrollIndex(section,letters,fraction,dragging,modifier)
 
     @Composable override fun Theme(mode:ThemeMode,dynamicColor:Boolean,content:@Composable (UiTokens)->Unit)=NothingTheme(mode,dynamicColor,content)
     @Composable override fun ArtworkTheme(seed:Color?,dark:Boolean?,content:@Composable (UiTokens)->Unit)=NothingArtworkTheme(dark,content)
     @Composable override fun Scaffold(title:String,destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,
-        modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,contentBehindDock:Boolean,content:UiSlot)=
-        NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,contentBehindDock,content)
+        modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,contentBehindDock:Boolean,search:LabeledAction?,content:UiSlot)=
+        NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,contentBehindDock,search,content)
 
     @Composable override fun Surface(modifier:Modifier,tone:SurfaceTone,content:UiSlot) {
         val c=Modemade.tokens.colors
@@ -43,21 +66,22 @@ object NothingSkin:UiSkin {
         NothingMediaRow(title,modifier,subtitle,leading,trailing,selected,stateDescription,enabled,onClick,onLongClick,groupPosition,artwork,
             artworkSize,artworkShape,overline,trailingText,current,playing,liked,swipeStart,swipeEnd,supportingContent,interactionKey,titleMatchRanges,subtitleMatchRanges,onLongClickLabel)
 
-    @Composable override fun MediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?)=
-        NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick)
+    @Composable override fun MediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?,titles:Boolean)=
+        NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick,titles)
     @Composable override fun Dialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit)=
         NothingDialog(title,message,confirmLabel,dismissLabel,onConfirm,onDismiss)
     @Composable override fun Slider(value:Float,label:String,onValueChange:(Float)->Unit,modifier:Modifier,enabled:Boolean)=
-        NothingSeekBar({value},label,onValueChange,modifier,enabled,null,emptyList(),emptyList(),null,null,null,onContinuousChange=onValueChange)
+        NothingSlider(value,label,onValueChange,modifier,enabled)
     @Composable override fun SeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
         positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-        onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?)=
-        NothingSeekBar(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,onTouchChange)
+        onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?,chapters:List<SeekChapter>,durationMs:Long)=
+        if(chapters.isNotEmpty()&&durationMs>0)NothingRuler(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,onTouchChange,chapters,durationMs)
+        else NothingSeekBar(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,playing,onTouchChange,levels)
     @Composable override fun Segmented(labels:List<String>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=
         NothingChoice(labels.map{Choice(it)},selectedIndex,onSelect,modifier)
     @Composable override fun MiniPlayer(title:String,subtitle:String?,artwork:UiSlot,playing:Boolean,toggleLabel:String,openLabel:String,
-        onToggle:()->Unit,onOpen:()->Unit,modifier:Modifier,progress:(()->Float?)?,extra:LabeledAction?,previous:LabeledAction?,next:LabeledAction?,interactionKey:Any?,toggleEnabled:Boolean)=
-        NothingMiniPlayer(title,subtitle,artwork,playing,toggleLabel,openLabel,onToggle,onOpen,modifier,progress,extra,previous,next,interactionKey,toggleEnabled)
+        onToggle:()->Unit,onOpen:()->Unit,modifier:Modifier,progress:(()->Float?)?,extra:LabeledAction?,previous:LabeledAction?,next:LabeledAction?,interactionKey:Any?,toggleEnabled:Boolean,levels:SoundLevels?,time:(()->String)?)=
+        NothingMiniPlayer(title,subtitle,artwork,playing,toggleLabel,openLabel,onToggle,onOpen,modifier,progress,extra,previous,next,interactionKey,toggleEnabled,time)
     @Composable override fun Transport(playing:Boolean,toggleLabel:String,onToggle:()->Unit,modifier:Modifier,before:LabeledAction?,after:LabeledAction?,
         enabled:Boolean,leading:LabeledAction?,trailing:LabeledAction?)=
         NothingTransport(playing,toggleLabel,onToggle,modifier,before,after,enabled,leading,trailing)
@@ -80,5 +104,5 @@ object NothingSkin:UiSkin {
     @Composable override fun Steps(step:Int,count:Int,modifier:Modifier)=NothingSteps(step,count,modifier)
     @Composable override fun RowStack(content:UiSlot)=content()
     @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,
-        actions:UiSlot?,openRequest:Long,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,modifier,actions,openRequest,results)
+        actions:UiSlot?,openRequest:Long,resultCount:Int?,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,openRequest,resultCount,results)
 }

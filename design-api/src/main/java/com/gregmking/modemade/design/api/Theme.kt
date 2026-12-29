@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 enum class ThemeMode { System, Light, Dark }
 
 /** A skin may ignore wallpaper colors if they are not part of its design language. */
-private val LocalSkin = staticCompositionLocalOf<UiSkin> { error("ModemadeTheme requires an explicit UiSkin") }
+private val LocalSkin = staticCompositionLocalOf<UiSkin?> { null }
 private val LocalTokens = staticCompositionLocalOf<UiTokens> { error("ModemadeTheme requires skin tokens") }
 
 object Modemade {
@@ -17,6 +17,8 @@ object Modemade {
         @Composable @ReadOnlyComposable get() = LocalTokens.current
 
     internal val skin: UiSkin
+        @Composable @ReadOnlyComposable get() = checkNotNull(LocalSkin.current) { "ModemadeTheme requires an explicit UiSkin" }
+    internal val skinOrNull: UiSkin?
         @Composable @ReadOnlyComposable get() = LocalSkin.current
 }
 

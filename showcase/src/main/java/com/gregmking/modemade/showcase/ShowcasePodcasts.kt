@@ -109,6 +109,7 @@ import com.gregmking.modemade.design.api.AppMediaTile
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppScaffold
 import com.gregmking.modemade.design.api.AppSearchBar
+import com.gregmking.modemade.design.api.SeekChapter
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.AppSlider
 import com.gregmking.modemade.design.api.AppStatus
@@ -939,7 +940,7 @@ private fun PodcastPlayerControls(state: PodcastFixtureState, displayed: Int, sc
         AppSeekBar(
             position = { state.fraction(state.current) }, label = stringResource(R.string.podcast_seek),
             onCommit = { state.seek((it * e.duration).roundToInt()) }, playing = state.playing,
-            marks = podcastChapterFractions.drop(1),
+            chapters = podcastChapterFractions.mapIndexed { i, f -> SeekChapter(f, chapterLabels[i]) }, durationMs = e.duration * 1000L, levels = showcaseLevels,
             highlights = if (chaptersWithAds) listOf(SeekRange(0.52f, 0.57f)) else emptyList(),
             interactionKey = state.current, onPreviewChange = onPreview, onTouchChange = onTouch,
             positionLabel = { f -> podcastTime((f * e.duration).roundToInt()) },

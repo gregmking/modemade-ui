@@ -1,0 +1,92 @@
+package com.gregmking.modemade.design.api
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** The color of text and icons where this is drawn. */
+val Modemade.ink: Color
+    @Composable @ReadOnlyComposable get() = skin.ink
+
+/** Text in a [style] of its own, for the few big pieces of type a page is built around. */
+@Composable
+fun AppStyledText(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    align: TextAlign? = null,
+) {
+    val ink = Modemade.ink
+    BasicText(text, modifier, style.copy(color = color.takeOrElse { ink }, textAlign = align ?: style.textAlign),
+        maxLines = maxLines, overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis)
+}
+
+/** A chapter for a progress bar, by where it starts. */
+data class SeekChapter(val start: Float, val title: String)
+
+/**
+ * One of the player's supplemental controls. [checked] is null for one that opens something.
+ * [value] is what it is set to, in a word ("On", "1.5×"), for a skin that writes it out.
+ */
+data class PlayerAction(val label: String, val symbol: UiSymbol, val onClick: () -> Unit, val checked: Boolean? = null,
+    val value: String? = null, val enabled: Boolean = true, val name: String = label, val showValue: Boolean = false)
+
+/** The row of controls under the player's main buttons. */
+@Composable
+fun AppPlayerActions(actions: List<PlayerAction>, modifier: Modifier = Modifier) = Modemade.skin.PlayerActions(actions, modifier)
+
+/** Like or follow. [label] says what a tap does. */
+@Composable
+fun AppLikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    Modemade.skin.LikeButton(liked, label, onClick, modifier, enabled)
+
+/** Two or three icon buttons joined into one piece, for the top of a player or page. */
+@Composable
+fun AppIconGroup(actions: List<PlayerAction>, modifier: Modifier = Modifier) = Modemade.skin.IconGroup(actions, modifier)
+
+/**
+ * A cover for something that has none, drawn from [title] alone: the same title always gets the
+ * same cover, on every device.
+ */
+@Composable
+fun AppMadeUpCover(title: String, modifier: Modifier = Modifier) = Modemade.skin.MadeUpCover(title, modifier)
+
+/** The outline of a person's picture, [index]th in its row. */
+@Composable
+fun appPortraitShape(index: Int = 0): Shape = Modemade.skin.portraitShape(index)
+
+/** The way a skin plays an empty page: a drawing about its own material, never a stock picture. */
+@Composable
+fun AppEmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier = Modifier) =
+    Modemade.skin.EmptyPage(title, detail, action, modifier)
+
+/** How loud something is, moving. [level] is read while drawing. Decorative: say what is happening in text. */
+@Composable
+fun AppLevelMeter(level: () -> Float, active: Boolean, modifier: Modifier = Modifier, height: Dp = 48.dp) =
+    Modemade.skin.LevelMeter(level, active, modifier, height)
+
+/** A stable hash of a title; skins pick a made-up cover's shape and color from its bits. */
+fun titleHash(title: String): Int {
+    var h = 2166136261L.toInt()
+    for (c in title) { h = (h xor c.code) * 16777619 }
+    h = (h xor (h ushr 15)) * 2246822507L.toInt()
+    h = (h xor (h ushr 13)) * 3266489909L.toInt()
+    return h xor (h ushr 16)
+}
+
+/** Up to two initials, without the small words. */
+fun titleInitials(title: String): String = title.split(' ', ',', '\t').filter { it.isNotBlank() && it.lowercase() !in SmallWords }
+    .take(2).joinToString("") { it.first().uppercase() }
+
+private val SmallWords = setOf("the", "of", "and", "&", "a", "an")
