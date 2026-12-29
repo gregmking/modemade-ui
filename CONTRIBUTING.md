@@ -12,12 +12,12 @@ Use Android Studio or the CLI. Set the SDK path with the Android SDK environment
 ## Checks
 
 ```sh
-./gradlew lintRelease testDebugUnitTest assembleRelease :showcase:bundleRelease :showcase:assembleDebug --console=plain
+./gradlew lintDebug testDebugUnitTest :showcase:assembleDebug --console=plain
 ./gradlew :showcase:assembleDebug
 ./gradlew :showcase:installDebug
 ```
 
-Use `gradlew.bat` on Windows. The first command matches CI; the next two build/install the debug showcase beside a future release. The API has JVM tests for seek normalization and draft behavior; Material tests cover contrast and magnetic physics, and the showcase runs Robolectric Compose interaction/semantics and actual fixture render capture tests. Nothing includes its own contrast tests; the same semantic and gesture tests run against both skins. Both fixture renderers have light/dark, compact/expanded and large-font capture coverage. All redistributed font/vector/MaterialKolor notices are byte-verified in debug and resource-shrunk release APKs. Host renders are review previews, not screenshot goldens or physical device evidence. See `docs/component-contracts.md`.
+Use `gradlew.bat` on Windows. The first command matches CI; the next two build/install the debug showcase beside a future release. The API has JVM tests for seek normalization and draft behavior; Material tests cover contrast and magnetic physics, and the showcase runs Robolectric Compose interaction/semantics and actual fixture render capture tests. Nothing includes its own contrast tests; the same semantic and gesture tests run against both skins. Both fixture renderers have light/dark, compact/expanded and large-font capture coverage. All redistributed font/vector/MaterialKolor notices are byte-verified in the debug APK, and in the shrunk release APK by the release check. Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It signs and publishes nothing. Host renders are review previews, not screenshot goldens or physical device evidence. See `docs/component-contracts.md`.
 
 ## Boundaries
 

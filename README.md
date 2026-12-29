@@ -33,11 +33,11 @@ Consumers must explicitly supply a skin. See [component contracts](docs/componen
 Requires Android 13+ for the showcase, Android SDK 37.2 and JDK 21 to build. From the repository root:
 
 ```sh
-./gradlew lintRelease testDebugUnitTest assembleRelease :showcase:bundleRelease :showcase:assembleDebug --console=plain
+./gradlew lintDebug testDebugUnitTest :showcase:assembleDebug --console=plain
 ./gradlew :showcase:installDebug
 ```
 
-Use `gradlew.bat` on Windows. CI builds unsigned release artifacts and retains the debug Showcase APK and actual Robolectric render captures as short-lived workflow artifacts, not published releases. No credentials or release signing material are required. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Use `gradlew.bat` on Windows. CI checks debug builds and retains the debug Showcase APK and actual Robolectric render captures as short-lived workflow artifacts, not published releases. Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It signs and publishes nothing. No credentials or release signing material are required. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
