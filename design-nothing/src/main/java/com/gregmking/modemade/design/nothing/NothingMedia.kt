@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -46,7 +46,12 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
     supportingContent:UiSlot?,interactionKey:Any?,titleMatchRanges:List<IntRange>,subtitleMatchRanges:List<IntRange>,
     onLongClickLabel:String?=null) {
     val c=Modemade.tokens.colors
-    val shape=RectangleShape
+    val tokens=Modemade.tokens
+    // A menu names no places: its rows are cut by the group around them.
+    val outer=if(LocalNothingGroup.current&&position.count==1)tokens.shapes.groupInner else tokens.shapes.groupOuter
+    val top=if(position.index==0)outer else tokens.shapes.groupInner
+    val bottom=if(position.index==position.count-1)outer else tokens.shapes.groupInner
+    val shape=RoundedCornerShape(top,top,bottom,bottom)
     val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
     val latestStart by rememberUpdatedState(swipeStart)
     val latestEnd by rememberUpdatedState(swipeEnd)
@@ -113,15 +118,9 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
             },onDragEnd={if(held)finish(true)},onDragCancel={if(held)finish(false)})
         } finally {if(held)finish(false)}
     }else Modifier
-    // Rows lie on the page itself, with a line over each. The first line of a list is ink.
-    val base=LocalNothingFill.current
-    val baseInk=LocalNothingInk.current
-    val fill=if(selected==true)c.raised else base
-    Box(modifier.fillMaxWidth().then(if(current)Modifier.drawBehind {
-        // In the margin, level with the row: this is the one playing.
-        val x=if(rtl)size.width+8.dp.toPx() else (-24).dp.toPx()
-        drawRect(c.now,Offset(x,size.height/2-1.5.dp.toPx()),Size(16.dp.toPx(),3.dp.toPx()))
-    } else Modifier).clip(shape).then(swipe)) {
+    val fill=if(selected==true)c.raised else c.row
+    val ink=if(selected==true)c.onRaised else c.onSurface
+    Box(modifier.fillMaxWidth().clip(shape).then(swipe)) {
         // Which side shows, not how far: only a change of side recomposes the row during a drag.
         val side by remember(interactionKey){derivedStateOf{shown().let{if(abs(it)>1f)sign(it)else 0f}}}
         val action=if(side==0f)null else actionFor(side)
@@ -138,17 +137,17 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
             if(enabled&&actions.isNotEmpty())customActions=actions.map{a->CustomAccessibilityAction(a.label){a.onClick();true}}
         }
         val rowContent:UiSlot = {
-            Row(Modifier.fillMaxWidth().heightIn(min=if(artwork!=null||subtitle!=null)58.dp else 48.dp).padding(horizontal=if(selected!=null)12.dp else 0.dp,vertical=8.dp),
+            Row(Modifier.fillMaxWidth().heightIn(min=if(artwork!=null)64.dp else 52.dp).padding(start=if(artwork!=null&&leading==null)12.dp else tokens.spacing.rowInset,end=tokens.spacing.rowInset).padding(vertical=if(artwork!=null)8.dp else 14.dp),
                 horizontalArrangement=Arrangement.spacedBy(Modemade.tokens.spacing.iconGap),verticalAlignment=if(supportingContent==null)Alignment.CenterVertically else Alignment.Top) {
                 leading?.invoke()
                 artwork?.let{
-                    Box(Modifier.size(artworkSize).clip(if(artworkShape==ArtworkShape.Circle)CircleShape else RoundedCornerShape(2.dp))) {
+                    Box(Modifier.size(artworkSize).clip(if(artworkShape==ArtworkShape.Circle)CircleShape else RoundedCornerShape(8.dp))) {
                         it()
                     }
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                     overline?.let{NothingText(it,role=TextRole.Caption,tone=TextTone.Secondary)}
-                    NothingText(title,role=if(current)TextRole.Section else TextRole.Body,tone=if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=2,matchRanges=titleMatchRanges,highlightAccent=enabled)
+                    NothingText(title,role=if(artwork!=null)TextRole.Body else TextRole.RowTitle,tone=if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=2,matchRanges=titleMatchRanges,highlightAccent=enabled)
                     subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=2,matchRanges=subtitleMatchRanges,highlightAccent=enabled)}
                     supportingContent?.invoke()
                 }
@@ -158,26 +157,29 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
             }
         }
         Box(Modifier.fillMaxWidth().graphicsLayer{translationX=shown().let{if(leaving)it else it.coerceIn(-size.width/2,size.width/2)}}.background(fill)
-            .drawBehind {
-                drawLine(if(position.index==0)c.onPage else c.line,Offset(0f,.5.dp.toPx()),Offset(size.width,.5.dp.toPx()),1.dp.toPx())
-            }) {
-            CompositionLocalProvider(LocalNothingInk provides if(selected==true)c.onRaised else baseInk, LocalNothingFill provides fill) {
-                if(onClick!=null)NothingClickable(onClick,metadata,enabled,shape,ink=if(selected==true)c.onRaised else baseInk,onLongClick=onLongClick,longClickLabel=onLongClickLabel,content=rowContent)
+            .drawBehind { if(current)drawNowMark(c.now,rtl) }) {
+            CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides fill) {
+                if(onClick!=null)NothingClickable(onClick,metadata,enabled,shape,ink=ink,onLongClick=onLongClick,longClickLabel=onLongClickLabel,content=rowContent)
                 else Box(metadata.fillMaxWidth().longOnlyClick(enabled, onLongClick, onLongClickLabel)) { rowContent() }
             }
         }
     }
+}
+/** At the edge of a card: this is the one playing. */
+fun DrawScope.drawNowMark(color:Color,rtl:Boolean) {
+    val wide=3.dp.toPx()
+    drawRect(color,Offset(if(rtl)size.width-wide else 0f,size.height/2-10.dp.toPx()),Size(wide,20.dp.toPx()))
 }
 /** With no [titles], the cover is all there is, and its name shows on it while it is held. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun NothingMediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?,titles:Boolean) {
     val c=Modemade.tokens.colors
-    if(titles)NothingClickable(onClick,modifier,enabled,RoundedCornerShape(2.dp),ink=c.onPage,onLongClick=onLongClick) {
+    if(titles)NothingClickable(onClick,modifier,enabled,RoundedCornerShape(8.dp),ink=c.onPage,onLongClick=onLongClick) {
         Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(2.dp))){artwork()}
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp))){artwork()}
             Column {
-                NothingText(title,role=TextRole.Section,maxLines=1)
+                NothingText(title,role=TextRole.Label,maxLines=1)
                 subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=1)}
             }
         }
@@ -259,9 +261,9 @@ internal fun NothingMiniPlayer(title:String,subtitle:String?,artwork:UiSlot,play
             },shape=RoundedCornerShape(12.dp),clickLabel=openLabel) {
                 Row(Modifier.fillMaxWidth().padding(vertical=6.dp).graphicsLayer{translationX=gestures.offset();translationY=gestures.lift();alpha=gestures.alpha()},
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(2.dp))){artwork()}
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))){artwork()}
                     Column(Modifier.weight(1f)) {
-                        AppStyledText(title,Modemade.tokens.typography.section.copy(fontSize=15.sp,lineHeight=20.sp),maxLines=1)
+                        AppStyledText(title,Modemade.tokens.typography.label.copy(fontSize=15.sp,lineHeight=20.sp),maxLines=1)
                         if(progress!=null)CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Canvas(Modifier.padding(top=3.dp).fillMaxWidth().height(12.dp).semantics{subtitle?.let{this.text=androidx.compose.ui.text.AnnotatedString(it)}}) {
                                 drawThinLine(c,size.width*(normalizedProgress(progress())?:0f),size.height/2,c.now,6.dp.toPx())

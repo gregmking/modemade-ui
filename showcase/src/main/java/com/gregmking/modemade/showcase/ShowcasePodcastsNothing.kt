@@ -862,7 +862,7 @@ private fun NothingPodcastPlayerControls(state: PodcastFixtureState, displayed: 
         AppSeekBar(
             position = { state.fraction(state.current) }, label = stringResource(R.string.podcast_seek),
             onCommit = { state.seek((it * e.duration).roundToInt()) }, playing = state.playing,
-            chapters = podcastChapterFractions.mapIndexed { i, f -> SeekChapter(f, labels[i]) }, durationMs = e.duration * 1000L, highlights = if (state.current == 0) listOf(SeekRange(0.52f, 0.57f)) else emptyList(),
+            chapters = podcastChapterFractions.mapIndexed { i, f -> SeekChapter(f, labels[i]) }, highlights = if (state.current == 0) listOf(SeekRange(0.52f, 0.57f)) else emptyList(),
             interactionKey = state.current, onPreviewChange = onPreview, onTouchChange = onTouch,
             positionLabel = { f -> podcastTime((f * e.duration).roundToInt()) },
         )

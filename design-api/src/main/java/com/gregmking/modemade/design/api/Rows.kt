@@ -18,10 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,13 +32,7 @@ fun Modifier.groupRow(position: GroupPosition): Modifier {
     val tokens = Modemade.tokens
     val top = if (position.index == 0) tokens.shapes.groupOuter else tokens.shapes.groupInner
     val bottom = if (position.index == position.count - 1) tokens.shapes.groupOuter else tokens.shapes.groupInner
-    // Rows on the page itself have a line over each, in ink over the first.
-    val line = (if (position.index == 0) tokens.colors.onPage else tokens.colors.line).takeIf { !tokens.colors.row.isSpecified }
-    return fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).then(if (tokens.colors.row.isSpecified) Modifier.background(tokens.colors.row) else Modifier).drawBehind {
-        if (line == null) return@drawBehind
-        val y = .5.dp.toPx()
-        drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-    }
+    return fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(tokens.colors.row)
 }
 
 typealias GroupRow = @Composable (GroupPosition) -> Unit

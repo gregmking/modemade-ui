@@ -105,10 +105,10 @@ internal fun NothingPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: D
             Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = maxWidth).fillMaxWidth().heightIn(max = most)
                 .onSizeChanged { height = it.height.toFloat().coerceAtLeast(1f) }
                 .graphicsLayer { translationY = offset.value }
-                .clip(RoundedCornerShape(24.dp)).background(c.surface)
+                .clip(RoundedCornerShape(24.dp)).background(c.page)
                 // Touches on the panel's own padding aren't taps outside it.
                 .clickable(remember { MutableInteractionSource() }, null, enabled = false) {}) {
-                CompositionLocalProvider(LocalNothingInk provides c.onSurface, LocalNothingFill provides c.surface) {
+                CompositionLocalProvider(LocalNothingInk provides c.onPage, LocalNothingFill provides c.page) {
                     Column(Modifier.fillMaxWidth().nestedScroll(nested).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.fillMaxWidth().height(48.dp)
                             .draggable(rememberDraggableState(::move), Orientation.Vertical, onDragStopped = { settle(it) })

@@ -205,8 +205,6 @@ interface UiSkin {
         onTouchChange: ((Boolean) -> Unit)?,
         levels: SoundLevels?,
         chapters: List<SeekChapter>,
-        durationMs: Long,
-        compact: Boolean,
     )
 
     @Composable
@@ -386,8 +384,8 @@ interface UiSkin {
     fun SettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) = DefaultSettingBadge(modifier, content)
 
     @Composable
-    fun AboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
-        DefaultAboutCard(name, version, summary, tag, mark, modifier)
+    fun AboutCard(name: String, version: String, summary: String?, mark: UiSlot, modifier: Modifier) =
+        DefaultAboutCard(name, version, summary, mark, modifier)
 
     @Composable
     fun ThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, labels: List<String>, modifier: Modifier) =

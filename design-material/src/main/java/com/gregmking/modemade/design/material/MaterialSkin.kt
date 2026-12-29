@@ -159,7 +159,7 @@ object MaterialSkin : UiSkin {
     override fun SettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) = MaterialSettingBadge(tone, modifier, content)
 
     @Composable
-    override fun AboutCard(name: String, version: String, summary: String?, tag: String, mark: UiSlot, modifier: Modifier) =
+    override fun AboutCard(name: String, version: String, summary: String?, mark: UiSlot, modifier: Modifier) =
         MaterialAboutCard(name, version, summary, mark, modifier)
 
     @Composable
@@ -368,7 +368,7 @@ object MaterialSkin : UiSkin {
     override fun SeekBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
         enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
         interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?,
-        levels: SoundLevels?, chapters: List<SeekChapter>, durationMs: Long, compact: Boolean) {
+        levels: SoundLevels?, chapters: List<SeekChapter>) {
         MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters)
     }
 
