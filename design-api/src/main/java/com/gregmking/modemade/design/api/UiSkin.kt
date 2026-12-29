@@ -40,7 +40,7 @@ enum class UiSymbol {
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
-    Copy, Key, Keyboard, Shield, Undo,
+    Copy, Key, Keyboard, Shield, Undo, Edit,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
