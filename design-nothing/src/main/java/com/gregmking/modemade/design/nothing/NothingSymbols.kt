@@ -26,7 +26,8 @@ internal fun NothingSymbol(
         UiSymbol.Artists, UiSymbol.ArtistsSelected -> R.drawable.modemade_n_user_round
         UiSymbol.Songs, UiSymbol.SongsSelected -> R.drawable.modemade_n_audio_waveform
         UiSymbol.Playlists, UiSymbol.PlaylistsSelected -> R.drawable.modemade_n_list_music
-        UiSymbol.Shows, UiSymbol.ShowsSelected -> R.drawable.modemade_n_mic
+        UiSymbol.Podcast -> R.drawable.modemade_n_mic
+        UiSymbol.Shows, UiSymbol.ShowsSelected -> R.drawable.modemade_n_layout_grid
         UiSymbol.New, UiSymbol.NewSelected -> R.drawable.modemade_n_inbox
         UiSymbol.History, UiSymbol.HistorySelected -> R.drawable.modemade_n_clock
         UiSymbol.Search -> R.drawable.modemade_n_search
