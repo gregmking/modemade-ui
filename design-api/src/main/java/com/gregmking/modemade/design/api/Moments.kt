@@ -17,7 +17,10 @@ import androidx.compose.ui.unit.dp
 val Modemade.ink: Color
     @Composable @ReadOnlyComposable get() = skin.ink
 
-/** Text in a [style] of its own, for the few big pieces of type a page is built around. */
+/**
+ * Text in a [style] of its own, for the few big pieces of type a page is built around. [spill] lets a digit
+ * taller than its line show whole, for one short line that's known to fit.
+ */
 @Composable
 fun AppStyledText(
     text: String,
@@ -26,10 +29,12 @@ fun AppStyledText(
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
     align: TextAlign? = null,
+    spill: Boolean = false,
 ) {
     val ink = Modemade.ink
     BasicText(text, modifier, style.copy(color = color.takeOrElse { ink }, textAlign = align ?: style.textAlign),
-        maxLines = maxLines, overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis)
+        maxLines = maxLines, overflow = if (spill) TextOverflow.Visible else if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
+        softWrap = !spill)
 }
 
 /** A chapter for a progress bar, by where it starts. */
@@ -50,6 +55,11 @@ fun AppPlayerActions(actions: List<PlayerAction>, modifier: Modifier = Modifier)
 @Composable
 fun AppLikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
     Modemade.skin.LikeButton(liked, label, onClick, modifier, enabled)
+
+/** Play or pause on its own, away from the player's main row. [modifier] sets its size; [icon] is the sign's. */
+@Composable
+fun AppPlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: Dp = 24.dp) =
+    Modemade.skin.PlayButton(playing, label, onToggle, modifier, enabled, icon)
 
 /** Two or three icon buttons joined into one piece, for the top of a player or page. */
 @Composable

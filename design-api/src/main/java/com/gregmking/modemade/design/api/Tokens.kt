@@ -31,6 +31,8 @@ data class UiColors(
     val now: Color = accent,
     /** Behind a row in a group. Unspecified leaves rows on the page, with lines between them. */
     val row: Color = surface,
+    /** A line between things. Only a divider: nothing depends on seeing it. */
+    val line: Color = outline,
 )
 
 data class UiTypography(

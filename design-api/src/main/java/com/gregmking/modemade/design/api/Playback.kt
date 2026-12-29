@@ -10,7 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -40,7 +40,7 @@ fun rememberWavePhase(active: Boolean): FloatState {
             if (speed <= 0f) return@collectLatest
             var last = -1L
             while (true) {
-                withFrameNanos { now ->
+                withInfiniteAnimationFrameNanos { now ->
                     if (last >= 0L) phase.floatValue = (phase.floatValue + (now - last) / (1.2e9f * speed)) % 1f
                     last = now
                 }
