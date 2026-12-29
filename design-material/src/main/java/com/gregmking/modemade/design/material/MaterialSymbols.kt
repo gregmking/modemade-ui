@@ -44,6 +44,8 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.Repeat -> R.drawable.modemade_ic_repeat
         UiSymbol.RepeatOne -> R.drawable.modemade_ic_repeat_one
         UiSymbol.Queue -> R.drawable.modemade_ic_queue_music
+        UiSymbol.UpNext -> R.drawable.modemade_ic_playlist_play
+        UiSymbol.Transcript -> R.drawable.modemade_ic_transcribe
         UiSymbol.Output -> R.drawable.modemade_ic_mobile_speaker
         UiSymbol.Timer -> R.drawable.modemade_ic_bedtime
         UiSymbol.Down -> R.drawable.modemade_ic_keyboard_arrow_down

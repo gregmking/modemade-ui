@@ -134,14 +134,17 @@ private fun joined(index: Int, count: Int, outer: Dp, inner: Dp): RoundedCornerS
 }
 
 @Composable
-internal fun MaterialIconGroup(actions: List<PlayerAction>, modifier: Modifier) {
+internal fun MaterialIconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) {
     val colors = Modemade.tokens.colors
+    val scheme = MaterialTheme.colorScheme
+    val fill = if (tinted) scheme.primaryContainer else colors.page
+    val ink = if (tinted) scheme.onPrimaryContainer else colors.onPage
     val haptic = rememberUiHaptics()
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         actions.forEachIndexed { index, action ->
             val on = action.checked == true
             Pressable({ haptic(UiHaptic.Press); action.onClick() }, action.label, action.enabled, remember { MutableInteractionSource() },
-                joined(index, actions.size, 24.dp, 10.dp), if (on) colors.accent else colors.page, if (on) colors.onAccent else colors.onPage,
+                joined(index, actions.size, 24.dp, 10.dp), if (on) colors.accent else fill, if (on) colors.onAccent else ink,
                 Modifier.size(if (index == 0 && actions.size > 1) 52.dp else 48.dp, 48.dp)
                     .then(action.checked?.let { c -> Modifier.semantics { toggleableState = ToggleableState(c) } } ?: Modifier)) {
                 MaterialSymbol(action.symbol)

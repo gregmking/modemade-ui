@@ -36,7 +36,7 @@ data class GroupPosition(val index: Int, val count: Int) {
 enum class UiSymbol {
     Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
     Shows, ShowsSelected, New, NewSelected, History, HistorySelected, Search, Settings, Back, ChevronRight, More,
-    Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, Output,
+    Grid, List, Play, Pause, Shuffle, Previous, Next, Like, LikeFilled, Repeat, RepeatOne, Queue, UpNext, Transcript, Output,
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
@@ -203,6 +203,7 @@ interface UiSkin {
         levels: SoundLevels?,
         chapters: List<SeekChapter>,
         durationMs: Long,
+        compact: Boolean,
     )
 
     @Composable
@@ -332,7 +333,7 @@ interface UiSkin {
     fun PlayerActions(actions: List<PlayerAction>, modifier: Modifier) = DefaultPlayerActions(actions, modifier)
 
     @Composable
-    fun IconGroup(actions: List<PlayerAction>, modifier: Modifier) = DefaultPlayerActions(actions, modifier)
+    fun IconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) = DefaultPlayerActions(actions, modifier)
 
     @Composable
     fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =

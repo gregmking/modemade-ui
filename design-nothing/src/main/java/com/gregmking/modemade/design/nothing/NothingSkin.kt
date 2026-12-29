@@ -36,7 +36,7 @@ object NothingSkin:UiSkin {
     override fun haptics(event:UiHaptic)=nothingHaptics(event)
     override fun pageTransform(move:PageMove,direction:Int)=nothingPageTransform()
     @Composable override fun PlayerActions(actions:List<PlayerAction>,modifier:Modifier)=NothingPlayerActions(actions,modifier)
-    @Composable override fun IconGroup(actions:List<PlayerAction>,modifier:Modifier)=NothingIconGroup(actions,modifier)
+    @Composable override fun IconGroup(actions:List<PlayerAction>,modifier:Modifier,tinted:Boolean)=NothingIconGroup(actions,modifier)
     @Composable override fun LikeButton(liked:Boolean,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean)=NothingLikeButton(liked,label,onClick,modifier,enabled)
     @Composable override fun PlayButton(playing:Boolean,label:String,onToggle:()->Unit,modifier:Modifier,enabled:Boolean,icon:Dp)=NothingPlay(playing,label,onToggle,modifier,enabled,icon)
     @Composable override fun MadeUpCover(title:String,modifier:Modifier)=NothingMadeUpCover(title,modifier)
@@ -84,8 +84,8 @@ object NothingSkin:UiSkin {
         NothingSlider(value,label,onValueChange,modifier,enabled)
     @Composable override fun SeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
         positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-        onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?,chapters:List<SeekChapter>,durationMs:Long)=
-        if(chapters.isNotEmpty()&&durationMs>0)NothingRuler(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,onTouchChange,chapters,durationMs)
+        onPreviewChange:((Float?)->Unit)?,playing:Boolean,onTouchChange:((Boolean)->Unit)?,levels:SoundLevels?,chapters:List<SeekChapter>,durationMs:Long,compact:Boolean)=
+        if(chapters.isNotEmpty()&&durationMs>0)NothingRuler(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,onTouchChange,chapters,durationMs,compact)
         else NothingSeekBar(position,label,onCommit,modifier,enabled,positionLabel,marks,highlights,interactionKey,onPreviewChange,playing,onTouchChange,levels)
     @Composable override fun Segmented(labels:List<String>,selectedIndex:Int,onSelect:(Int)->Unit,modifier:Modifier)=
         NothingChoice(labels.map{Choice(it)},selectedIndex,onSelect,modifier)

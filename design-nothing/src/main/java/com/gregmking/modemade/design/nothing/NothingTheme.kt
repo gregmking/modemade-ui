@@ -86,7 +86,7 @@ internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTok
 internal fun <T> straight(millis: Int = 180): FiniteAnimationSpec<T> = tween(millis, easing = LinearEasing)
 
 /** A dot that is off. */
-internal val UiColors.off: Color get() = if (page.luminance() < .5f) Color(0xFF4C4C4C) else Color(0xFFBDBDB9)
+val UiColors.off: Color get() = if (page.luminance() < .5f) Color(0xFF4C4C4C) else Color(0xFFBDBDB9)
 
 @Composable
 private fun wallpaperAccent(dark: Boolean): Color {

@@ -2,6 +2,7 @@ package com.gregmking.modemade.design.nothing
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -99,11 +100,12 @@ private val MinuteWidth = 14.dp
 /**
  * Minutes on a ruler that slides under one red line, and below it the whole episode as one thin
  * line. Pull the ruler to be exact; touch the line to go far.
+ * [compact] leaves the line alone.
  */
 @Composable
 internal fun NothingRuler(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
     positionLabel:((Float)->String?)?,marks:List<Float>,highlights:List<SeekRange>,interactionKey:Any?,
-    onPreviewChange:((Float?)->Unit)?,onTouchChange:((Boolean)->Unit)?,chapters:List<SeekChapter>,durationMs:Long) {
+    onPreviewChange:((Float?)->Unit)?,onTouchChange:((Boolean)->Unit)?,chapters:List<SeekChapter>,durationMs:Long,compact:Boolean) {
     val c=Modemade.tokens.colors
     val starts=remember(chapters){chapters.mapNotNull{normalizedProgress(it.start)}.sorted()}
     val inner=remember(starts){starts.filter{it>0f}}
@@ -121,9 +123,10 @@ internal fun NothingRuler(position:()->Float?,label:String,onCommit:(Float)->Uni
     val code=Modemade.tokens.typography.numeric.copy(fontSize=12.sp,lineHeight=16.sp,color=c.secondaryText)
     val names=remember(starts,durationMs,code){starts.map{measurer.measure(clock((it*durationMs).toLong()),code)}}
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Column(modifier.fillMaxWidth()) {
+        // The line's touch target reaches up under the ruler's foot, where there's nothing to pull.
+        Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy((-8).dp)) {
             // The line below says everything this does, once.
-            Box(Modifier.fillMaxWidth().height(112.dp).clearAndSetSemantics{}) {
+            if(!compact)Box(Modifier.fillMaxWidth().height(112.dp).clearAndSetSemantics{}) {
                 Canvas(Modifier.matchParentSize().then(ruler.modifier).clipToBounds()) {
                     val fraction=ruler.fraction()
                     val minute=MinuteWidth.toPx()
