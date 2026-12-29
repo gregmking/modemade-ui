@@ -21,6 +21,7 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.SongsSelected -> R.drawable.modemade_ic_music_note_fill
         UiSymbol.Playlists -> R.drawable.modemade_ic_queue_music
         UiSymbol.PlaylistsSelected -> R.drawable.modemade_ic_queue_music_filled
+        UiSymbol.Podcast -> R.drawable.modemade_ic_podcasts
         UiSymbol.Shows -> R.drawable.modemade_ic_grid_view
         UiSymbol.ShowsSelected -> R.drawable.modemade_ic_grid_view_fill
         UiSymbol.New -> R.drawable.modemade_ic_inbox
