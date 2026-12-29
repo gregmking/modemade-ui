@@ -11,6 +11,13 @@ The Pixel implementation is intended to feel at home alongside current first-par
 - [Predictive back guidance](https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back) and [touch feedback](https://developer.android.com/develop/ui/views/haptics/haptic-feedback): named Material spatial/effects springs distinguish large surfaces, small controls, fades and color changes. Native click/gesture handling and permission-free LocalHapticFeedback are preferred to bypassing device settings with custom vibrations. Only distinct media actions/selection/threshold/scrub feedback are added. Real predictive back gesture and physical haptic behavior still need device testing.
 - [Compose accessibility](https://developer.android.com/develop/ui/compose/accessibility): localized labels, correct selected/disabled/state semantics, meaningful action alternatives, natural font scaling/large-text layout, minimum interactive size and contrast-safe informational marks. A waveform stops when animation duration scale is zero; idle/scrubbing tracks are straight.
 
+## The wave and the shapes
+
+- One wave runs through the skin: the progress bar, the mini player, the empty page and the level meter. It is as tall as the sound was, and lies flat when paused.
+- Play is round at rest and squares up while sound plays. The pressed button takes room from its neighbours, which give way.
+- Pages grow from what was tapped and the old one steps back. A liked heart tilts and pops. Haptics rise into a click.
+- Made-up covers and people's pictures use the same family of soft shapes.
+
 ## Reuse and boundaries
 
 Exact source references are [Refrain 1.9.3 / 711d7d3](https://github.com/gregmking/Refrain/tree/711d7d3b56832b8f6f97a116242ef65b163a1960) and [Earnest 1.4.4 / 912af6a](https://github.com/gregmking/Earnest/tree/912af6a6726570c2b9c0cd25814bc62f30ea5088). Particularly useful source paths: `core/design/{Theme,Type,Surfaces,AlbumTheme,AlbumColors,ArtColor}.kt` (Earnest CoverTheme/CoverColors), `core/motion/Motion.kt`, `core/ui/{MediaRow,MagneticSwipeRow,SegmentedList,PlayShuffleButtons}.kt`, `feature/player/{MiniPlayer,NowPlayingControls,NowPlayingScreen,WavySeekBar,PlayPauseIcon}.kt`, and both `navigation/AppShell.kt` and search/library/show screens. Reuse tested visual techniques and MIT code with attribution. Do not copy domain-bound ViewModels, playback, app IDs, databases, credentials, or proprietary branding into shared UI.

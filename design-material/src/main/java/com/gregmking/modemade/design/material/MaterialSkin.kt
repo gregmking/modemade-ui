@@ -1,5 +1,16 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.runtime.ReadOnlyComposable
+import com.gregmking.modemade.design.api.UiHaptic
+import com.gregmking.modemade.design.api.SoundLevels
+import com.gregmking.modemade.design.api.SkinDecisions
+import com.gregmking.modemade.design.api.SeekChapter
+import com.gregmking.modemade.design.api.PlayerAction
+import com.gregmking.modemade.design.api.PageMove
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateDpAsState
@@ -57,7 +68,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button as M3Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
@@ -103,6 +113,35 @@ import com.gregmking.modemade.design.api.normalizedProgress
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 object MaterialSkin : UiSkin {
     override val sectionTone = TextTone.Accent
+    override val decisions = SkinDecisions()
+    override val ink: Color @Composable @ReadOnlyComposable get() = LocalContentColor.current
+
+    override fun haptics(event: UiHaptic) = materialHaptics(event)
+    override fun pageTransform(move: PageMove, direction: Int) = materialPageTransform(move, direction)
+    override fun portraitShape(index: Int): Shape = PortraitShapes[index.mod(PortraitShapes.size)]
+
+    @Composable
+    override fun PlayerActions(actions: List<PlayerAction>, modifier: Modifier) = MaterialPlayerActions(actions, modifier)
+
+    @Composable
+    override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier) = MaterialIconGroup(actions, modifier)
+
+    @Composable
+    override fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =
+        MaterialLikeButton(liked, label, onClick, modifier, enabled)
+
+    @Composable
+    override fun MadeUpCover(title: String, modifier: Modifier) = MaterialMadeUpCover(title, modifier)
+
+    @Composable
+    override fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) = MaterialEmptyPage(title, detail, action, modifier)
+
+    @Composable
+    override fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) = MaterialLevelMeter(level, active, modifier, height)
+
+    @Composable
+    override fun ScrollIndex(section: String, letters: List<String>, fraction: () -> Float, dragging: Boolean, modifier: Modifier) =
+        MaterialScrollIndex(section, fraction, dragging, modifier)
 
     @Composable
     override fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit) {
@@ -118,7 +157,7 @@ object MaterialSkin : UiSkin {
     override fun Scaffold(
         title: String, destinations: List<NavDestination>, selectedIndex: Int,
         onNavigate: (Int) -> Unit, modifier: Modifier, navigationLayout: NavigationLayout,
-        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, contentBehindDock: Boolean, content: UiSlot,
+        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, contentBehindDock: Boolean, search: LabeledAction?, content: UiSlot,
     ) {
         val colors = Modemade.tokens.colors
         val adaptiveWide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -270,23 +309,23 @@ object MaterialSkin : UiSkin {
     }
 
     @Composable
-    override fun MediaTile(title: String, artwork: UiSlot, onClick: () -> Unit, modifier: Modifier, subtitle: String?, enabled: Boolean, onLongClick: (() -> Unit)?) {
+    override fun MediaTile(title: String, artwork: UiSlot, onClick: () -> Unit, modifier: Modifier, subtitle: String?, enabled: Boolean, onLongClick: (() -> Unit)?, titles: Boolean) {
         val interactions = remember { MutableInteractionSource() }
         val pressed by interactions.collectIsPressedAsState()
         val scale by animateFloatAsState(if (pressed) 0.97f else 1f, MaterialMotion.component(), label = "tile-press")
         M3Surface(
             modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
-            shape = RoundedCornerShape(20.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
+            shape = RoundedCornerShape(26.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
         ) {
             Column(
                 Modifier.combinedClickable(interactionSource = interactions, indication = LocalIndication.current,
-                    enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick).padding(bottom = 16.dp),
+                    enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick).padding(bottom = 6.dp),
             ) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp))) { artwork() }
-                M3Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 4.dp, top = 10.dp))
-                subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodySmall, color = Modemade.tokens.colors.secondaryText,
-                    modifier = Modifier.padding(start = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(26.dp))) { artwork() }
+                M3Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight(650)),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp).padding(top = 8.dp))
+                subtitle?.let { M3Text(it, style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp), color = Modemade.tokens.colors.secondaryText,
+                    modifier = Modifier.padding(horizontal = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -317,8 +356,9 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun SeekBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
         enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
-        interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?) {
-        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange)
+        interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?,
+        levels: SoundLevels?, chapters: List<SeekChapter>, durationMs: Long) {
+        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters)
     }
 
     @Composable
@@ -329,8 +369,9 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun MiniPlayer(title: String, subtitle: String?, artwork: UiSlot, playing: Boolean, toggleLabel: String,
         openLabel: String, onToggle: () -> Unit, onOpen: () -> Unit, modifier: Modifier, progress: (() -> Float?)?,
-        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean) {
-        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled)
+        extra: LabeledAction?, previous: LabeledAction?, next: LabeledAction?, interactionKey: Any?, toggleEnabled: Boolean,
+        levels: SoundLevels?, time: (() -> String)?) {
+        MaterialMiniPlayer(title, subtitle, artwork, playing, toggleLabel, openLabel, onToggle, onOpen, modifier, progress, extra, previous, next, interactionKey, toggleEnabled, levels)
     }
 
     @Composable
@@ -343,7 +384,7 @@ object MaterialSkin : UiSkin {
     override fun Status(kind: StatusKind, title: String, modifier: Modifier, detail: String?, action: LabeledAction?) {
         Column(modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (kind == StatusKind.Loading) CircularProgressIndicator()
+            if (kind == StatusKind.Loading) LoadingIndicator(Modifier.size(56.dp))
             M3Text(title, style = MaterialTheme.typography.titleLarge,
                 color = if (kind == StatusKind.Error) Modemade.tokens.colors.error else LocalContentColor.current,
                 textAlign = TextAlign.Center)
@@ -396,6 +437,6 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun SearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit,
-        modifier: Modifier, actions: UiSlot?, openRequest: Long, results: @Composable (onClose: () -> Unit) -> Unit) =
+        modifier: Modifier, actions: UiSlot?, openRequest: Long, resultCount: Int?, results: @Composable (onClose: () -> Unit) -> Unit) =
         MaterialSearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, results)
 }

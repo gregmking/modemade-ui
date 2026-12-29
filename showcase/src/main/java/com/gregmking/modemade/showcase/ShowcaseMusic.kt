@@ -579,7 +579,7 @@ private fun MusicPlayerControls(state: MusicState) {
                 AppSymbol(if (liked) UiSymbol.LikeFilled else UiSymbol.Like, stringResource(if (liked) R.string.music_unlike else R.string.music_like), Modifier.size(28.dp))
             }
         }
-        AppSeekBar(
+        AppSeekBar(levels = showcaseLevels, 
             position = { state.position }, label = stringResource(R.string.music_seek), onCommit = state::seek,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             positionLabel = { value -> resources.getString(R.string.music_position_format, musicTime((value * track.seconds).roundToInt()), musicTime(track.seconds)) },
@@ -761,3 +761,6 @@ private fun MusicSettings(state: MusicState, onBack: () -> Unit, onExit: () -> U
         }
     }
 }
+
+/** Stands in for measured sound; the showcase plays none. */
+internal val showcaseLevels = com.gregmking.modemade.design.api.FixtureLevels()

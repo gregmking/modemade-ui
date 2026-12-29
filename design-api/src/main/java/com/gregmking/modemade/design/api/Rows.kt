@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,7 +38,7 @@ fun Modifier.groupRow(position: GroupPosition): Modifier {
     val bottom = if (last) tokens.shapes.groupOuter else tokens.shapes.groupInner
     // Rows without a gap have a line between them.
     val line = tokens.colors.outline.copy(alpha = .22f).takeIf { !last && tokens.spacing.groupGap == 0.dp }
-    return fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(tokens.colors.surface).drawBehind {
+    return fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).then(if (tokens.colors.row.isSpecified) Modifier.background(tokens.colors.row) else Modifier).drawBehind {
         if (line == null) return@drawBehind
         val inset = 12.dp.toPx()
         val y = size.height - .5.dp.toPx()

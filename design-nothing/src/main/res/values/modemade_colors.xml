@@ -7,8 +7,9 @@
     <color name="modemade_on_surface">#171717</color>
     <color name="modemade_secondary_text">#565656</color>
     <color name="modemade_outline">#737373</color>
-    <color name="modemade_accent">#BC1029</color>
+    <color name="modemade_accent">#171717</color>
     <color name="modemade_on_accent">#FFFFFF</color>
+    <color name="modemade_now">#BC1029</color>
     <color name="modemade_selected">#171717</color>
     <color name="modemade_on_selected">#FFFFFF</color>
     <color name="modemade_widget_bg">@color/modemade_surface</color>
@@ -22,7 +23,7 @@
     <color name="modemade_widget_icon">@color/modemade_on_surface</color>
     <color name="modemade_widget_art_bg">@color/modemade_raised</color>
     <color name="modemade_widget_art_stroke">#33000000</color>
-    <color name="modemade_widget_accent">@color/modemade_accent</color>
+    <color name="modemade_widget_accent">@color/modemade_now</color>
     <!-- App icons: background, shape, second shape, and where the two meet. -->
     <color name="modemade_icon_background">#111111</color>
     <color name="modemade_icon_mark">#FFFFFF</color>

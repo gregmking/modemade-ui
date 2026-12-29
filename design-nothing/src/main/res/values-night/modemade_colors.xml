@@ -7,8 +7,9 @@
     <color name="modemade_on_surface">#F8F8F8</color>
     <color name="modemade_secondary_text">#C5C5C5</color>
     <color name="modemade_outline">#898989</color>
-    <color name="modemade_accent">#FF777A</color>
+    <color name="modemade_accent">#F8F8F8</color>
     <color name="modemade_on_accent">#000000</color>
+    <color name="modemade_now">#FF5257</color>
     <color name="modemade_selected">#F8F8F8</color>
     <color name="modemade_on_selected">#000000</color>
     <color name="modemade_widget_art_stroke">#33FFFFFF</color>

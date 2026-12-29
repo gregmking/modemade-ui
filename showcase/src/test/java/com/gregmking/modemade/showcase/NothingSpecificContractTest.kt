@@ -1,5 +1,7 @@
 package com.gregmking.modemade.showcase
 
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.gregmking.modemade.design.api.PlaybackTimeRow
@@ -77,9 +79,7 @@ class NothingSpecificContractTest {
             }
         }
         labels.forEachIndexed { index, label ->
-            val layouts = mutableListOf<TextLayoutResult>()
-            rule.onNodeWithText(label, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            assertEquals(1, layouts.single().lineCount)
+            // Only the current tab shows its name; every tab still says it.
             rule.onNodeWithText(label).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
             rule.runOnIdle { assertEquals(index, selected) }
         }
@@ -201,20 +201,24 @@ class NothingSpecificContractTest {
         }
         rule.onNodeWithText("3.0×").assertIsDisplayed()
     }
-    @Test fun searchOpensCustomFieldClearsAndClosesResults() {
+    @Test fun searchOpensFromTheDockThenOneButtonClearsAndCloses() {
         rule.setContent {
             ModemadeTheme(NothingSkin,ThemeMode.Light) {
                 val field=rememberTextFieldState()
-                AppSearchBar(field,"Find media","Close search","Clear query",{}) { close ->
-                    AppButton("Matches (${field.text})",close)
-                }
+                var open by remember { mutableLongStateOf(0L) }
+                AppScaffold("",listOf(NavDestination("Albums",{})),0,{},search=LabeledAction("Find media",{open++}),header={
+                    AppSearchBar(field,"Find media","Close search","Clear query",{},openRequest=open) { close ->
+                        AppButton("Matches (${field.text})",close)
+                    }
+                }) {}
             }
         }
         rule.onNodeWithContentDescription("Find media").performClick()
         rule.onNode(hasSetTextAction()).performTextInput("north")
         rule.onNodeWithText("Matches (north)").assertIsDisplayed()
         rule.onNodeWithContentDescription("Clear query").performClick()
-        rule.onNodeWithText("Matches ()").performClick()
+        rule.onNodeWithText("Matches ()").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Close search").performClick()
         rule.onNodeWithText("Matches ()").assertDoesNotExist()
     }
 }

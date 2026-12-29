@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import kotlin.math.abs
 import com.gregmking.modemade.design.api.*
 
 @Composable
@@ -55,7 +56,8 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
     val resolvedStyle = style.copy(color = color, textAlign = align ?: style.textAlign)
     if (matchRanges.isEmpty()) BasicText(text, modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     else {
-        val emphasis = contrastingInk(if (highlightAccent) c.accent else color, LocalNothingFill.current, color)
+        // A match is bold and in full ink; the words around it can be quieter.
+        val emphasis = contrastingInk(if (highlightAccent) LocalNothingInk.current else color, LocalNothingFill.current, color)
         BasicText(highlightedMatches(text, matchRanges, emphasis), modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -66,7 +68,7 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
 internal fun NothingClickable(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     shape: Shape = CircleShape, fill: Color = Color.Transparent, ink: Color = LocalNothingInk.current,
     description: String? = null, onLongClick: (() -> Unit)? = null, clickLabel: String? = null,
-    longClickLabel: String? = null, content: UiSlot) {
+    longClickLabel: String? = null, event: UiHaptic = UiHaptic.Select, content: UiSlot) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
@@ -78,7 +80,7 @@ internal fun NothingClickable(onClick: () -> Unit, modifier: Modifier = Modifier
         .then(if(pressed && enabled) Modifier.background(baseInk.copy(alpha=.12f)) else Modifier)
         .then(if(focused && enabled) Modifier.border(2.dp, baseInk, shape) else Modifier)
         .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClickLabel = clickLabel,
-            onClick = { haptic(UiHaptic.Select); onClick() }, onLongClickLabel = longClickLabel, onLongClick = onLongClick)
+            onClick = { haptic(event); onClick() }, onLongClickLabel = longClickLabel, onLongClick = onLongClick)
         .then(if(description != null) Modifier.semantics { contentDescription = description } else Modifier),
         contentAlignment=Alignment.Center) {
         CompositionLocalProvider(LocalNothingInk provides baseInk, LocalNothingFill provides background, content = content)
@@ -215,27 +217,35 @@ internal fun NothingDialog(title:String,message:String,confirmLabel:String,dismi
         }
     }
 }
+/** A small field of dots: all off when there is nothing, one lit when something went wrong, and a band of light crossing it while working. */
 @Composable
-internal fun DotStatus(color:Color,modifier:Modifier=Modifier) {
-    Canvas(modifier.size(30.dp,18.dp)) {
-        val r=2.dp.toPx()
-        for(row in 0..2)for(col in 0..4) {
-            if((row+col)%3!=0)drawCircle(color,r,Offset((col+0.5f)*size.width/5,(row+.5f)*size.height/3))
+internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
+    val c = Modemade.tokens.colors
+    val band = if (kind == StatusKind.Loading) rememberWavePhase(true) else null
+    Canvas(modifier.size(96.dp, 32.dp)) {
+        val pitch = size.width / 12
+        for (row in 0..3) for (col in 0..11) {
+            val center = Offset((col + .5f) * pitch, (row + .5f) * size.height / 4)
+            val lit = when (kind) {
+                StatusKind.Loading -> { val at = (band?.floatValue ?: 0f) * 16f - 2f; abs(col - at) < 1.6f }
+                StatusKind.Error -> row == 1 && col == 6
+                else -> false
+            }
+            drawCircle(if (!lit) c.off else if (kind == StatusKind.Error) c.error else c.onPage, if (lit) 2.6.dp.toPx() else 1.4.dp.toPx(), center)
         }
     }
 }
 @Composable
 internal fun NothingStatus(kind:StatusKind,title:String,modifier:Modifier,detail:String?,action:LabeledAction?) {
-    val c=Modemade.tokens.colors
-    Column(modifier.fillMaxWidth().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        DotStatus(if(kind==StatusKind.Error)c.error else c.secondaryText)
+    Column(modifier.fillMaxWidth().padding(24.dp).then(if(kind==StatusKind.Loading)Modifier.semantics{progressBarRangeInfo=ProgressBarRangeInfo.Indeterminate} else Modifier),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        DotStatus(kind)
         NothingText(title,role=TextRole.Title,align=TextAlign.Center)
         detail?.let { NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,align=TextAlign.Center) }
-        if(kind==StatusKind.Loading) Box(Modifier.fillMaxWidth().height(4.dp).semantics { progressBarRangeInfo=ProgressBarRangeInfo.Indeterminate }.background(c.outline,CircleShape))
         action?.let { NothingButton(it.label,it.onClick,Modifier,ButtonKind.Secondary,it.enabled) }
     }
 }
-/** Round, on a quiet background. One that is on also has a red dot, so color isn't the only sign. */
+/** Round, on a quiet background. One that is on also has a dot, so color isn't the only sign. */
 @Composable
 internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,modifier:Modifier,enabled:Boolean,
     selected:Boolean?,filled:Boolean,symbolModifier:Modifier) {
@@ -253,14 +263,14 @@ internal fun NothingIconButton(symbol:UiSymbol,label:String,onClick:()->Unit,mod
         .then(if(focus)Modifier.border(2.dp,c.onRaised,CircleShape)else Modifier)
         .semantics{contentDescription=label}.then(action),contentAlignment=Alignment.Center) {
         NothingSymbol(symbol,null,symbolModifier.size(22.dp),c.onRaised)
-        if(selected==true)Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(6.dp).background(c.accent,CircleShape))
+        if(selected==true)Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(6.dp).background(c.onRaised,CircleShape))
     }
 }
 @Composable
 internal fun NothingSteps(step:Int,count:Int,modifier:Modifier) {
     val c=Modemade.tokens.colors
     Row(modifier,Arrangement.spacedBy(7.dp),Alignment.CenterVertically) {
-        repeat(count){Box(Modifier.size(7.dp).background(if(it==step-1)c.accent else if(it<step)c.onPage else c.outline,CircleShape))}
+        repeat(count){Box(Modifier.size(7.dp).background(if(it==step-1)c.now else if(it<step)c.onPage else c.outline,CircleShape))}
         NothingText("$step/$count",Modifier.padding(start=6.dp),TextRole.Numeric,TextTone.Secondary)
     }
 }

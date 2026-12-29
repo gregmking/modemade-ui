@@ -3,9 +3,13 @@ package com.gregmking.modemade.design.api
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.animation.ContentTransform
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 
 typealias UiSlot = @Composable () -> Unit
@@ -50,6 +54,13 @@ interface UiSkin {
     val defaultDynamicColor: Boolean get() = true
     /** The color of a heading above a group of rows. */
     val sectionTone: TextTone get() = TextTone.Content
+    /** How shared pages are put together. */
+    val decisions: SkinDecisions get() = SkinDecisions()
+    /** The color of text and icons where this is read. */
+    val ink: Color @Composable @ReadOnlyComposable get() = Modemade.tokens.colors.onPage
+
+    /** What an event feels like, with platform touch feedback only. */
+    fun haptics(event: UiHaptic): List<HapticBeat> = defaultHaptics(event)
 
     @Composable
     fun Theme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable (UiTokens) -> Unit)
@@ -70,6 +81,7 @@ interface UiSkin {
         showHeader: Boolean,
         header: UiSlot?,
         contentBehindDock: Boolean,
+        search: LabeledAction?,
         content: UiSlot,
     )
 
@@ -147,6 +159,7 @@ interface UiSkin {
         subtitle: String?,
         enabled: Boolean,
         onLongClick: (() -> Unit)?,
+        titles: Boolean,
     )
 
     @Composable
@@ -182,6 +195,9 @@ interface UiSkin {
         onPreviewChange: ((Float?) -> Unit)?,
         playing: Boolean,
         onTouchChange: ((Boolean) -> Unit)?,
+        levels: SoundLevels?,
+        chapters: List<SeekChapter>,
+        durationMs: Long,
     )
 
     @Composable
@@ -209,6 +225,8 @@ interface UiSkin {
         next: LabeledAction?,
         interactionKey: Any?,
         toggleEnabled: Boolean,
+        levels: SoundLevels?,
+        time: (() -> String)?,
     )
 
     @Composable
@@ -299,6 +317,40 @@ interface UiSkin {
         modifier: Modifier,
         actions: UiSlot?,
         openRequest: Long = 0L,
+        resultCount: Int? = null,
         results: @Composable (onClose: () -> Unit) -> Unit,
     )
+
+    // What follows has a plain default built from the pieces above, so a new skin can leave it for later.
+
+    @Composable
+    fun PlayerActions(actions: List<PlayerAction>, modifier: Modifier) = DefaultPlayerActions(actions, modifier)
+
+    @Composable
+    fun IconGroup(actions: List<PlayerAction>, modifier: Modifier) = DefaultPlayerActions(actions, modifier)
+
+    @Composable
+    fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =
+        IconButton(if (liked) UiSymbol.LikeFilled else UiSymbol.Like, label, onClick, modifier, enabled, liked, false, Modifier)
+
+    @Composable
+    fun MadeUpCover(title: String, modifier: Modifier) = DefaultMadeUpCover(title, modifier)
+
+    /** The outline of the [index]th person's picture in a row. */
+    fun portraitShape(index: Int): Shape = CircleShape
+
+    @Composable
+    fun EmptyPage(title: String, detail: String, action: LabeledAction?, modifier: Modifier) =
+        Status(StatusKind.Empty, title, modifier, detail, action)
+
+    @Composable
+    fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp) = DefaultLevelMeter(level, active, modifier, height)
+
+    /** The index beside a long list. [section] is the current label, [letters] every label in order. */
+    @Composable
+    fun ScrollIndex(section: String, letters: List<String>, fraction: () -> Float, dragging: Boolean, modifier: Modifier) =
+        DefaultScrollIndex(section, fraction, dragging, modifier)
+
+    /** How a page arrives and leaves. [direction] is 1 to the next tab and -1 to the previous one. */
+    fun pageTransform(move: PageMove, direction: Int): ContentTransform = defaultPageTransform(move)
 }

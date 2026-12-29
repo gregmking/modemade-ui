@@ -53,6 +53,7 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
                 else MaterialSymbol(UiSymbol.Search)
             },
             trailingIcon = {
+                if (!expanded) actions?.invoke()
                 if (expanded && field.text.isNotEmpty()) IconButton(onClick = { field.clearText() }, shapes = IconButtonDefaults.shapes()) {
                     MaterialSymbol(UiSymbol.Close, clearLabel)
                 }
@@ -67,7 +68,6 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
     }
     AppBarWithSearch(
         state = state, inputField = { input(false) }, modifier = modifier,
-        actions = { actions?.invoke() },
         colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = Color.Transparent),
         windowInsets = WindowInsets(0),
     )

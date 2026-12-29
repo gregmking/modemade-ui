@@ -2,6 +2,7 @@ package com.gregmking.modemade.design.api
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
@@ -26,6 +27,10 @@ data class UiColors(
     val error: Color,
     /** An icon at the start of a row. */
     val leading: Color = onSurface,
+    /** The place in time: where the sound is, which row is playing. Nothing else. */
+    val now: Color = accent,
+    /** Behind a row in a group. Unspecified leaves rows on the page, with lines between them. */
+    val row: Color = surface,
 )
 
 data class UiTypography(
@@ -38,6 +43,10 @@ data class UiTypography(
     val caption: TextStyle = supporting,
     val section: TextStyle = title,
     val numeric: TextStyle = supporting.copy(fontFeatureSettings = "tnum"),
+    /** The name of a page, or of what is playing. */
+    val hero: TextStyle = display,
+    /** One big number a page is built around. */
+    val readout: TextStyle = display.copy(fontFeatureSettings = "tnum"),
 )
 
 data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape, val groupOuter: Dp = 16.dp, val groupInner: Dp = 4.dp)
@@ -54,6 +63,8 @@ data class UiMotion(
     val componentSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
     val effectsSpec: FiniteAnimationSpec<Float> = tween(standard.inWholeMilliseconds.toInt()),
     val fadeSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
+    /** A cover on its way from a page to the next. */
+    val boundsSpec: FiniteAnimationSpec<Rect> = tween(emphasized.inWholeMilliseconds.toInt()),
 )
 
 data class UiTokens(
