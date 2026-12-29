@@ -29,8 +29,10 @@ fun AppScaffold(
     contentBehindDock: Boolean = false,
     /** Opens search. Only a skin that decided on [SearchPlacement.Dock] draws it, beside its tabs. */
     search: LabeledAction? = null,
+    /** The content runs to every edge of the screen, under the status bar, the mini player and the tabs. Pages start with [AppPageTop] and pad by [LocalDockPadding]. */
+    edgeToEdge: Boolean = false,
     content: UiSlot,
-) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, contentBehindDock, search, content)
+) = Modemade.skin.Scaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, contentBehindDock, search, edgeToEdge, content)
 
 @Composable
 fun AppSurface(

@@ -7,6 +7,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.ReadOnlyComposable
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.SoundLevels
+import com.gregmking.modemade.design.api.StripCover
 import com.gregmking.modemade.design.api.SkinDecisions
 import com.gregmking.modemade.design.api.SeekChapter
 import com.gregmking.modemade.design.api.PlayerAction
@@ -81,6 +82,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -135,6 +137,16 @@ object MaterialSkin : UiSkin {
         MaterialPlayButton(playing, label, onToggle, modifier, enabled, icon)
 
     @Composable
+    override fun CoverStrip(covers: List<StripCover>, modifier: Modifier) = MaterialCoverStrip(covers, modifier)
+
+    @Composable
+    override fun RowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modifier) {
+        if (current) CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { MaterialWaveMark(playing, modifier.size(24.dp, 20.dp)) }
+        else M3Text(number.toString(), modifier, color = Modemade.tokens.colors.secondaryText,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight(650), fontFeatureSettings = "tnum"))
+    }
+
+    @Composable
     override fun MadeUpCover(title: String, modifier: Modifier) = MaterialMadeUpCover(title, modifier)
 
     @Composable
@@ -161,8 +173,10 @@ object MaterialSkin : UiSkin {
     override fun Scaffold(
         title: String, destinations: List<NavDestination>, selectedIndex: Int,
         onNavigate: (Int) -> Unit, modifier: Modifier, navigationLayout: NavigationLayout,
-        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, contentBehindDock: Boolean, search: LabeledAction?, content: UiSlot,
+        actions: UiSlot?, accessory: UiSlot?, showHeader: Boolean, header: UiSlot?, contentBehindDock: Boolean, search: LabeledAction?,
+        edgeToEdge: Boolean, content: UiSlot,
     ) {
+        if (edgeToEdge) return MaterialEdgeScaffold(destinations, selectedIndex, onNavigate, modifier, navigationLayout, accessory, content)
         val colors = Modemade.tokens.colors
         val adaptiveWide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
         BoxWithConstraints(modifier.fillMaxSize()) {
@@ -319,11 +333,12 @@ object MaterialSkin : UiSkin {
         val scale by animateFloatAsState(if (pressed) 0.97f else 1f, MaterialMotion.component(), label = "tile-press")
         M3Surface(
             modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
-            shape = RoundedCornerShape(26.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
+            // Round where the cover is, and hardly under the words, so none of them is cut.
+            shape = RoundedCornerShape(26.dp, 26.dp, 4.dp, 4.dp), color = Color.Transparent, contentColor = Modemade.tokens.colors.onPage,
         ) {
             Column(
                 Modifier.combinedClickable(interactionSource = interactions, indication = LocalIndication.current,
-                    enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick).padding(bottom = 6.dp),
+                    enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick),
             ) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(26.dp))) { artwork() }
                 M3Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight(650)),

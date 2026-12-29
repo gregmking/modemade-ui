@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import kotlin.math.abs
 import com.gregmking.modemade.design.api.*
@@ -192,9 +194,10 @@ internal fun NothingActionPair(primary:LabeledAction,secondary:LabeledAction?,mo
     @Composable fun Action(action:LabeledAction,main:Boolean,m:Modifier) {
         NothingClickable(action.onClick,m,action.enabled,fill=if(main&&action.enabled)c.selected else c.raised,
             ink=if(main&&action.enabled)c.onSelected else c.onSurface) {
-            Row(Modifier.padding(horizontal=14.dp,vertical=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                action.icon?.invoke()
-                NothingText(action.label,role=TextRole.Label,align=TextAlign.Center)
+            // Two words side by side need no pictures.
+            Box(Modifier.heightIn(min=52.dp).padding(horizontal=14.dp,vertical=12.dp),contentAlignment=Alignment.Center) {
+                AppStyledText(action.label,Modemade.tokens.typography.body.copy(fontSize=16.sp,lineHeight=22.sp,fontWeight=FontWeight.SemiBold),
+                    color=if(main&&action.enabled)c.onSelected else if(action.enabled)c.onSurface else c.secondaryText,align=TextAlign.Center)
             }
         }
     }

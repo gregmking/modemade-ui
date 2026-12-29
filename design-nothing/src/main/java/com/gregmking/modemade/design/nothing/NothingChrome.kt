@@ -48,13 +48,15 @@ import com.gregmking.modemade.design.api.*
 @Composable
 internal fun NothingScaffold(title:String,destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,
     modifier:Modifier,navigationLayout:NavigationLayout, actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,
-    header:UiSlot?,contentBehindDock:Boolean,search:LabeledAction?,content:UiSlot) {
+    header:UiSlot?,contentBehindDock:Boolean,search:LabeledAction?,edgeToEdge:Boolean,content:UiSlot) {
     val c=Modemade.tokens.colors
-    BoxWithConstraints(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
+    val bars=WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    // A page that runs to every edge keeps only the sides clear, and pads its own top and bottom.
+    BoxWithConstraints(modifier.fillMaxSize().background(c.page).windowInsetsPadding(if(edgeToEdge)bars.only(WindowInsetsSides.Horizontal) else bars)) {
         val rail=destinations.isNotEmpty()&&(navigationLayout==NavigationLayout.Rail||
             navigationLayout==NavigationLayout.Auto&&maxWidth>=600.dp)
         Column(Modifier.fillMaxSize()) {
-            if(showHeader) {
+            if(showHeader&&!edgeToEdge) {
                 if(header!=null)Box(Modifier.fillMaxWidth()){header()}
                 else Row(Modifier.fillMaxWidth().padding(horizontal=24.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -62,7 +64,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
                     actions?.invoke()
                 }
             }
-            val under=contentBehindDock&&!rail
+            val under=contentBehindDock&&(!rail||edgeToEdge)
             val frosted=rememberFrosted()
             val layer=rememberGraphicsLayer()
             val backdrop=remember(layer){NothingBackdrop(layer)}.takeIf{under&&frosted}
@@ -92,7 +94,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
                     }
                 }
                 if(under)CompositionLocalProvider(LocalNothingBackdrop provides backdrop) {
-                    DockColumn(Modifier.align(Alignment.BottomCenter).onSizeChanged{dockHeight=it.height}) {accessory?.invoke();tabs()}
+                    DockColumn(Modifier.align(Alignment.BottomCenter).onSizeChanged{dockHeight=it.height}.then(if(edgeToEdge)Modifier.navigationBarsPadding() else Modifier)) {accessory?.invoke();tabs()}
                 }
             }
             if(!under)DockColumn(Modifier.align(Alignment.CenterHorizontally)){accessory?.invoke();tabs()}

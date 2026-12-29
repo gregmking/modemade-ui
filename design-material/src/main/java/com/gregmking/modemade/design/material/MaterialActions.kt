@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -39,7 +38,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.Choice
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.UiHaptic
@@ -54,11 +55,11 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
         val stack = LocalDensity.current.fontScale >= 1.3f || maxWidth < 300.dp
         if (stack || secondary == null) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button({ haptic(UiHaptic.Press); primary.onClick() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = primary.enabled) {
+                Button({ haptic(UiHaptic.Press); primary.onClick() }, Modifier.fillMaxWidth().heightIn(min = 64.dp), enabled = primary.enabled) {
                     ActionContent(primary)
                 }
                 secondary?.let {
-                    FilledTonalButton({ haptic(UiHaptic.Press); it.onClick() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = it.enabled) {
+                    FilledTonalButton({ haptic(UiHaptic.Press); it.onClick() }, Modifier.fillMaxWidth().heightIn(min = 64.dp), enabled = it.enabled) {
                         ActionContent(it)
                     }
                 }
@@ -68,15 +69,15 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
             val second = remember { MutableInteractionSource() }
             val firstDown by first.collectIsPressedAsState()
             val secondDown by second.collectIsPressedAsState()
-            val w1 by animateFloatAsState(1f + if (firstDown) 0.06f else if (secondDown) -0.06f else 0f, MaterialMotion.component(), label = "action-primary")
+            val w1 by animateFloatAsState(1.35f + if (firstDown) 0.08f else if (secondDown) -0.08f else 0f, MaterialMotion.component(), label = "action-primary")
             val w2 by animateFloatAsState(1f + if (secondDown) 0.06f else if (firstDown) -0.06f else 0f, MaterialMotion.component(), label = "action-secondary")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Button(onClick = { haptic(UiHaptic.Press); primary.onClick() }, enabled = primary.enabled,
-                    shapes = ButtonShapes(RoundedCornerShape(28.dp, 8.dp, 8.dp, 28.dp), RoundedCornerShape(16.dp)),
-                    interactionSource = first, modifier = Modifier.weight(w1).heightIn(min = 56.dp)) { ActionContent(primary) }
+                    shapes = ButtonShapes(RoundedCornerShape(32.dp, 12.dp, 12.dp, 32.dp), RoundedCornerShape(16.dp)),
+                    interactionSource = first, modifier = Modifier.weight(w1).heightIn(min = 64.dp)) { ActionContent(primary) }
                 FilledTonalButton(onClick = { haptic(UiHaptic.Press); secondary.onClick() }, enabled = secondary.enabled,
-                    shapes = ButtonShapes(RoundedCornerShape(8.dp, 28.dp, 28.dp, 8.dp), RoundedCornerShape(16.dp)),
-                    interactionSource = second, modifier = Modifier.weight(w2).heightIn(min = 56.dp)) { ActionContent(secondary) }
+                    shapes = ButtonShapes(RoundedCornerShape(12.dp, 32.dp, 32.dp, 12.dp), RoundedCornerShape(16.dp)),
+                    interactionSource = second, modifier = Modifier.weight(w2).heightIn(min = 64.dp)) { ActionContent(secondary) }
             }
         }
     }
@@ -85,7 +86,7 @@ internal fun MaterialActionPair(primary: LabeledAction, secondary: LabeledAction
 @Composable
 private fun ActionContent(action: LabeledAction) {
     action.icon?.let { it(); Spacer(Modifier.width(8.dp)) }
-    Text(action.label, style = MaterialTheme.typography.titleMedium)
+    Text(action.label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight(720)))
 }
 
 /** Native connected toggle group, with wrapped stand-alone choices for large text. */

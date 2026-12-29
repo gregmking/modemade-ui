@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -9,6 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
@@ -21,9 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.ConsumeSearchOpenRequest
+import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 import kotlinx.coroutines.launch
@@ -68,8 +76,18 @@ internal fun MaterialSearchBar(field: TextFieldState, hint: String, backLabel: S
     }
     AppBarWithSearch(
         state = state, inputField = { input(false) }, modifier = modifier,
-        colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = Color.Transparent),
+        colors = SearchBarDefaults.appBarWithSearchColors(
+            searchBarColors = SearchBarDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            appBarContainerColor = Color.Transparent),
         windowInsets = WindowInsets(0),
     )
-    ExpandedFullScreenSearchBar(state = state, inputField = { input(true) }) { results(close) }
+    // The field sits on a rounded sheet of color, and what it found lies on the page below.
+    val sheet = MaterialTheme.colorScheme.surfaceContainer
+    ExpandedFullScreenSearchBar(state = state, colors = SearchBarDefaults.colors(containerColor = Modemade.tokens.colors.page, dividerColor = Color.Transparent),
+        inputField = {
+            Box(Modifier.drawBehind {
+                val above = 200.dp.toPx()
+                drawRoundRect(sheet, Offset(-size.width, -above), Size(size.width * 3, above + size.height + 8.dp.toPx()), CornerRadius(32.dp.toPx()))
+            }) { input(true) }
+        }) { results(close) }
 }

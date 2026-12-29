@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -58,7 +57,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.ArtworkShape
 import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.LabeledAction
@@ -140,23 +141,25 @@ internal fun MaterialMediaRow(
 ) {
     val colors = Modemade.tokens.colors
     val stack = LocalStack.current ?: remember { MaterialStack() }
-    val topExposed by remember(stack, position) { derivedStateOf {
-        position.index == 0 || stack.detached && (stack.holds(position) || stack.holds(position, -1)) } }
-    val bottomExposed by remember(stack, position) { derivedStateOf {
-        position.index == position.count - 1 || stack.detached && (stack.holds(position) || stack.holds(position, 1)) } }
+    // The row being played is a piece of its own, round at every corner.
+    val topExposed by remember(stack, position, current) { derivedStateOf {
+        current || position.index == 0 || stack.detached && (stack.holds(position) || stack.holds(position, -1)) } }
+    val bottomExposed by remember(stack, position, current) { derivedStateOf {
+        current || position.index == position.count - 1 || stack.detached && (stack.holds(position) || stack.holds(position, 1)) } }
     val top by animateDpAsState(if (topExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-top")
     val bottom by animateDpAsState(if (bottomExposed) Modemade.tokens.shapes.groupOuter else Modemade.tokens.shapes.groupInner, MaterialMotion.component(), label = "row-bottom")
     val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
     val fill by animateColorAsState(when {
         selected == true -> colors.selected
-        current -> lerp(colors.surface, MaterialTheme.colorScheme.primaryContainer, 0.28f)
+        current -> MaterialTheme.colorScheme.primaryContainer
         else -> colors.surface
     }, MaterialMotion.fade(), label = "row-fill")
     val titleColor = when {
         selected == true -> colors.onSelected
-        current -> visibleOn(fill, listOf(colors.accent, colors.onSurface))
+        current -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> colors.onSurface
     }
+    val titleStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(if (current) 720 else 560))
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
     val rowDescription = stateDescription
     val rowContent: UiSlot = {
@@ -179,22 +182,22 @@ internal fun MaterialMediaRow(
             ) {
                 leading?.invoke()
                 artwork?.let {
-                    val imageShape = if (artworkShape == ArtworkShape.Circle) CircleShape else RoundedCornerShape(if (artworkSize < 52.dp) 10.dp else 12.dp)
+                    val imageShape = if (artworkShape == ArtworkShape.Circle) CircleShape else RoundedCornerShape(artworkSize * 0.29f)
                     Box(Modifier.size(artworkSize).clip(imageShape), contentAlignment = Alignment.Center) {
                         it()
                         if (current) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.52f)), contentAlignment = Alignment.Center) {
                             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) {
-                                MaterialPlayingBars(playing, Modifier.size(20.dp))
+                                MaterialWaveMark(playing, Modifier.size(24.dp, 20.dp))
                             }
                         }
                     }
                 }
                 Column(Modifier.weight(1f)) {
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
-                    val subtitleColor = if (selected == true) colors.onSelected else colors.secondaryText
+                    val subtitleColor = if (selected == true) colors.onSelected else if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText
                     val matchInk = visibleOn(fill, listOf(if (enabled) colors.accent else colors.secondaryText, titleColor, subtitleColor))
-                    if (titleMatchRanges.isEmpty()) Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (titleMatchRanges.isEmpty()) Text(title, style = titleStyle, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = titleStyle, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     subtitle?.let {
                         if (subtitleMatchRanges.isEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         else Text(highlightedMatches(it, subtitleMatchRanges, matchInk), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -204,7 +207,8 @@ internal fun MaterialMediaRow(
                 if (liked) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides visibleOn(fill, listOf(colors.accent, colors.onSurface))) {
                     MaterialSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp))
                 }
-                trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText,
+                trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight(550), fontFeatureSettings = "tnum"),
+                    color = if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText,
                     // One width for every time, so the hearts beside them line up.
                     textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 40.dp)) }
                 trailing?.invoke()

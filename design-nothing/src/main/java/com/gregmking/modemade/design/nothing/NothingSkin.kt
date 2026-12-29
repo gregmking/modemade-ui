@@ -23,6 +23,7 @@ object NothingSkin:UiSkin {
         libraryHeader=LibraryHeader.Count,
         coverGrid=CoverGrid(columns=3,minimum=112.dp,gap=2.dp,rowGap=2.dp,edge=0.dp,titles=false),
         recentStrip=false,
+        searchGallery=false,
         coverColors=false,
         paddedNumbers=true,
         lineTimes=true,
@@ -44,8 +45,8 @@ object NothingSkin:UiSkin {
     @Composable override fun Theme(mode:ThemeMode,dynamicColor:Boolean,content:@Composable (UiTokens)->Unit)=NothingTheme(mode,dynamicColor,content)
     @Composable override fun ArtworkTheme(seed:Color?,dark:Boolean?,content:@Composable (UiTokens)->Unit)=NothingArtworkTheme(dark,content)
     @Composable override fun Scaffold(title:String,destinations:List<NavDestination>,selectedIndex:Int,onNavigate:(Int)->Unit,
-        modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,contentBehindDock:Boolean,search:LabeledAction?,content:UiSlot)=
-        NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,contentBehindDock,search,content)
+        modifier:Modifier,navigationLayout:NavigationLayout,actions:UiSlot?,accessory:UiSlot?,showHeader:Boolean,header:UiSlot?,contentBehindDock:Boolean,search:LabeledAction?,edgeToEdge:Boolean,content:UiSlot)=
+        NothingScaffold(title,destinations,selectedIndex,onNavigate,modifier,navigationLayout,actions,accessory,showHeader,header,contentBehindDock||edgeToEdge,search,edgeToEdge,content)
 
     @Composable override fun Surface(modifier:Modifier,tone:SurfaceTone,content:UiSlot) {
         val c=Modemade.tokens.colors

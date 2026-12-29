@@ -153,7 +153,7 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
                     supportingContent?.invoke()
                 }
                 if(liked)NothingSymbol(UiSymbol.LikeFilled,modifier=Modifier.size(18.dp),tint=c.secondaryText)
-                trailingText?.let{NothingText(it,role=TextRole.Numeric,tone=TextTone.Secondary)}
+                trailingText?.let{NothingText(it,role=TextRole.Numeric,tone=if(current)TextTone.Content else TextTone.Secondary)}
                 trailing?.invoke()
             }
         }

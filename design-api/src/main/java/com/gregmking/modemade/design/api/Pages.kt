@@ -71,18 +71,24 @@ fun <T : Any> AppPages(
             throw e
         }
     }
-    SharedTransitionLayout(modifier) {
+    // Pages inside a page leave the covers to the outer ones, so a cover can travel out of both.
+    val outer = LocalSharedPages.current
+    val outerVisibility = LocalPageVisibility.current
+    val pages: @Composable (SharedTransitionScope, Modifier) -> Unit = { shared, sized ->
         transition.AnimatedContent(
+            modifier = sized,
             transitionSpec = {
                 skin.pageTransform(move(initialState, targetState), direction(initialState, targetState))
             },
             contentKey = { it },
         ) { shown ->
-            CompositionLocalProvider(LocalSharedPages provides this@SharedTransitionLayout, LocalPageVisibility provides this) {
+            CompositionLocalProvider(LocalSharedPages provides shared, LocalPageVisibility provides (outerVisibility ?: this)) {
                 content(shown)
             }
         }
     }
+    if (outer != null) pages(outer, modifier)
+    else SharedTransitionLayout(modifier) { pages(this, Modifier) }
 }
 
 /** Marks a picture that is the same one on the next page. Outside [AppPages] it does nothing. */
