@@ -3,7 +3,8 @@
 <resources>
     <!-- The page behind everything, so a window opens in its color. -->
     <color name="modemade_page">@android:color/system_neutral1_10</color>
-    <color name="modemade_widget_bg">@android:color/system_accent1_50</color>
+    <!-- A home screen can swap these for the colors of the wallpaper behind the widget, where the first accent is glaring over this much room. -->
+    <color name="modemade_widget_bg">@android:color/system_accent2_50</color>
     <color name="modemade_widget_title">@android:color/system_neutral1_900</color>
     <color name="modemade_widget_subtitle">@android:color/system_neutral2_700</color>
     <color name="modemade_widget_play_bg">@android:color/system_accent1_600</color>
