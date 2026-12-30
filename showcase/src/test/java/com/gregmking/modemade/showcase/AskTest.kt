@@ -43,6 +43,8 @@ open class AskTest {
     private var stop by mutableStateOf<(() -> Unit)?>(null)
     private var back by mutableStateOf<(() -> Unit)?>(null)
     private var attachments by mutableStateOf(emptyList<AskAttachment>())
+    private var offer by mutableStateOf<AskAddition?>(null)
+    private val screen = AskAddition("Add screen", UiSymbol.Screen) { attachments += AskAttachment("Your screen") }
     private var adding by mutableStateOf<AskAdding?>(null)
     private var talk by mutableStateOf<LabeledAction?>(null)
     private var listening by mutableStateOf<AskListening?>(null)
@@ -55,7 +57,7 @@ open class AskTest {
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 val text = answer
                 AppAskOverlay(state, words, { sent++ }, {}, { answer = null }, { closed++ }, onStop = stop, onBack = back, alert = alert,
-                    attachments = attachments, adding = adding, talk = talk, listening = listening, reading = reading,
+                    attachments = attachments, offer = offer, adding = adding, talk = talk, listening = listening, reading = reading,
                     sheet = if (text == null) null else ({ AppText(text) }))
             }
         }
@@ -282,7 +284,7 @@ open class AskTest {
     private fun askAloud() { rule.mainClock.autoAdvance = false; ask(); pass() }
     private fun pass() { rule.waitForIdle(); rule.mainClock.advanceTimeBy(1500); rule.waitForIdle() }
 
-    private fun listen(isEnding: Boolean = false) = AskListening("Listening", "Start talking", LabeledAction("Stop", { listening = null }), { 0.5f }, isEnding = isEnding, offer = AskAddition("Add screen", UiSymbol.Screen) { attachments += AskAttachment("Your screen") })
+    private fun listen(isEnding: Boolean = false) = AskListening("Listening", "Start talking", LabeledAction("Stop", { listening = null }), { 0.5f }, isEnding = isEnding)
     private fun hear(words: String) { rule.runOnIdle { state.field.setTextAndPlaceCursorAtEnd(words) }; pass() }
 
     @Test fun talkingTakesThePlaceOfTheField() {
@@ -340,6 +342,7 @@ open class AskTest {
     }
 
     @Test fun whatIsOfferedCanBeAddedAndTakenOff() {
+        offer = screen
         listening = listen()
         askAloud()
         rule.onNodeWithText("Add screen").performClick()
@@ -350,6 +353,15 @@ open class AskTest {
         rule.onNodeWithContentDescription("Remove", useUnmergedTree = true).performClick()
         pass()
         rule.onNodeWithText("Your screen").assertDoesNotExist()
+    }
+
+    @Test fun whatIsOfferedIsThereWithTheKeyboardToo() {
+        offer = screen
+        ask()
+        rule.onNodeWithText("Add screen").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Your screen").assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).assertIsFocused()
     }
 
     @Test fun theMenuAddsSomethingAndGoes() {

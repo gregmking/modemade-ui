@@ -225,9 +225,10 @@ private fun Attachment(attachment: AskAttachment) = Row(Modifier.height(48.dp).b
     }
 }
 
-/** What goes along, and with an [offer] what still could. */
+/** What goes along, and what is offered to. */
 @Composable
-private fun Attachments(parts: AskParts, offer: AskAddition?, modifier: Modifier) {
+private fun Attachments(parts: AskParts, modifier: Modifier) {
+    val offer = parts.offer
     if (parts.attachments.isEmpty() && offer == null) return
     val scheme = MaterialTheme.colorScheme
     FlowRow(modifier, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
@@ -250,7 +251,7 @@ private fun Listening(field: TextFieldState, parts: AskParts, listening: AskList
         .verticalScroll(rememberScrollState(), reverseScrolling = true).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Text(if (isEmpty) listening.hint else field.text.toString(), color = if (isEmpty) scheme.onSurfaceVariant else scheme.onSurface, style = flex(20, 28))
     }
-    Attachments(parts, listening.offer, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 4.dp))
+    Attachments(parts, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 4.dp))
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         Text(listening.title, color = scheme.primary, style = flex(14, 20, FontWeight.SemiBold))
         MaterialLevelMeter(listening.level, listening.isOn && !listening.isEnding, Modifier.weight(1f).clearAndSetSemantics {}, 28.dp, scheme.primary)
@@ -295,7 +296,7 @@ private fun Reading(reading: AskReading) = Floating {
 private fun AskBox(field: TextFieldState, parts: AskParts, modifier: Modifier) = parts.listening?.let { Listening(field, parts, it, modifier) } ?: Column(modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
     AskField(field, parts.words.hint, parts.onSend, flex(18, 26), 6,
         Modifier.weight(1f, fill = false).askFocus(parts).fillMaxWidth().heightIn(min = 48.dp).padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 4.dp))
-    Attachments(parts, null, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp))
+    Attachments(parts, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AddButton(parts)
         MaterialIconButton(UiSymbol.Settings, parts.words.settings, parts.onSettings, Modifier, true, null, false, Modifier)
@@ -369,7 +370,7 @@ private fun Floating(content: @Composable ColumnScope.() -> Unit) =
 
 @Composable
 private fun FollowUp(field: TextFieldState, parts: AskParts) = Floating {
-    Attachments(parts, null, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp))
+    Attachments(parts, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp))
     Bar(Modifier.padding(start = if (parts.adding == null) 20.dp else 6.dp, end = 6.dp), 0.dp) {
         AddButton(parts)
         AskField(field, parts.words.followUpHint, parts.onSend, flex(16, 22), 4, Modifier.weight(1f).askFocus(parts).padding(vertical = 13.dp))

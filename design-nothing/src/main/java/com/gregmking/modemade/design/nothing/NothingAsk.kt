@@ -193,9 +193,10 @@ private fun Attachment(attachment: AskAttachment) {
     }
 }
 
-/** What goes along, and with an [offer] what still could. */
+/** What goes along, and what is offered to. */
 @Composable
-private fun Attachments(parts: AskParts, offer: AskAddition?, modifier: Modifier) {
+private fun Attachments(parts: AskParts, modifier: Modifier) {
+    val offer = parts.offer
     if (parts.attachments.isEmpty() && offer == null) return
     val c = Modemade.tokens.colors
     FlowRow(modifier, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
@@ -219,7 +220,7 @@ private fun ColumnScope.Listening(state: AppAskState, parts: AskParts, listening
             .verticalScroll(rememberScrollState(), reverseScrolling = true).padding(horizontal = 20.dp, vertical = 17.dp)) {
             AppStyledText(if (isEmpty) listening.hint else state.field.text.toString(), Modemade.tokens.typography.rowTitle.copy(fontSize = 18.sp, lineHeight = 25.sp), color = if (isEmpty) c.secondaryText else c.onSurface)
         }
-        Attachments(parts, listening.offer, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp))
+        Attachments(parts, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp))
     }
     val ready = !isEmpty && !listening.isEnding && parts.onStop == null
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
@@ -257,7 +258,7 @@ private fun RoundButton(fill: Color, onClick: () -> Unit, content: UiSlot) =
 @Composable
 private fun AskField(state: AppAskState, parts: AskParts) = FieldRow(
     start = if (parts.adding == null) 20.dp else 5.dp, gap = if (parts.adding == null && parts.talk == null) 12.dp else 2.dp,
-    above = { Attachments(parts, null, Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp)) },
+    above = { Attachments(parts, Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp)) },
 ) {
     val c = Modemade.tokens.colors
     parts.adding?.let { Box(Modifier.askMenuAnchor(parts.menu)) { RoundButton(Color.Transparent, parts.menu::open) { NothingSymbol(UiSymbol.Add, it.label, Modifier.size(20.dp), c.onSurface) } } }

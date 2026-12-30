@@ -85,11 +85,11 @@ data class AskAdding(val label: String, val items: List<AskAddition>)
  * A question that is spoken instead of typed. The caller writes the words into the state's field as they come. [title]
  * says that it listens, and [hint] what to do before there are any. [level] is how loud it is, 0 to 1, and is read while
  * drawing. [stop] is for going on by typing. It [isOn] once the microphone hears, and [isEnding] when it was sent and
- * the last words are still on their way. [offer] is something to add without a menu.
+ * the last words are still on their way.
  */
 data class AskListening(
     val title: String, val hint: String, val stop: LabeledAction, val level: () -> Float,
-    val isOn: Boolean = true, val isEnding: Boolean = false, val offer: AskAddition? = null,
+    val isOn: Boolean = true, val isEnding: Boolean = false,
 )
 
 /** An answer that is being read aloud, in place of the field for the next question. */
@@ -111,6 +111,7 @@ class AskParts internal constructor(
     val pull: PullAway,
     val sheet: (@Composable ColumnScope.() -> Unit)?,
     val attachments: List<AskAttachment>,
+    val offer: AskAddition?,
     val adding: AskAdding?,
     val menu: AskMenuState,
     val talk: LabeledAction?,
@@ -140,7 +141,8 @@ class AskMenuState internal constructor() {
  * which then has no field, and gets a [scroll] of its own. The panel keeps one height once it is [settled], so that
  * arriving text doesn't move what is being read.
  *
- * What someone wants to go along with a question is in [attachments], and [adding] is how to add more. With [talk] the
+ * What someone wants to go along with a question is in [attachments], and [adding] is how to add more. An [offer] is
+ * one thing to add without that menu, for what is at hand just now. With [talk] the
  * field has a microphone. While [listening], what is said takes the place of the field and its keyboard, and [onSend]
  * can be called before the last words are in. While [reading], the field for the next question makes way for a bar that
  * stops it.
@@ -166,6 +168,7 @@ fun AppAskOverlay(
     settled: Boolean = true,
     scroll: ScrollState = rememberScrollState(),
     attachments: List<AskAttachment> = emptyList(),
+    offer: AskAddition? = null,
     adding: AskAdding? = null,
     talk: LabeledAction? = null,
     listening: AskListening? = null,
@@ -199,7 +202,7 @@ fun AppAskOverlay(
         val menu = remember { AskMenuState() }
         LaunchedEffect(adding == null, listening == null) { if (adding == null || listening != null) menu.isOpen = false }
         BackHandler(menu.isOpen) { menu.isOpen = false }
-        Modemade.skin.AskOverlay(state, remember(words, onSend, onStop, onSettings, onNew, onBack, alert, scroll, settled, pull, sheet, attachments, adding, talk, listening, reading) {
+        Modemade.skin.AskOverlay(state, remember(words, onSend, onStop, onSettings, onNew, onBack, alert, scroll, settled, pull, sheet, attachments, offer, adding, talk, listening, reading) {
             AskParts(
                 state, words, {
                     if (state.isOpen && onStop == null && listening?.isEnding != true && state.field.text.isNotBlank()) {
@@ -211,7 +214,7 @@ fun AppAskOverlay(
                 }, onStop, onSettings, onNew, onBack,
                 // A question half written is easily lost to a stray tap.
                 onOutside = { if (sheet != null || state.field.text.isBlank() && attachments.isEmpty()) state.close() },
-                alert, scroll, settled, pull, sheet, attachments,
+                alert, scroll, settled, pull, sheet, attachments, offer,
                 adding?.copy(items = adding.items.map { item -> item.copy(onClick = { menu.isOpen = false; item.onClick() }) }), menu,
                 talk?.copy(onClick = { focus.clearFocus(); talk.onClick() }),
                 listening?.copy(stop = listening.stop.copy(onClick = {
