@@ -1,14 +1,10 @@
 package com.gregmking.modemade.design.nothing
 
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
@@ -25,27 +21,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.gregmking.modemade.design.api.*
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * Docked to the bottom, and moves with the finger: from its handle, or from a list inside that is
@@ -55,47 +44,11 @@ import kotlinx.coroutines.launch
 internal fun NothingPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp, content: @Composable ColumnScope.() -> Unit) {
     val c = Modemade.tokens.colors
     val latestDismiss by rememberUpdatedState(onDismiss)
-    val scope = rememberCoroutineScope()
-    val spec = Modemade.tokens.motion.componentSpec
-    val offset = remember { Animatable(0f) }
-    var height by remember { mutableFloatStateOf(1f) }
-    val fling = with(LocalDensity.current) { 900.dp.toPx() }
-    val far = with(LocalDensity.current) { 160.dp.toPx() }
-    fun move(delta: Float) {
-        scope.launch(start = CoroutineStart.UNDISPATCHED) { offset.snapTo((offset.value + delta).coerceAtLeast(0f)) }
-    }
-    fun settle(velocity: Float) {
-        if (offset.value <= 0f) return
-        val leave = velocity > fling || offset.value > minOf(height * 0.25f, far) && velocity > -fling
-        scope.launch {
-            if (leave) {
-                offset.animateTo(height, tween(180), initialVelocity = velocity.coerceAtLeast(0f))
-                latestDismiss()
-                // Still here: the caller kept it open.
-                delay(300)
-            }
-            offset.animateTo(0f, spec)
-        }
-    }
-    val nested = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || available.y >= 0f || offset.value <= 0f) return Offset.Zero
-                val used = maxOf(available.y, -offset.value)
-                move(used)
-                return Offset(0f, used)
-            }
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
-                move(available.y)
-                return Offset(0f, available.y)
-            }
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                if (offset.value <= 0f) return Velocity.Zero
-                settle(available.y)
-                return available
-            }
-        }
+    val pull = rememberPullAway { velocity ->
+        leave(tween(180), velocity)
+        latestDismiss()
+        // Still here: the caller kept it open.
+        delay(300)
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.BottomCenter) {
@@ -103,15 +56,15 @@ internal fun NothingPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: D
             Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, role = Role.Button,
                 onClickLabel = closeLabel, onClick = onDismiss).semantics { contentDescription = closeLabel })
             Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = maxWidth).fillMaxWidth().heightIn(max = most)
-                .onSizeChanged { height = it.height.toFloat().coerceAtLeast(1f) }
-                .graphicsLayer { translationY = offset.value }
+                .onSizeChanged { pull.height = it.height.toFloat().coerceAtLeast(1f) }
+                .graphicsLayer { translationY = pull.distance }
                 .clip(RoundedCornerShape(24.dp)).background(c.page)
                 // Touches on the panel's own padding aren't taps outside it.
                 .clickable(remember { MutableInteractionSource() }, null, enabled = false) {}) {
                 CompositionLocalProvider(LocalNothingInk provides c.onPage, LocalNothingFill provides c.page) {
-                    Column(Modifier.fillMaxWidth().nestedScroll(nested).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.fillMaxWidth().nestedScroll(pull.scrolling).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.fillMaxWidth().height(48.dp)
-                            .draggable(rememberDraggableState(::move), Orientation.Vertical, onDragStopped = { settle(it) })
+                            .handle(pull)
                             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = closeLabel, onClick = onDismiss)
                             .semantics { contentDescription = closeLabel }, contentAlignment = Alignment.Center) {
                             Box(Modifier.size(40.dp, 4.dp).background(c.outline, CircleShape))

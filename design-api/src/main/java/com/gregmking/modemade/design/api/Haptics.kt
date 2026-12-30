@@ -19,18 +19,22 @@ enum class UiHaptic { Select, ScrubTick, Threshold, Confirm, Detach, Reattach,
     /** Sound stops. */ Pause,
     /** Liked or followed; taking it back is [Select]. */ Like,
     /** The finger on a progress bar passes into another chapter. */ Chapter,
-    /** A list pulled past its end. */ ListEnd }
+    /** A list pulled past its end. */ ListEnd,
+    /** A place to ask opens. */ Open,
+    /** A question is on its way. */ Send,
+    /** An answer, or more of one, begins. */ Answer,
+    /** Something didn't work, and says so. */ Problem }
 
 /** One tap of a pattern, [after] milliseconds from the start of it. */
 data class HapticBeat(val type: HapticFeedbackType, val after: Long = 0L)
 
 /** Plain platform feedback for a skin with no opinion. */
 fun defaultHaptics(event: UiHaptic): List<HapticBeat> = listOf(HapticBeat(when (event) {
-    UiHaptic.Select, UiHaptic.Reattach -> HapticFeedbackType.SegmentTick
+    UiHaptic.Select, UiHaptic.Reattach, UiHaptic.Answer -> HapticFeedbackType.SegmentTick
     UiHaptic.ScrubTick -> HapticFeedbackType.SegmentFrequentTick
     UiHaptic.Threshold, UiHaptic.Detach, UiHaptic.Chapter -> HapticFeedbackType.GestureThresholdActivate
-    UiHaptic.Press, UiHaptic.Play, UiHaptic.Pause -> HapticFeedbackType.VirtualKey
-    UiHaptic.Reject -> HapticFeedbackType.Reject
+    UiHaptic.Press, UiHaptic.Play, UiHaptic.Pause, UiHaptic.Open, UiHaptic.Send -> HapticFeedbackType.VirtualKey
+    UiHaptic.Reject, UiHaptic.Problem -> HapticFeedbackType.Reject
     UiHaptic.Confirm, UiHaptic.Like -> HapticFeedbackType.Confirm
     UiHaptic.ListEnd -> HapticFeedbackType.GestureEnd
 }))

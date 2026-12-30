@@ -79,7 +79,7 @@ internal fun nothingTokens(dark: Boolean, wallpaperAccent: Color? = null): UiTok
             now=if(dark) Color(0xFFFF5257) else red,row=surface,line=if(dark) Color(0xFF474747) else Color(0xFFCFCFCC)),
         typography, UiShapes(RoundedCornerShape(16.dp),CircleShape,RoundedCornerShape(8.dp),16.dp,4.dp),
         UiSpacing(8.dp,12.dp,20.dp,12.dp,48.dp,1.dp,textInset=8.dp,rowInset=16.dp,textButtonInset=20.dp,iconGap=14.dp),
-        UiMotion(100.milliseconds,180.milliseconds,240.milliseconds,straight(),straight(),straight(),straight()),
+        UiMotion(100.milliseconds,180.milliseconds,240.milliseconds,straight(),straight(),straight(),straight(),straight()),
     )
 }
 

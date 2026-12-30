@@ -6,6 +6,11 @@ import android.window.SplashScreenView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.ReadOnlyComposable
+import com.gregmking.modemade.design.api.AnswerBlock
+import com.gregmking.modemade.design.api.AnswerSource
+import com.gregmking.modemade.design.api.AppAskState
+import com.gregmking.modemade.design.api.AskParts
+import com.gregmking.modemade.design.api.SourceGroup
 import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.SettingTone
 import com.gregmking.modemade.design.api.ChartLabel
@@ -479,4 +484,28 @@ object MaterialSkin : UiSkin {
     @Composable
     override fun NoResults(title: String, detail: String, primary: LabeledAction, secondary: LabeledAction, modifier: Modifier) =
         MaterialNoResults(title, detail, primary, secondary, modifier)
+
+    @Composable
+    override fun AskOverlay(state: AppAskState, parts: AskParts, modifier: Modifier) = MaterialAskOverlay(state, parts, modifier)
+
+    @Composable
+    override fun Question(text: String, modifier: Modifier) = MaterialQuestion(text, modifier)
+
+    @Composable
+    override fun Searching(title: String, detail: String?, modifier: Modifier) = MaterialSearching(title, detail, modifier)
+
+    @Composable
+    override fun Working(title: String, detail: String?, found: String, count: Int, modifier: Modifier) = MaterialWorking(title, detail, found, modifier)
+
+    @Composable
+    override fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) =
+        MaterialAnswer(blocks, sources, sourcesLabel, sourceCount, onSources, title, arriving)
+
+    @Composable
+    override fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier) =
+        MaterialAnswerActions(copy, copied, share, deeper, modifier)
+
+    @Composable
+    override fun SourceList(title: String, groups: List<SourceGroup>, openLabel: String, onOpen: (AnswerSource) -> Unit, modifier: Modifier) =
+        MaterialSourceList(title, groups, openLabel, onOpen, modifier)
 }

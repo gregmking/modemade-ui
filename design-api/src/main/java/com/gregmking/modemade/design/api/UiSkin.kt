@@ -41,7 +41,7 @@ enum class UiSymbol {
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
-    Copy, Key, Keyboard, Shield, Undo, Edit, Link,
+    Copy, Key, Keyboard, Shield, Undo, Edit, Link, Send,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
@@ -335,6 +335,30 @@ interface UiSkin {
 
     @Composable
     fun NoResults(title: String, detail: String, primary: LabeledAction, secondary: LabeledAction, modifier: Modifier)
+
+    /** See [AppAskOverlay]. */
+    @Composable
+    fun AskOverlay(state: AppAskState, parts: AskParts, modifier: Modifier)
+
+    @Composable
+    fun Question(text: String, modifier: Modifier)
+
+    @Composable
+    fun Searching(title: String, detail: String?, modifier: Modifier)
+
+    @Composable
+    fun Working(title: String, detail: String?, found: String, count: Int, modifier: Modifier)
+
+    /** See [AppAnswer]. [AnswerWords] sets the text. */
+    @Composable
+    fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean)
+
+    /** [copy] already says what it should. [copied] is on for the moment after it was used. */
+    @Composable
+    fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier)
+
+    @Composable
+    fun SourceList(title: String, groups: List<SourceGroup>, openLabel: String, onOpen: (AnswerSource) -> Unit, modifier: Modifier)
 
     // What follows has a plain default built from the pieces above, so a new skin can leave it for later.
 

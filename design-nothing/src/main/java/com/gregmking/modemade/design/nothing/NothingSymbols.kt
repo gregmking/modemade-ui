@@ -88,6 +88,7 @@ internal fun NothingSymbol(
         UiSymbol.Undo -> R.drawable.modemade_n_undo
         UiSymbol.Edit -> R.drawable.modemade_n_edit
         UiSymbol.Link -> R.drawable.modemade_n_link
+        UiSymbol.Send -> R.drawable.modemade_n_arrow_up
     }
     Image(
         painter = painterResource(resource),
