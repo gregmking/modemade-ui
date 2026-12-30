@@ -41,16 +41,14 @@ import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.SeekChapter
 import com.gregmking.modemade.design.api.SeekRange
-import com.gregmking.modemade.design.api.SoundLevels
 import com.gregmking.modemade.design.api.normalizedProgress
 import com.gregmking.modemade.design.api.normalizedSeekRange
 import com.gregmking.modemade.design.api.rememberSeekInteraction
 import com.gregmking.modemade.design.api.rememberWavePhase
-import com.gregmking.modemade.design.api.shown
 import kotlin.math.roundToInt
 
 /**
- * The wave: as tall as the sound was where it has played, flat when it stops. The rest is a
+ * The wave: one even height all the way along, whatever the sound was, and flat when it stops. The rest is a
  * straight track with a tall handle between them. With [chapters] each has its own piece, and the
  * name of the one playing sits right above it. Dragging shows the time over the finger.
  */
@@ -59,7 +57,7 @@ internal fun MaterialSeekBar(
     position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier,
     enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
     interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?,
-    levels: SoundLevels?, chapters: List<SeekChapter>,
+    chapters: List<SeekChapter>,
 ) {
     val inset = 8.dp
     val pieces = remember(chapters) { chapters.mapNotNull { c -> normalizedProgress(c.start)?.let { SeekChapter(it, c.title) } }.sortedBy { it.start }.takeIf { it.size > 1 }.orEmpty() }
@@ -94,7 +92,6 @@ internal fun MaterialSeekBar(
                     val end = size.width - start
                     val y = size.height / 2f
                     fun at(fraction: Float) = start + (end - start) * fraction
-                    fun fractionAt(x: Float) = ((x - start) / (end - start).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     val fraction = interaction.fraction()
                     val thumb = at(fraction)
                     val stroke = 8.dp.toPx()
@@ -119,11 +116,8 @@ internal fun MaterialSeekBar(
                     drawTrack(upcoming, right, y, inactive, if (tall) 16.dp else 10.dp)
                     if (!tall && right - upcoming > 16.dp.toPx()) drawCircle(active, 2.5.dp.toPx(), Offset(right - 5.dp.toPx(), y))
                     val playedEnd = thumb - 10.dp.toPx()
-                    val reach = (if (tall) 8.dp else 12.dp).toPx()
-                    val amount = amplitude.value
-                    val length = (if (tall) 30.dp else 38.dp).toPx()
-                    val bend = { x: Float -> amount * (3.dp.toPx() + reach * levels.shown(fractionAt(x))) }
-                    drawWave(path, left + stroke / 2, playedEnd, y, active, stroke, length, phase.floatValue, bend)
+                    val height = amplitude.value * WaveHeight.toPx()
+                    drawWave(path, left + stroke / 2, playedEnd, y, active, stroke, WaveLength.toPx(), phase.floatValue, settles = false) { height }
                     // A shape-distinct stripe and foreground that contrasts with whichever track it overlays.
                     validHighlights.forEach { range ->
                         val from = at(range.start)
