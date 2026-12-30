@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +50,7 @@ import com.gregmking.modemade.design.api.LocalDockPadding
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
+import com.gregmking.modemade.design.api.ThemeSystemBarIcons
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 
@@ -64,6 +66,8 @@ internal fun NothingSearchPage(state: AppSearchState, hint: String, backLabel: S
     }
     val c = Modemade.tokens.colors
     Dialog(onDismissRequest = state::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        // This window takes its icons from the phone's theme, which can differ from the one chosen here.
+        ThemeSystemBarIcons(dark = c.page.luminance() < c.onPage.luminance())
         val keyboard = LocalSoftwareKeyboardController.current
         Column(Modifier.fillMaxSize().background(c.page).safeDrawingPadding()) {
             val typed = state.field.text.toString().trim()
