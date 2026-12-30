@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,16 +93,32 @@ internal fun NothingAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource
 
 @Composable
 internal fun NothingAnswerActions(copy: LabeledAction, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier) =
-    Row(modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+    Layout(modifier = modifier.fillMaxWidth().padding(top = 8.dp), content = {
         val c = Modemade.tokens.colors
         @Composable fun Pill(action: LabeledAction, main: Boolean) = Box(
-            Modifier.then(if (main) Modifier.weight(1f) else Modifier).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(if (main) c.selected else c.raised)
+            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(if (main) c.selected else c.raised)
                 .clickable(action.enabled, role = Role.Button, onClick = action.onClick).padding(horizontal = 20.dp), Alignment.Center) {
             AppStyledText(action.label, Modemade.tokens.typography.label, color = if (main) c.onSelected else c.onRaised, maxLines = 1)
         }
         if (deeper != null) Pill(deeper, true)
         Pill(copy, false)
         Pill(share, false)
+    }) { pills, constraints ->
+        val gap = 8.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val small = pills.takeLast(2).map { it.measure(loose) }
+        val beside = small.sumOf { it.width + gap }
+        val main = pills.dropLast(2).firstOrNull()
+        // The one to take fills the row, or has one to itself where large text leaves it too little.
+        val above = main != null && main.maxIntrinsicWidth(constraints.maxHeight) > constraints.maxWidth - beside
+        val first = main?.measure(Constraints.fixedWidth(if (above) constraints.maxWidth else constraints.maxWidth - beside))
+        val top = if (above) first!!.height + gap else 0
+        val row = maxOf(small.maxOf { it.height }, if (above) 0 else first?.height ?: 0)
+        layout(constraints.maxWidth, top + row) {
+            first?.placeRelative(0, 0)
+            var x = if (first == null || above) 0 else first.width + gap
+            for (pill in small) { pill.placeRelative(x, top); x += pill.width + gap }
+        }
     }
 
 @Composable

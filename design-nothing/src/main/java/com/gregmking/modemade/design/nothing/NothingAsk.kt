@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -74,20 +75,28 @@ internal fun NothingAskOverlay(state: AppAskState, parts: AskParts, modifier: Mo
                 .padding(horizontal = 12.dp).widthIn(max = WidestPanel).fillMaxWidth(),
             Arrangement.spacedBy(8.dp),
         ) {
-            CompositionLocalProvider(LocalNothingInk provides c.onPage, LocalNothingFill provides c.page) {
-                // Solid: a window can't frost the app behind only a part of itself, and unfrosted its words would show through.
-                Box(Modifier.weight(1f, fill = !parts.isAsking && parts.settled).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.page).holdsTouches()) {
-                    val alert = parts.alert
-                    when {
-                        !parts.isAsking -> Found(parts)
-                        alert != null -> Alert(alert)
-                        else -> Intro(parts)
-                    }
+            Card(Modifier.weight(1f, fill = !parts.isAsking && parts.settled)) {
+                val alert = parts.alert
+                when {
+                    !parts.isAsking -> Found(parts)
+                    alert != null -> Alert(alert)
+                    else -> Intro(parts)
                 }
             }
+            val alert = parts.alert
+            if (!parts.isAsking && alert != null) Card { Alert(alert) }
             val back = parts.onBack
             if (back != null) BackRow(parts.words.back, back) else AskField(state, parts)
         }
+    }
+}
+
+/** Solid: a window can't frost the app behind only a part of itself, and unfrosted its words would show through. */
+@Composable
+private fun Card(modifier: Modifier = Modifier, content: UiSlot) {
+    val c = Modemade.tokens.colors
+    CompositionLocalProvider(LocalNothingInk provides c.onPage, LocalNothingFill provides c.page) {
+        Box(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.page).holdsTouches()) { content() }
     }
 }
 
@@ -103,8 +112,11 @@ private fun Intro(parts: AskParts) = Row(Modifier.fillMaxWidth().padding(start =
 @Composable
 private fun Alert(alert: AskAlert) = Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp).semantics { liveRegion = LiveRegionMode.Assertive }) {
     val type = Modemade.tokens.typography
-    AppStyledText(alert.title, serif(24, 30), Modifier.padding(horizontal = 4.dp).semantics { heading() })
-    AppStyledText(alert.detail, type.body, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 16.dp), Modemade.tokens.colors.secondaryText)
+    // With little room the words scroll, and the button stays.
+    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
+        AppStyledText(alert.title, serif(24, 30), Modifier.semantics { heading() })
+        AppStyledText(alert.detail, type.body, Modifier.padding(top = 6.dp, bottom = 16.dp), Modemade.tokens.colors.secondaryText)
+    }
     NothingButton(alert.action.label, alert.action.onClick, Modifier.fillMaxWidth().heightIn(min = 52.dp), ButtonKind.Primary, alert.action.enabled)
 }
 
@@ -123,7 +135,7 @@ private fun FieldRow(modifier: Modifier = Modifier, content: @Composable RowScop
     val c = Modemade.tokens.colors
     val shape = RoundedCornerShape(30.dp)
     CompositionLocalProvider(LocalNothingInk provides c.onSurface, LocalNothingFill provides c.surface) {
-        Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).then(modifier).heightIn(min = 60.dp)
+        Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).holdsTouches().then(modifier).heightIn(min = 60.dp)
             .padding(start = 20.dp, end = 5.dp, top = 5.dp, bottom = 5.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically, content)
     }
 }

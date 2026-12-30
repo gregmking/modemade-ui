@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -82,6 +83,9 @@ class AskParts internal constructor(
  * which then has no field, and gets a [scroll] of its own. The panel keeps one height once it is [settled], so that
  * arriving text doesn't move what is being read.
  *
+ * An [alert] stands over the field, also when there is an answer. [onNew] is only for a skin with a button for it: in
+ * another, closing is the way to start over.
+ *
  * Back, a tap outside an empty field, a pull on the sheet and the close button all lead to [AppAskState.close], and
  * once it is off the screen to [onClosed].
  */
@@ -101,41 +105,44 @@ fun AppAskOverlay(
     scroll: ScrollState = rememberScrollState(),
     sheet: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val haptic = rememberUiHaptics()
-    val focus = LocalFocusManager.current
-    val closed by rememberUpdatedState(onClosed)
-    val motion = Modemade.tokens.motion
-    LaunchedEffect(state, state.isOpen) {
-        if (state.isOpen) {
-            haptic(UiHaptic.Open)
-            state.arrival.animateTo(1f, motion.surfaceSpec)
-        } else {
-            // It has nowhere to spring back from.
-            state.arrival.animateTo(0f, motion.leaveSpec)
-            closed()
+    // Nothing of an overlay that was closed may live on in the next.
+    key(state) {
+        val haptic = rememberUiHaptics()
+        val focus = LocalFocusManager.current
+        val closed by rememberUpdatedState(onClosed)
+        val motion = Modemade.tokens.motion
+        LaunchedEffect(state, state.isOpen) {
+            if (state.isOpen) {
+                haptic(UiHaptic.Open)
+                state.arrival.animateTo(1f, motion.surfaceSpec)
+            } else {
+                // It has nowhere to spring back from.
+                state.arrival.animateTo(0f, motion.leaveSpec)
+                closed()
+            }
         }
+        LaunchedEffect(alert) { if (alert != null) haptic(UiHaptic.Problem) }
+        val pull = rememberPullAway({ haptic(UiHaptic.Threshold) }) {
+            state.close()
+            awaitCancellation()
+        }
+        BackHandler(state.isOpen) { onBack?.invoke() ?: state.close() }
+        Modemade.skin.AskOverlay(state, remember(words, onSend, onStop, onSettings, onNew, onBack, alert, scroll, settled, pull, sheet) {
+            AskParts(
+                words, {
+                    if (state.isOpen && onStop == null && state.field.text.isNotBlank()) {
+                        haptic(UiHaptic.Send)
+                        // The answer needs the room the keyboard takes.
+                        focus.clearFocus()
+                        onSend()
+                    }
+                }, onStop, onSettings, onNew, onBack,
+                // A question half written is easily lost to a stray tap.
+                onOutside = { if (sheet != null || state.field.text.isBlank()) state.close() },
+                alert, scroll, settled, pull, sheet,
+            )
+        }, modifier)
     }
-    LaunchedEffect(alert) { if (alert != null) haptic(UiHaptic.Problem) }
-    val pull = rememberPullAway({ haptic(UiHaptic.Threshold) }) {
-        state.close()
-        awaitCancellation()
-    }
-    BackHandler(state.isOpen) { onBack?.invoke() ?: state.close() }
-    Modemade.skin.AskOverlay(state, remember(words, onSend, onStop, onSettings, onNew, onBack, alert, scroll, settled, pull, sheet) {
-        AskParts(
-            words, {
-                if (state.isOpen && onStop == null && state.field.text.isNotBlank()) {
-                    haptic(UiHaptic.Send)
-                    // The answer needs the room the keyboard takes.
-                    focus.clearFocus()
-                    onSend()
-                }
-            }, onStop, onSettings, onNew, onBack,
-            // A question half written is easily lost to a stray tap.
-            onOutside = { if (sheet != null || state.field.text.isBlank()) state.close() },
-            alert, scroll, settled, pull, sheet,
-        )
-    }, modifier)
 }
 
 /** What was asked, at the top of its answer. */

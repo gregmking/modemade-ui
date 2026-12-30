@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -29,6 +30,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -46,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -134,7 +138,11 @@ internal fun MaterialAskOverlay(state: AppAskState, parts: AskParts, modifier: M
                 val full = (room - 48.dp.roundToPx()).coerceAtLeast(0)
                 pull.height = full.toFloat().coerceAtLeast(1f)
                 val surface = children.first { it.layoutId == Part.Surface }.measure(Constraints(maxWidth = width, maxHeight = full))
-                val above = children.first { it.layoutId == Part.Above }.measure(Constraints(maxWidth = width - 2 * 8.dp.roundToPx()))
+                val above = children.first { it.layoutId == Part.Above }.let {
+                    // What the box leaves of the screen, for an alert that would need more.
+                    val left = constraints.maxHeight - below - surface.height - 8.dp.roundToPx() - top.getTop(this)
+                    it.measure(Constraints(maxWidth = width - 2 * 8.dp.roundToPx(), maxHeight = left.coerceAtLeast(0)))
+                }
                 layout(constraints.maxWidth, constraints.maxHeight) {
                     val y = constraints.maxHeight - below - surface.height
                     surface.place((constraints.maxWidth - surface.width) / 2, y)
@@ -152,14 +160,24 @@ private enum class Part { Above, Surface, Ask, Sheet }
 private fun Above(parts: AskParts) {
     val scheme = MaterialTheme.colorScheme
     val alert = parts.alert
-    if (alert == null) Row(Modifier.shadow(6.dp, CircleShape).background(scheme.card).heightIn(min = 36.dp).padding(start = 12.dp, end = 16.dp),
+    if (alert != null) Alert(alert)
+    else Row(Modifier.shadow(6.dp, CircleShape).background(scheme.card).holdsTouches().heightIn(min = 36.dp).padding(start = 12.dp, end = 16.dp),
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         MaterialSymbol(UiSymbol.Shield, null, Modifier.size(18.dp), scheme.primary)
         Text(parts.words.note, color = scheme.onSurfaceVariant, style = flex(14, 20, FontWeight.Medium))
-    } else Column(Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(Corner)).background(scheme.card)
+    }
+}
+
+@Composable
+private fun Alert(alert: AskAlert) {
+    val scheme = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(Corner)).background(scheme.card).holdsTouches()
         .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp).semantics { liveRegion = LiveRegionMode.Assertive }) {
-        Text(alert.title, Modifier.semantics { heading() }, style = flex(20, 26, FontWeight.SemiBold))
-        Text(alert.detail, Modifier.padding(top = 6.dp, bottom = 12.dp), color = scheme.onSurfaceVariant, style = flex(16, 23))
+        // With little room the words scroll, and the button stays.
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Text(alert.title, Modifier.semantics { heading() }, style = flex(20, 26, FontWeight.SemiBold))
+            Text(alert.detail, Modifier.padding(top = 6.dp, bottom = 12.dp), color = scheme.onSurfaceVariant, style = flex(16, 23))
+        }
         Button(alert.action.onClick, Modifier.align(Alignment.End), enabled = alert.action.enabled) { Text(alert.action.label, style = flex(14, 20, FontWeight.SemiBold)) }
     }
 }
@@ -171,12 +189,7 @@ private fun AskBox(field: TextFieldState, parts: AskParts, modifier: Modifier) =
         Modifier.weight(1f, fill = false).askFocus(parts).fillMaxWidth().heightIn(min = 48.dp).padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 4.dp))
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         MaterialIconButton(UiSymbol.Settings, parts.words.settings, parts.onSettings, Modifier, true, null, false, Modifier)
-        val ready = field.text.isNotBlank()
-        val fill by animateColorAsState(if (ready) scheme.primary else scheme.surfaceContainerHighest, MaterialMotion.color(), label = "send")
-        val ink by animateColorAsState(if (ready) scheme.onPrimary else scheme.onSurfaceVariant, MaterialMotion.color(), label = "send ink")
-        Box(Modifier.size(60.dp, 48.dp).clip(CircleShape).clickable(ready, role = Role.Button, onClick = parts.onSend), Alignment.Center) {
-            Box(Modifier.size(60.dp, 40.dp).background(fill, CircleShape), Alignment.Center) { MaterialSymbol(UiSymbol.Send, parts.words.send, Modifier.size(24.dp), ink) }
-        }
+        EndButton(field, parts, DpSize(60.dp, 48.dp), 40.dp)
     }
 }
 
@@ -210,15 +223,22 @@ private fun Sheet(field: TextFieldState, parts: AskParts, modifier: Modifier) = 
         }
     }
     val asks = parts.onBack == null
+    var foot by remember { mutableIntStateOf(0) }
     Box(Modifier.weight(1f).fillMaxWidth()) {
         Column(Modifier.fillMaxSize().nestedScroll(parts.pull.scrolling).verticalScroll(parts.scroll)
-            .padding(start = 20.dp, end = 20.dp, bottom = if (asks) 110.dp else 24.dp).windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) {
+            .padding(horizontal = 20.dp)) {
             parts.sheet?.invoke(this)
+            // Its end can be read above the field, wherever the keyboard has put that.
+            if (asks) Spacer(Modifier.height(with(LocalDensity.current) { foot.toDp() } + 12.dp))
+            else Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.add(WindowInsets(bottom = 24.dp))))
         }
-        if (asks) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        if (asks) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { foot = it.height }
             .background(Brush.verticalGradient(0f to scheme.surfaceContainerLow.copy(alpha = 0f), 0.38f to scheme.surfaceContainerLow))
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
-            .padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 8.dp)) { FollowUp(field, parts) }
+            .padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+            parts.alert?.let { Box(Modifier.weight(1f, fill = false)) { Alert(it) } }
+            FollowUp(field, parts)
+        }
     }
 }
 
@@ -229,12 +249,22 @@ private fun FollowUp(field: TextFieldState, parts: AskParts) = Row(
 ) {
     val scheme = MaterialTheme.colorScheme
     AskField(field, parts.words.followUpHint, parts.onSend, flex(16, 22), 4, Modifier.weight(1f).padding(vertical = 13.dp))
+    EndButton(field, parts, DpSize(48.dp, 48.dp), 48.dp)
+}
+
+/** Sends, or stops what is going on. [size] can be touched, and [height] of it is drawn. */
+@Composable
+private fun EndButton(field: TextFieldState, parts: AskParts, size: DpSize, height: Dp) {
+    val scheme = MaterialTheme.colorScheme
     val stop = parts.onStop
     val ready = field.text.isNotBlank()
     val fill by animateColorAsState(if (stop != null) scheme.primaryContainer else if (ready) scheme.primary else scheme.surfaceContainerHighest, MaterialMotion.color(), label = "end")
-    Box(Modifier.size(48.dp).clip(CircleShape).background(fill).clickable(stop != null || ready, role = Role.Button, onClick = stop ?: parts.onSend), Alignment.Center) {
-        if (stop != null) Box(Modifier.size(14.dp).background(scheme.onPrimaryContainer, RoundedCornerShape(4.dp)).semantics { contentDescription = parts.words.stop })
-        else MaterialSymbol(UiSymbol.Send, parts.words.send, Modifier.size(24.dp), if (ready) scheme.onPrimary else scheme.onSurfaceVariant)
+    val ink by animateColorAsState(if (ready) scheme.onPrimary else scheme.onSurfaceVariant, MaterialMotion.color(), label = "end ink")
+    Box(Modifier.size(size).clip(CircleShape).clickable(stop != null || ready, role = Role.Button, onClick = stop ?: parts.onSend), Alignment.Center) {
+        Box(Modifier.size(size.width, height).background(fill, CircleShape), Alignment.Center) {
+            if (stop != null) Box(Modifier.size(14.dp).background(scheme.onPrimaryContainer, RoundedCornerShape(4.dp)).semantics { contentDescription = parts.words.stop })
+            else MaterialSymbol(UiSymbol.Send, parts.words.send, Modifier.size(24.dp), ink)
+        }
     }
 }
 

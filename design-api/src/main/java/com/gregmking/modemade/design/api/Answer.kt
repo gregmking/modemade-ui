@@ -9,7 +9,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -54,6 +55,8 @@ data class SourceGroup(val title: String, val sources: List<AnswerSource>)
  * An answer from its first words on. While [arriving], new text appears the skin's way at the end of what is there.
  * [title] is for one that continues another. [sourcesLabel] with [sourceCount] leads to its sources, as does each
  * citation; without [sources] there is no such line. The text can be selected.
+ *
+ * Play [UiHaptic.Answer] when the first words of one come in. This can't: it may be shown again after another page.
  */
 @Composable
 fun AppAnswer(
@@ -70,9 +73,10 @@ fun AppAnswer(
 /** What to do with an answer: [deeper] is the one to take, if there is one. [copied] is what Copy says for a moment afterwards. */
 @Composable
 fun AppAnswerActions(copy: LabeledAction, copied: String, share: LabeledAction, modifier: Modifier = Modifier, deeper: LabeledAction? = null) {
-    var justCopied by remember { mutableStateOf(false) }
-    if (justCopied) LaunchedEffect(Unit) { delay(COPIED_MS); justCopied = false }
-    Modemade.skin.AnswerActions(copy.copy(label = if (justCopied) copied else copy.label, onClick = { copy.onClick(); justCopied = true }), justCopied, share, deeper, modifier)
+    var copies by remember { mutableIntStateOf(0) }
+    val justCopied = copies > 0
+    if (justCopied) LaunchedEffect(copies) { delay(COPIED_MS); copies = 0 }
+    Modemade.skin.AnswerActions(copy.copy(label = if (justCopied) copied else copy.label, onClick = { copy.onClick(); copies++ }), justCopied, share, deeper, modifier)
 }
 
 private const val COPIED_MS = 1600L
@@ -136,12 +140,14 @@ private class Phrase(val from: Int, val to: Int, val alpha: Animatable<Float, *>
 @Composable
 private fun rememberPhrases(length: Int, arrive: AnimationSpec<Float>?): List<Phrase> {
     val all = remember { ArrayList<Phrase>() }
-    val latest = remember(length) {
+    remember(length) {
         val from = all.lastOrNull()?.to ?: 0
         // Text that is taken back is only ever a mark that turned into something else.
         Phrase(minOf(from, length), length, Animatable(if (arrive != null) 0f else 1f)).also { all.removeAll { old -> old.alpha.value >= 1f }; all += it }
     }
-    if (arrive != null) LaunchedEffect(latest) { latest.alpha.animateTo(1f, arrive) }
-    else LaunchedEffect(latest) { latest.alpha.snapTo(1f) }
+    // Each on its own: more text must not stop the last words halfway.
+    for (phrase in all) key(phrase) {
+        LaunchedEffect(arrive == null) { if (arrive != null) phrase.alpha.animateTo(1f, arrive) else phrase.alpha.snapTo(1f) }
+    }
     return all
 }

@@ -36,7 +36,7 @@ open class AskTest {
     open val name = "pixel"
 
     private val words = AskWords("Title", "Note", "Ask anything", "Ask a follow-up", "Send", "Stop", "Settings", "Close", "New", "Back")
-    private val state = AppAskState(TextFieldState())
+    private var state by mutableStateOf(AppAskState(TextFieldState()))
     private var answer by mutableStateOf<String?>(null)
     private var alert by mutableStateOf<AskAlert?>(null)
     private var stop by mutableStateOf<(() -> Unit)?>(null)
@@ -100,7 +100,7 @@ open class AskTest {
         rule.onNode(hasSetTextAction()).performImeAction()
         assertEquals(0, sent)
         rule.onNodeWithContentDescription("Send").assertDoesNotExist()
-        rule.onNode(hasClickAction() and hasAnyDescendant(hasContentDescription("Stop")) or (hasClickAction() and hasContentDescription("Stop"))).performClick()
+        rule.onNodeWithContentDescription("Stop", useUnmergedTree = true).performClick()
         assertEquals(1, stopped)
     }
 
@@ -137,6 +137,99 @@ open class AskTest {
         rule.onNodeWithText("Try again").assertIsDisplayed()
     }
 
+    @Test fun aReasonIsAlsoGivenOverAnAnswer() {
+        answer = "Because."
+        alert = AskAlert("Offline", "Still here", LabeledAction("Try again", {}))
+        ask()
+        rule.onNodeWithText("Because.").assertIsDisplayed()
+        rule.onNodeWithText("Try again").assertIsDisplayed()
+    }
+
+    @Config(qualifiers = "w700dp-h230dp-land-notnight-420dpi")
+    @Test fun aReasonKeepsItsButtonWhereThereIsLittleRoom() {
+        alert = AskAlert("Offline", "Still here. ".repeat(30), LabeledAction("Try again", {}))
+        ask()
+        val button = rule.onNodeWithText("Try again").assertIsDisplayed().fetchSemanticsNode()
+        assertEquals("cut off", button.size.height.toFloat(), button.boundsInRoot.height, 1f)
+    }
+
+    @Test fun aTapOnTheEdgeOfTheFieldClosesNothing() {
+        answer = "Because."
+        ask()
+        type("And th")
+        val field = rule.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+        rule.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(field.left - 8, field.center.y)) }
+        rule.waitForIdle()
+        assertEquals(0, closed)
+    }
+
+    @Test fun workBeforeThereIsAnythingToReadCanBeStoppedToo() {
+        var stopped = 0
+        stop = { stopped++ }
+        ask()
+        type("Next")
+        rule.onNodeWithContentDescription("Send").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Stop", useUnmergedTree = true).performClick()
+        assertEquals(1, stopped)
+    }
+
+    @Test fun theNextOverlayOwesNothingToTheLast() {
+        ask()
+        rule.runOnIdle { state.close() }
+        rule.waitForIdle()
+        assertEquals(1, closed)
+        state = AppAskState(TextFieldState())
+        rule.waitForIdle()
+        type("Why?")
+        rule.onNodeWithContentDescription("Send").performClick()
+        assertEquals(1, sent)
+    }
+
+    @Test fun wordsThatCameQuicklyAreAllThereInTheEnd() {
+        rule.mainClock.autoAdvance = false
+        var words by mutableStateOf("One ")
+        var arriving by mutableStateOf(true)
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppSurface { AppAnswer(listOf(AnswerBlock.Paragraph(listOf(AnswerSpan.Words(words)))), emptyList(), "", {}, arriving = arriving) }
+            }
+        }
+        repeat(6) {
+            rule.mainClock.advanceTimeBy(50)
+            rule.runOnIdle { words += "more " }
+            rule.waitForIdle()
+        }
+        rule.mainClock.advanceTimeBy(1000)
+        rule.waitForIdle()
+        val came = rule.onRoot().captureToImage().asAndroidBitmap()
+        rule.runOnIdle { arriving = false }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(100)
+        rule.waitForIdle()
+        assertTrue(came.sameAs(rule.onRoot().captureToImage().asAndroidBitmap()))
+        // Against the same words that never had to arrive.
+        rule.runOnIdle { words = "" }
+        rule.waitForIdle()
+        rule.runOnIdle { words = "One " + "more ".repeat(6) }
+        rule.mainClock.advanceTimeBy(100)
+        rule.waitForIdle()
+        assertTrue(came.sameAs(rule.onRoot().captureToImage().asAndroidBitmap()))
+    }
+
+    @Test fun theOneToTakeIsReadableInLargeText() {
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                    AppAnswerActions(LabeledAction("Copy", {}), "Copied", LabeledAction("Share", {}), deeper = LabeledAction("Look deeper", {}))
+                }
+            }
+        }
+        val found = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        rule.onNodeWithText("Look deeper", useUnmergedTree = true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(found) }
+        val text = found.single()
+        assertTrue("${text.size} of ${text.multiParagraph.width} x ${text.multiParagraph.height}, ${text.lineCount} lines, ${text.isLineEllipsized(0)}", !text.isLineEllipsized(0) && !text.didOverflowHeight)
+    }
+
     @Test fun copyingSaysSoForAMoment() {
         var copies = 0
         rule.mainClock.autoAdvance = false
@@ -150,7 +243,12 @@ open class AskTest {
         rule.mainClock.advanceTimeBy(500)
         rule.onNode(copied).assertExists()
         assertEquals(1, copies)
-        rule.mainClock.advanceTimeBy(2500)
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onNode(copied).performClick()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onNode(copied).assertExists()
+        rule.mainClock.advanceTimeBy(1500)
         rule.onNode(copy).assertExists()
     }
 

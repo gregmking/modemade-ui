@@ -61,11 +61,12 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
     var listed by remember { mutableStateOf(initialSources) }
     var question by remember { mutableStateOf(SAMPLE) }
     val state = remember { AppAskState() }
+    val haptic = rememberUiHaptics()
     LaunchedEffect(stage) {
         if (!moves) return@LaunchedEffect
         when (stage) {
-            AskStage.Searching -> { delay(2500); stage = AskStage.Answered }
-            AskStage.Deeper -> { delay(4000); stage = AskStage.Closer }
+            AskStage.Searching -> { delay(2500); haptic(UiHaptic.Answer); stage = AskStage.Answered }
+            AskStage.Deeper -> { delay(4000); haptic(UiHaptic.Answer); stage = AskStage.Closer }
             else -> Unit
         }
     }
@@ -79,6 +80,8 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
     val read = rememberScrollState()
     // Each time from its top.
     val list = remember(listed) { ScrollState(0) }
+    // A sheet on its way out keeps showing what it did.
+    val now = stage
     val asks = stage == AskStage.Asking || stage == AskStage.Offline
     AppAskOverlay(
         state,
@@ -95,7 +98,7 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
             LabeledAction(stringResource(R.string.ask_try_again), { stage = AskStage.Searching })) else null,
         settled = stage != AskStage.Searching,
         scroll = if (listed) list else read,
-        sheet = if (asks) null else ({ if (listed) Sources(nothing, stage) else Found(nothing, stage, question, { stage = AskStage.Deeper }) { listed = true } }),
+        sheet = if (asks) null else ({ if (listed) Sources(nothing, now) else Found(nothing, now, question, { stage = AskStage.Deeper }) { listed = true } }),
     )
 }
 
