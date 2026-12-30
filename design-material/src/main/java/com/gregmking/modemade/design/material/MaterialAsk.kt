@@ -29,9 +29,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.gregmking.modemade.design.api.*
 import kotlin.math.roundToInt
 
@@ -225,19 +226,20 @@ private fun Sheet(field: TextFieldState, parts: AskParts, modifier: Modifier) = 
     val asks = parts.onBack == null
     var foot by remember { mutableIntStateOf(0) }
     Box(Modifier.weight(1f).fillMaxWidth()) {
-        Column(Modifier.fillMaxSize().nestedScroll(parts.pull.scrolling).verticalScroll(parts.scroll)
-            .padding(horizontal = 20.dp)) {
-            parts.sheet?.invoke(this)
-            // Its end can be read above the field, wherever the keyboard has put that.
-            if (asks) Spacer(Modifier.height(with(LocalDensity.current) { foot.toDp() } + 12.dp))
-            else Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.add(WindowInsets(bottom = 24.dp))))
-        }
-        if (asks) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { foot = it.height }
+        // First, though it is on top: the text is as long as this needs from the start, or a place kept at its end would be cut back.
+        if (asks) Column(Modifier.zIndex(1f).align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { foot = it.height }
             .background(Brush.verticalGradient(0f to scheme.surfaceContainerLow.copy(alpha = 0f), 0.38f to scheme.surfaceContainerLow))
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
             .padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
             parts.alert?.let { Box(Modifier.weight(1f, fill = false)) { Alert(it) } }
             FollowUp(field, parts)
+        }
+        Column(Modifier.fillMaxSize().nestedScroll(parts.pull.scrolling).verticalScroll(parts.scroll)
+            .padding(horizontal = 20.dp)) {
+            parts.sheet?.invoke(this)
+            // Its end can be read above the field, wherever the keyboard has put that.
+            if (asks) Spacer(Modifier.layout { gap, _ -> gap.measure(Constraints.fixedHeight(foot + 12.dp.roundToPx())).run { layout(width, height) { place(0, 0) } } })
+            else Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.add(WindowInsets(bottom = 24.dp))))
         }
     }
 }
