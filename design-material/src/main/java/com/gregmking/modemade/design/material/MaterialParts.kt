@@ -98,10 +98,10 @@ fun MaterialOnCard(main: Color, onMain: Color, content: UiSlot) = MaterialTheme(
 /** Keeps a full-height sheet clear of the status bar. Room made for it inside the sheet would grow as it opens, and its animation would never end. */
 fun Modifier.belowStatusBar(): Modifier = statusBarsPadding()
 
-/** A switch with a tick in it when on. A null [onCheckedChange] leaves the touch to its row. */
+/** A switch with a tick in it when on. A null [onCheckedChange] leaves the touch to its row. The tick has the track's color, which always stands out from the thumb: Material's own, onPrimaryContainer, can be as dark as the thumb in wallpaper colors. */
 @Composable
 fun MaterialCheckSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    Switch(checked, onCheckedChange, modifier, enabled = enabled,
+    Switch(checked, onCheckedChange, modifier, enabled = enabled, colors = SwitchDefaults.colors(checkedIconColor = MaterialTheme.colorScheme.primary),
         thumbContent = if (checked) ({ MaterialSymbol(UiSymbol.Check, modifier = Modifier.size(SwitchDefaults.IconSize)) }) else null)
 
 /** A tab's name with its buttons beside it, or under it in large text. */
