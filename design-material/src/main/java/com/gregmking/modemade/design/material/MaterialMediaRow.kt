@@ -72,6 +72,7 @@ import com.gregmking.modemade.design.api.rememberDragVelocity
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.longOnlyClick
 import com.gregmking.modemade.design.api.highlightedMatches
+import com.gregmking.modemade.design.api.rowLines
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -142,6 +143,7 @@ internal fun MaterialMediaRow(
     titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?,
 ) {
     val colors = Modemade.tokens.colors
+    val lines = rowLines(artwork != null)
     val stack = LocalStack.current ?: remember { MaterialStack() }
     val placed = !LocalInGroup.current || position.count > 1
     // The row being played is a piece of its own, round at every corner.
@@ -199,11 +201,11 @@ internal fun MaterialMediaRow(
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
                     val subtitleColor = if (selected == true) colors.onSelected else if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText
                     val matchInk = visibleOn(fill, listOf(if (enabled) colors.accent else colors.secondaryText, titleColor, subtitleColor))
-                    if (titleMatchRanges.isEmpty()) Text(title, style = titleStyle, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = titleStyle, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (titleMatchRanges.isEmpty()) Text(title, style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     subtitle?.let {
-                        if (subtitleMatchRanges.isEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        else Text(highlightedMatches(it, subtitleMatchRanges, matchInk), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (subtitleMatchRanges.isEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                        else Text(highlightedMatches(it, subtitleMatchRanges, matchInk), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     }
                     supportingContent?.invoke()
                 }
