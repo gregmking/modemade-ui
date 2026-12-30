@@ -69,6 +69,7 @@ From the npm package `lucide-static` 1.96.0, under the same license, with the sa
 | Neutral symbol | Source SVG | Blob | Vector resource |
 | --- | --- | --- | --- |
 | Link | `icons/link.svg` | `5f20fc58449641e40175362b518a7b5ca2cfe76b` | `modemade_n_link` |
+| Send | `icons/arrow-up.svg` | `50a81cb370d77bccdab4e91c1aeff36b763cdfbf` | `modemade_n_arrow_up` |
 
 ## Original drawings
 

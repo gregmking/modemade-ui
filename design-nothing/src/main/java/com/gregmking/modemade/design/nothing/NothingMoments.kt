@@ -73,9 +73,9 @@ import kotlinx.coroutines.delay
 
 /** Like a mechanical switch: one clean click, or two quick ones, never a swell. */
 internal fun nothingHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
-    UiHaptic.Play -> listOf(HapticBeat(HapticFeedbackType.ContextClick))
+    UiHaptic.Play, UiHaptic.Open, UiHaptic.Send -> listOf(HapticBeat(HapticFeedbackType.ContextClick))
     UiHaptic.Pause -> listOf(HapticBeat(HapticFeedbackType.KeyboardTap))
-    UiHaptic.Like -> listOf(HapticBeat(HapticFeedbackType.SegmentTick), HapticBeat(HapticFeedbackType.SegmentTick, 60))
+    UiHaptic.Like, UiHaptic.Answer, UiHaptic.Problem -> listOf(HapticBeat(HapticFeedbackType.SegmentTick), HapticBeat(HapticFeedbackType.SegmentTick, 60))
     UiHaptic.ScrubTick -> listOf(HapticBeat(HapticFeedbackType.SegmentTick))
     UiHaptic.Chapter, UiHaptic.Threshold -> listOf(HapticBeat(HapticFeedbackType.ContextClick))
     UiHaptic.ListEnd -> listOf(HapticBeat(HapticFeedbackType.SegmentFrequentTick), HapticBeat(HapticFeedbackType.SegmentFrequentTick, 46))

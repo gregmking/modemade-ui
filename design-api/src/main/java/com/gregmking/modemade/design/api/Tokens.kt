@@ -68,6 +68,8 @@ data class UiMotion(
     val fadeSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
     /** A cover on its way from a page to the next. */
     val boundsSpec: FiniteAnimationSpec<Rect> = tween(emphasized.inWholeMilliseconds.toInt()),
+    /** Something large on its way off the screen. */
+    val leaveSpec: FiniteAnimationSpec<Float> = tween(standard.inWholeMilliseconds.toInt()),
 )
 
 data class UiTokens(

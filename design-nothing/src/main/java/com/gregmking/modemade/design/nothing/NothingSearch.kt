@@ -117,8 +117,8 @@ private fun TypingField(state: AppSearchState, hint: String, modifier: Modifier,
     }
 }
 
-/** The dots of a magnifier, which found nothing. */
-private val MagnifierDots = listOf(
+/** The dots of a magnifier. */
+internal val MagnifierDots = listOf(
     ".................",
     ".................",
     "......###........",

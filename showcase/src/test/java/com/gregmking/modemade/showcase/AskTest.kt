@@ -1,0 +1,193 @@
+package com.gregmking.modemade.showcase
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.Density
+import com.gregmking.modemade.design.api.*
+import com.gregmking.modemade.design.material.MaterialSkin
+import com.gregmking.modemade.design.nothing.NothingSkin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** What asking over another app does, the same in every skin. The captures are compared with showcase/approved-renders. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-notnight-420dpi")
+open class AskTest {
+    @get:Rule val rule = createComposeRule()
+    open val skin: UiSkin = MaterialSkin
+    open val name = "pixel"
+
+    private val words = AskWords("Title", "Note", "Ask anything", "Ask a follow-up", "Send", "Stop", "Settings", "Close", "New", "Back")
+    private val state = AppAskState(TextFieldState())
+    private var answer by mutableStateOf<String?>(null)
+    private var alert by mutableStateOf<AskAlert?>(null)
+    private var stop by mutableStateOf<(() -> Unit)?>(null)
+    private var back by mutableStateOf<(() -> Unit)?>(null)
+    private var sent = 0
+    private var closed = 0
+
+    private fun ask() {
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                val text = answer
+                AppAskOverlay(state, words, { sent++ }, {}, { answer = null }, { closed++ }, onStop = stop, onBack = back, alert = alert,
+                    sheet = if (text == null) null else ({ AppText(text) }))
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    private fun type(text: String) { rule.onNode(hasSetTextAction()).performTextReplacement(text); rule.waitForIdle() }
+
+    @Test fun nothingTypedSendsNothing() {
+        ask()
+        rule.onNode(hasSetTextAction()).performImeAction()
+        type("   ")
+        rule.onNode(hasSetTextAction()).performImeAction()
+        assertEquals(0, sent)
+        type("Why?")
+        rule.onNodeWithContentDescription("Send").performClick()
+        assertEquals(1, sent)
+    }
+
+    @Test fun aTapOutsideKeepsAHalfWrittenQuestion() {
+        ask()
+        type("Half a que")
+        rule.onRoot().performTouchInput { click(topCenter) }
+        rule.waitForIdle()
+        assertEquals(0, closed)
+        type("")
+        rule.onRoot().performTouchInput { click(topCenter) }
+        rule.waitForIdle()
+        assertEquals(1, closed)
+    }
+
+    @Test fun anAnswerTakesTheNextQuestionInTheSameField() {
+        ask()
+        answer = "Because."
+        rule.waitForIdle()
+        rule.onNodeWithText("Because.").assertIsDisplayed()
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
+        type("And then?")
+        rule.onNodeWithContentDescription("Send").performClick()
+        assertEquals(1, sent)
+    }
+
+    @Test fun whileItWorksTheButtonStopsIt() {
+        var stopped = 0
+        answer = "So far"
+        stop = { stopped++ }
+        ask()
+        type("Next")
+        rule.onNode(hasSetTextAction()).performImeAction()
+        assertEquals(0, sent)
+        rule.onNodeWithContentDescription("Send").assertDoesNotExist()
+        rule.onNode(hasClickAction() and hasAnyDescendant(hasContentDescription("Stop")) or (hasClickAction() and hasContentDescription("Stop"))).performClick()
+        assertEquals(1, stopped)
+    }
+
+    @Test fun aPageBehindTheAnswerHasNoFieldAndLeadsBack() {
+        answer = "Sources"
+        back = { back = null }
+        ask()
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        rule.onNode(hasClickAction() and (hasText("Back") or hasContentDescription("Back"))).performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
+        assertEquals(0, closed)
+    }
+
+    @Test fun closingFinishesOnceItIsOffTheScreen() {
+        answer = "Because."
+        rule.mainClock.autoAdvance = false
+        ask()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.runOnIdle { state.close() }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(60)
+        assertEquals(0, closed)
+        rule.mainClock.advanceTimeBy(1500)
+        rule.waitForIdle()
+        assertEquals(1, closed)
+    }
+
+    @Test fun aScreenReaderHearsWhyNothingWasSent() {
+        ask()
+        alert = AskAlert("Offline", "Still here", LabeledAction("Try again", {}))
+        rule.waitForIdle()
+        rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and hasAnyDescendant(hasText("Offline"))).assertExists()
+        rule.onNodeWithText("Try again").assertIsDisplayed()
+    }
+
+    @Test fun copyingSaysSoForAMoment() {
+        var copies = 0
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) { AppAnswerActions(LabeledAction("Copy", { copies++ }), "Copied", LabeledAction("Share", {})) }
+        }
+        val copy = hasText("Copy") or hasContentDescription("Copy")
+        val copied = hasText("Copied") or hasContentDescription("Copied")
+        rule.onNode(copy).performClick()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNode(copied).assertExists()
+        assertEquals(1, copies)
+        rule.mainClock.advanceTimeBy(2500)
+        rule.onNode(copy).assertExists()
+    }
+
+    private fun draw(file: String, stage: AskStage, mode: ThemeMode = ThemeMode.Light, sources: Boolean = false, fontScale: Float = 1f, toEnd: Boolean = false) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                ModemadeTheme(skin, mode, dynamicColor = false) { AskExample({}, skin == NothingSkin, stage, sources, moves = false) }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1200)
+        rule.waitForIdle()
+        if (toEnd) {
+            rule.onNode(hasScrollAction() and !hasSetTextAction()).performTouchInput { swipeUp(durationMillis = 100) }
+            rule.mainClock.advanceTimeBy(3000)
+            rule.waitForIdle()
+        }
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        val target = File(requireNotNull(System.getProperty("showcase.renderDir")), "$name-$file.png").apply { parentFile!!.mkdirs() }
+        assertTrue(target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) })
+    }
+
+    @Test fun drawnAsking() = draw("ask-light", AskStage.Asking)
+    @Test fun drawnOffline() = draw("ask-offline-dark", AskStage.Offline, ThemeMode.Dark)
+    @Test fun drawnSearching() = draw("ask-searching-light", AskStage.Searching)
+    @Test fun drawnAnswer() = draw("ask-answer-light", AskStage.Answered)
+    @Test fun drawnAnswerInTheDark() = draw("ask-answer-dark", AskStage.Answered, ThemeMode.Dark)
+    @Test fun drawnAnswerWithLargeText() = draw("ask-answer-large-text", AskStage.Answered, fontScale = 2f)
+    @Test fun drawnLookingDeeper() = draw("ask-deeper-dark", AskStage.Deeper, ThemeMode.Dark, toEnd = true)
+    @Test fun drawnCloserLook() = draw("ask-closer-light", AskStage.Closer, toEnd = true)
+    @Test fun drawnSources() = draw("ask-sources-light", AskStage.Closer, sources = true)
+
+    @Config(qualifiers = "w840dp-h900dp-notnight-420dpi")
+    @Test fun drawnOnAWideScreen() = draw("ask-answer-expanded-light", AskStage.Answered)
+}
+
+class NothingAskTest : AskTest() {
+    override val skin: UiSkin = NothingSkin
+    override val name = "nothing"
+}

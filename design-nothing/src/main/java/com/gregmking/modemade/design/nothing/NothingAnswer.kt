@@ -1,0 +1,125 @@
+package com.gregmking.modemade.design.nothing
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.*
+
+/** A source is its number, the one it has in the list. */
+@Composable
+private fun chip(onClick: () -> Unit): AnswerChip {
+    val style = Modemade.tokens.typography.numeric.copy(fontSize = 12.sp, lineHeight = 18.sp)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return AnswerChip({ source ->
+        val text = remember(source.number, style, density) { measurer.measure(twoFigures(source.number), style).size }
+        with(density) { DpSize(text.width.toDp() + 13.dp, text.height.toDp()) }
+    }) { source ->
+        DisableSelection {
+            Box(Modifier.fillMaxSize().clip(CircleShape).background(Modemade.tokens.colors.raised).clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = source.site }, Alignment.Center) {
+                AppStyledText(twoFigures(source.number), style, color = Modemade.tokens.colors.onRaised, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun NothingAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) = Column {
+    val c = Modemade.tokens.colors
+    val type = Modemade.tokens.typography
+    if (title != null) {
+        Box(Modifier.padding(top = 26.dp).fillMaxWidth().height(1.dp).background(c.line))
+        AppStyledText(title, serif(26, 32), Modifier.padding(top = 20.dp).semantics { heading() })
+    }
+    val chip = chip(onSources)
+    val strong = SpanStyle(fontWeight = FontWeight.SemiBold)
+    val figures = SpanStyle(fontFamily = mono)
+    val code = SpanStyle(fontFamily = mono, background = c.raised)
+    // Words are there, or they aren't: nothing fades here.
+    @Composable fun Words(text: List<AnswerSpan>, style: TextStyle, modifier: Modifier = Modifier, numbers: SpanStyle? = null) =
+        AnswerWords(text, style, c.onPage, chip, modifier, strong, code, numbers)
+    val gap = if (title != null) 14.dp else 18.dp
+    blocks.forEachIndexed { i, block ->
+        val first = i == 0
+        when (block) {
+            is AnswerBlock.Lead -> Words(block.text, type.body.copy(fontSize = 19.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium), Modifier.padding(top = gap))
+            is AnswerBlock.Paragraph -> Words(block.text, type.body.copy(lineHeight = 24.sp), Modifier.padding(top = if (first) gap else 10.dp))
+            is AnswerBlock.Heading -> AppStyledText(block.text, serif(22, 28), Modifier.padding(top = if (first) gap else 22.dp).semantics { heading() })
+            is AnswerBlock.Points -> Column(Modifier.padding(top = gap), Arrangement.spacedBy(12.dp)) {
+                for (point in block.points) Column(Modifier.semantics(mergeDescendants = true) {}) {
+                    point.label?.let { AppStyledText(it, type.supporting, color = c.secondaryText) }
+                    Words(point.text, type.body, numbers = figures)
+                }
+            }
+            is AnswerBlock.Plain -> Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
+                .horizontalScroll(rememberScrollState()).padding(16.dp)) {
+                AppStyledText(block.text, type.numeric)
+            }
+        }
+    }
+    if (sourceCount > 0) DisableSelection {
+        Row(Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).clickable(role = Role.Button, onClick = onSources)
+            .heightIn(min = 48.dp).padding(horizontal = 18.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            AppStyledText(sourcesLabel, type.label, color = c.onSurface)
+            AppStyledText(twoFigures(sourceCount), type.numeric, color = c.secondaryText)
+        }
+    }
+}
+
+@Composable
+internal fun NothingAnswerActions(copy: LabeledAction, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier) =
+    Row(modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+        val c = Modemade.tokens.colors
+        @Composable fun Pill(action: LabeledAction, main: Boolean) = Box(
+            Modifier.then(if (main) Modifier.weight(1f) else Modifier).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(if (main) c.selected else c.raised)
+                .clickable(action.enabled, role = Role.Button, onClick = action.onClick).padding(horizontal = 20.dp), Alignment.Center) {
+            AppStyledText(action.label, Modemade.tokens.typography.label, color = if (main) c.onSelected else c.onRaised, maxLines = 1)
+        }
+        if (deeper != null) Pill(deeper, true)
+        Pill(copy, false)
+        Pill(share, false)
+    }
+
+@Composable
+internal fun NothingSourceList(title: String, groups: List<SourceGroup>, openLabel: String, onOpen: (AnswerSource) -> Unit, modifier: Modifier) = Column(modifier) {
+    val c = Modemade.tokens.colors
+    val type = Modemade.tokens.typography
+    AppStyledText(title, type.hero, Modifier.semantics { heading() })
+    for (group in groups) {
+        AppStyledText(group.title, type.section, Modifier.padding(start = 4.dp, end = 4.dp, top = 22.dp, bottom = 8.dp).semantics { heading() }, c.secondaryText)
+        NothingGroup(Modifier) {
+            for (source in group.sources) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(c.row)
+                .clickable(onClickLabel = openLabel, role = Role.Button) { onOpen(source) }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                AppStyledText(twoFigures(source.number), type.numeric, Modifier.widthIn(min = 20.dp), c.secondaryText)
+                Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
+                    AppStyledText(source.title, type.body.copy(lineHeight = 21.sp), color = c.onSurface, maxLines = 2)
+                    AppStyledText(source.site, type.supporting.copy(lineHeight = 19.sp), color = c.secondaryText, maxLines = 1)
+                }
+            }
+        }
+    }
+}

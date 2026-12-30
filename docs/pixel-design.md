@@ -22,6 +22,7 @@ The Pixel implementation is intended to feel at home alongside current first-par
 - **Sheets** have a handle, one title and what's in them (`MaterialSheet`). **Search** is a field in a bar, with Settings beside it and not in it.
 - **Welcome and setup:** a picture, a short name, a sentence or two, and the button at the bottom. Setup shows its progress in the bar.
 - **Loading:** a wait of unknown length has Material's changing shape in a tinted circle, in the middle of the page. One that can be measured closes a wavy ring around a sign of what is on its way (`AppLoadingPage`). In a row or button it is a small wavy ring in place of the icon. Never words alone.
+- **Asking over another app:** one surface. The box a question is typed in stretches into the sheet its answer comes in, and a pull drops the sheet. Opening rises into a click, sending is one click, the first words of an answer one soft tick, and nothing is felt while the rest arrives.
 - **Recap** is a set of posters in flat colors to the edges of the screen, the same by day and by night (`Poster`). The status bar's icons follow the page.
 - **Icons:** one or two thick, simple shapes on white, with a gradient that runs along the shape. No outlines, see-through parts or small signs inside other shapes.
 

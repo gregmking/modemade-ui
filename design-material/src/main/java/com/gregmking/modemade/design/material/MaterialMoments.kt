@@ -92,6 +92,8 @@ import com.gregmking.modemade.design.api.titleHash
 /** Things rise and settle: a soft start, then the click. */
 internal fun materialHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
     UiHaptic.Play -> listOf(HapticBeat(HapticFeedbackType.SegmentFrequentTick), HapticBeat(HapticFeedbackType.SegmentTick, 28), HapticBeat(HapticFeedbackType.ContextClick, 62))
+    // Rises, as when something starts to play.
+    UiHaptic.Open -> materialHaptics(UiHaptic.Play)
     UiHaptic.Pause -> listOf(HapticBeat(HapticFeedbackType.GestureEnd))
     UiHaptic.Like -> listOf(HapticBeat(HapticFeedbackType.SegmentTick), HapticBeat(HapticFeedbackType.Confirm, 52))
     else -> defaultHaptics(event)
