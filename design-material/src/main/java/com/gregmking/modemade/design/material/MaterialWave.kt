@@ -12,12 +12,16 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 
+/** Material 3 Expressive's own wave: how far it swings to each side, and how long one turn is. */
+internal val WaveHeight = 3.dp
+internal val WaveLength = 40.dp
+
 /**
  * The one wave this skin draws with, from progress bars to the icon. [height] gives its height in
- * pixels at an x; both ends settle flat, so it never looks cut off.
+ * pixels at an x. Both ends settle flat, so a tall wave never looks cut off; a low, even one looks better without [settles].
  */
 internal fun DrawScope.drawWave(path: Path, from: Float, to: Float, y: Float, color: Color, thickness: Float,
-    wavelength: Float, phase: Float, height: (Float) -> Float) {
+    wavelength: Float, phase: Float, settles: Boolean = true, height: (Float) -> Float) {
     if (to <= from) return
     path.reset()
     val step = 2f
@@ -25,7 +29,7 @@ internal fun DrawScope.drawWave(path: Path, from: Float, to: Float, y: Float, co
     var x = from
     var first = true
     while (true) {
-        val edge = minOf(1f, (x - from) / ease, (to - x) / ease)
+        val edge = if (settles) minOf(1f, (x - from) / ease, (to - x) / ease) else 1f
         val at = y + sin(2 * PI * (x / wavelength - phase)).toFloat() * height(x) * edge
         if (first) { path.moveTo(x, at); first = false } else path.lineTo(x, at)
         if (x >= to) break
