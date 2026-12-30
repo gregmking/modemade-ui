@@ -124,6 +124,10 @@ object NothingSkin:UiSkin {
         selected:Boolean?,filled:Boolean,symbolModifier:Modifier)=NothingIconButton(symbol,label,onClick,modifier,enabled,selected,symbolModifier)
     @Composable override fun Steps(step:Int,count:Int,modifier:Modifier)=NothingSteps(step,count,modifier)
     @Composable override fun RowStack(content:UiSlot)=content()
-    @Composable override fun SearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,modifier:Modifier,
-        actions:UiSlot?,openRequest:Long,resultCount:Int?,results:@Composable (()->Unit)->Unit)=NothingSearchBar(field,hint,backLabel,clearLabel,onSearch,openRequest,resultCount,results)
+    /** Search opens from the dock. */
+    @Composable override fun SearchField(state:AppSearchState,hint:String,modifier:Modifier,actions:UiSlot?){}
+    @Composable override fun SearchPage(state:AppSearchState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,resultCount:Int?,content:UiSlot)=
+        NothingSearchPage(state,hint,backLabel,clearLabel,onSearch,resultCount,content)
+    @Composable override fun NoResults(title:String,detail:String,primary:LabeledAction,secondary:LabeledAction,modifier:Modifier)=
+        NothingNoResults(title,detail,primary,secondary,modifier)
 }

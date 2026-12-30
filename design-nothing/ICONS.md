@@ -62,6 +62,14 @@ Upstream's [exact LICENSE](https://github.com/lucide-icons/lucide/blob/d12716834
 | PlaylistsAdd | `icons/list-plus.svg` | `96fae02cc713f1ac111ca9454bf27859546d654c` | `modemade_n_list_plus` |
 | Equalizer | `icons/audio-lines.svg` | `bb80d6e56f9bcf32695ee6eca79a870b8fea5e0c` | `modemade_n_audio_lines` |
 
+## Added since
+
+From the npm package `lucide-static` 1.96.0, under the same license, with the same adaptations. The blob is of the file in that package.
+
+| Neutral symbol | Source SVG | Blob | Vector resource |
+| --- | --- | --- | --- |
+| Link | `icons/link.svg` | `5f20fc58449641e40175362b518a7b5ca2cfe76b` | `modemade_n_link` |
+
 ## Original drawings
 
 These are simple Modemade shapes in the same 24×24 grid and 1.65 stroke, not taken from Lucide: Remove (`modemade_n_minus`), Muted (`modemade_n_muted`), Share (`modemade_n_share`), Delete (`modemade_n_delete`), OpenLink (`modemade_n_open_link`), QueueRemove (`modemade_n_list_remove`), DragHandle (`modemade_n_drag`), Refresh (`modemade_n_refresh`), Fullscreen (`modemade_n_fullscreen`), FullscreenExit (`modemade_n_fullscreen_exit`). Muted and QueueRemove reuse the outlines of the Lucide `volume-2` and `list-plus` files above, so the Lucide notice covers those two.

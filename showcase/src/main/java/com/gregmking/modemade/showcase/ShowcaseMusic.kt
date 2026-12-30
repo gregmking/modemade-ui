@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -59,7 +58,7 @@ internal fun MusicFixture(onExit: () -> Unit) = MusicFixture(onExit, nothing = f
 
 @Composable
 internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: MusicState = remember { MusicState() }) {
-    val field = rememberTextFieldState()
+    val search = rememberAppSearchState()
     BackHandler { state.back(onExit) }
     LaunchedEffect(state.current, state.playing) {
         while (state.playing) {
@@ -72,7 +71,7 @@ internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: M
         }
     }
     if (nothing) {
-        NothingMusicRenderer(state, field, onExit)
+        NothingMusicRenderer(state, search, onExit)
         return
     }
     if (state.player) {
@@ -97,16 +96,14 @@ internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: M
             selectedIndex = state.tab,
             onNavigate = state::navigate,
             header = {
-                if (route == null) AppSearchBar(
-                    field = field, hint = stringResource(R.string.music_search_hint),
-                    backLabel = stringResource(R.string.music_back), clearLabel = stringResource(R.string.music_clear),
-                    onSearch = { /* Result filtering is live; the native bar dismisses the keyboard. */ },
+                if (route == null) AppSearchField(
+                    search, stringResource(R.string.music_search_hint),
                     actions = {
                         FilledTonalIconButton(onClick = { state.open(MusicRoute.Settings) }, shapes = IconButtonDefaults.shapes()) {
                             AppSymbol(UiSymbol.Settings, stringResource(R.string.music_settings))
                         }
                     },
-                ) { close -> MusicSearchResults(state, field.text.toString(), close) }
+                )
                 else MusicDetailHeader(state, onBack = { state.back(onExit) })
             },
             accessory = { MusicMiniPlayer(state) },
@@ -126,6 +123,10 @@ internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: M
                 }
             }
         }
+        AppSearchPage(
+            search, stringResource(R.string.music_search_hint), stringResource(R.string.music_back), stringResource(R.string.music_clear),
+            onSearch = { /* Results filter as the query changes. */ },
+        ) { MusicSearchResults(state, search.field.text.toString(), search::close) }
     }
 }
 

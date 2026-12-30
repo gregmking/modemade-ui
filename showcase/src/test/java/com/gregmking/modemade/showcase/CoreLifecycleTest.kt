@@ -1,15 +1,6 @@
 package com.gregmking.modemade.showcase
 
 import android.app.Application
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performTextInput
-import com.gregmking.modemade.design.api.AppSearchBar
-import com.gregmking.modemade.design.api.AppText
-import com.gregmking.modemade.design.api.ConsumeSearchOpenRequest
-import kotlinx.coroutines.CompletableDeferred
 import android.view.WindowInsetsController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -115,77 +106,6 @@ open class CoreLifecycleTest {
                 assertTrue("Matched ink must contrast with row fill", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
             }
         }
-    }
-
-    @Test
-    fun resettingAcceptedSearchEventDoesNotCancelItsSuspendedExpansion() {
-        var request by mutableStateOf(0L)
-        var accepted by mutableStateOf(false)
-        var finished by mutableStateOf(false)
-        var openings = 0
-        val expansion = CompletableDeferred<Unit>()
-        rule.setContent {
-            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
-                ConsumeSearchOpenRequest(request) {
-                    openings++
-                    accepted = true
-                    expansion.await()
-                    finished = true
-                }
-                AppText("Accepted $accepted, finished $finished")
-            }
-        }
-        rule.onNodeWithText("Accepted false, finished false").assertIsDisplayed()
-        rule.runOnIdle { request = 1L }
-        rule.onNodeWithText("Accepted true, finished false").assertIsDisplayed()
-        rule.runOnIdle { request = 0L; assertTrue(!finished) }
-        rule.waitForIdle()
-        rule.runOnIdle { expansion.complete(Unit) }
-        rule.onNodeWithText("Accepted true, finished true").assertIsDisplayed()
-        rule.runOnIdle { request = 1L }
-        rule.runOnIdle { assertEquals(1, openings) }
-    }
-
-    @Test
-    fun programmaticSearchOpensOnceFocusesAndPreservesCallerQuery() {
-        var request by mutableStateOf(0L)
-        var title by mutableStateOf("Find media")
-        var mounted by mutableStateOf(true)
-        rule.setContent {
-            val holder = rememberSaveableStateHolder()
-            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
-                if (mounted) holder.SaveableStateProvider("search") {
-                    val field = rememberTextFieldState()
-                    AppSearchBar(field, title, "Close search", "Clear query", {}, openRequest = request) { close ->
-                        AppButton("Matches (${field.text})", close)
-                    }
-                }
-            }
-        }
-        rule.onNodeWithText("Matches ()").assertDoesNotExist()
-        rule.runOnIdle { request = 1L }
-        rule.onNodeWithText("Matches ()").assertIsDisplayed()
-        rule.runOnIdle { request = 0L }
-        rule.onNodeWithText("Matches ()").assertIsDisplayed()
-        rule.onNode(hasSetTextAction() and isFocused()).performTextInput("north")
-        rule.onNodeWithText("Matches (north)").assertIsDisplayed().performClick()
-        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
-        rule.runOnIdle { title = "Find again" }
-        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
-        // Recreate the search subtree from its saved Compose state registry.
-        rule.runOnIdle { mounted = false }
-        rule.waitForIdle()
-        rule.runOnIdle { mounted = true }
-        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
-        rule.runOnIdle { request = 0L }
-        rule.runOnIdle { request = 1L }
-        rule.onNodeWithText("Matches (north)").assertDoesNotExist()
-        rule.runOnIdle { request = 2L }
-        rule.onNodeWithText("Matches (north)").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Clear query").performClick()
-        rule.onNodeWithText("Matches ()").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Close search").performClick()
-        rule.onNodeWithText("Matches ()").assertDoesNotExist()
     }
 
     @Test

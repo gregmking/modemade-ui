@@ -41,7 +41,7 @@ enum class UiSymbol {
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
-    Copy, Key, Keyboard, Shield, Undo, Edit,
+    Copy, Key, Keyboard, Shield, Undo, Edit, Link,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
@@ -328,18 +328,13 @@ interface UiSkin {
     fun RowStack(content: UiSlot)
 
     @Composable
-    fun SearchBar(
-        field: TextFieldState,
-        hint: String,
-        backLabel: String,
-        clearLabel: String,
-        onSearch: () -> Unit,
-        modifier: Modifier,
-        actions: UiSlot?,
-        openRequest: Long = 0L,
-        resultCount: Int? = null,
-        results: @Composable (onClose: () -> Unit) -> Unit,
-    )
+    fun SearchField(state: AppSearchState, hint: String, modifier: Modifier, actions: UiSlot?)
+
+    @Composable
+    fun SearchPage(state: AppSearchState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit, resultCount: Int?, content: UiSlot)
+
+    @Composable
+    fun NoResults(title: String, detail: String, primary: LabeledAction, secondary: LabeledAction, modifier: Modifier)
 
     // What follows has a plain default built from the pieces above, so a new skin can leave it for later.
 

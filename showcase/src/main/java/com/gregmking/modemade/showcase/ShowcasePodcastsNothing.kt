@@ -4,7 +4,6 @@ package com.gregmking.modemade.showcase
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +36,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -63,8 +61,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -77,10 +73,8 @@ import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppMediaTile
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppScaffold
-import com.gregmking.modemade.design.api.AppSearchBar
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.SeekChapter
-import androidx.compose.runtime.mutableLongStateOf
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.AppSlider
 import com.gregmking.modemade.design.api.AppStatus
@@ -105,6 +99,8 @@ import com.gregmking.modemade.design.api.rememberUiHaptics
 import kotlinx.coroutines.launch
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import com.gregmking.modemade.design.api.AppSearchPage
+import com.gregmking.modemade.design.api.rememberAppSearchState
 
 /**
  * Independent Nothing-inspired composition of the same shared podcast fixture. Monochrome
@@ -114,7 +110,7 @@ import kotlin.math.roundToInt
 internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Unit) {
     val listStates = listOf(rememberLazyListState(), rememberLazyListState(), rememberLazyListState())
     val scope = rememberCoroutineScope()
-    val field = rememberTextFieldState()
+    val search = rememberAppSearchState()
     BackHandler { state.back(onExit) }
 
     if (state.playerOpen) {
@@ -132,9 +128,8 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
         val e = state.episode
         val show = podcastShows[e.show]
         val title = stringResource(e.title)
-        var openSearch by remember { mutableLongStateOf(0L) }
         AppScaffold(
-            search = if (state.page == null) LabeledAction(stringResource(R.string.podcast_search), { openSearch++ }) else null,
+            search = if (state.page == null) LabeledAction(stringResource(R.string.podcast_search), search::open) else null,
             title = tabs[state.tab].label,
             destinations = if (page?.kind == PodcastFixturePageKind.Settings) emptyList() else tabs,
             selectedIndex = state.tab,
@@ -165,15 +160,6 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
                     Box(Modifier.align(Alignment.End).padding(horizontal = 12.dp)) {
                         NothingPodcastIcon(UiSymbol.Settings, stringResource(R.string.podcast_settings), bare = true) { state.navigate(PodcastFixturePageKind.Settings) }
                     }
-                    AppSearchBar(
-                        field = field, hint = stringResource(R.string.podcast_search),
-                        backLabel = stringResource(R.string.podcast_back), clearLabel = stringResource(R.string.podcast_clear),
-                        onSearch = { state.lastSearch = field.text.toString() },
-                        modifier = Modifier.fillMaxWidth(),
-                        openRequest = openSearch,
-                    ) { close ->
-                        NothingPodcastSearch(state, field.text.toString(), close) { field.setTextAndPlaceCursorAtEnd(it) }
-                    }
                     Box(Modifier.fillMaxWidth().weight(1f)) {
                         when (state.tab) {
                             0 -> NothingPodcastNew(state, listStates[0])
@@ -193,6 +179,10 @@ internal fun NothingPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
             }
         }
     }
+    AppSearchPage(
+        search, stringResource(R.string.podcast_search), stringResource(R.string.podcast_back), stringResource(R.string.podcast_clear),
+        onSearch = { state.lastSearch = search.field.text.toString() },
+    ) { NothingPodcastSearch(state, search.field.text.toString(), search::close) { search.field.setTextAndPlaceCursorAtEnd(it) } }
     state.sheet?.let { NothingPodcastPanel(state, it) }
 }
 

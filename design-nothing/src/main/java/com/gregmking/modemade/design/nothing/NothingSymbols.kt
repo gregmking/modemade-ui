@@ -87,6 +87,7 @@ internal fun NothingSymbol(
         UiSymbol.Keyboard -> R.drawable.modemade_n_keyboard
         UiSymbol.Undo -> R.drawable.modemade_n_undo
         UiSymbol.Edit -> R.drawable.modemade_n_edit
+        UiSymbol.Link -> R.drawable.modemade_n_link
     }
     Image(
         painter = painterResource(resource),
