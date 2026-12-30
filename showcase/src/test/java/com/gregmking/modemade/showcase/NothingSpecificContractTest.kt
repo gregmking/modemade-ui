@@ -1,7 +1,5 @@
 package com.gregmking.modemade.showcase
 
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.gregmking.modemade.design.api.PlaybackTimeRow
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +39,6 @@ import com.gregmking.modemade.design.api.NavDestination
 import com.gregmking.modemade.design.api.NavigationLayout
 import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.AppButton
-import com.gregmking.modemade.design.api.AppSearchBar
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import com.gregmking.modemade.design.api.ButtonKind
@@ -61,6 +57,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.gregmking.modemade.design.api.AppSearchField
+import com.gregmking.modemade.design.api.AppSearchPage
+import com.gregmking.modemade.design.api.rememberAppSearchState
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36],application=Application::class,qualifiers="w411dp-h914dp-420dpi")
@@ -204,13 +203,10 @@ class NothingSpecificContractTest {
     @Test fun searchOpensFromTheDockThenOneButtonClearsAndCloses() {
         rule.setContent {
             ModemadeTheme(NothingSkin,ThemeMode.Light) {
-                val field=rememberTextFieldState()
-                var open by remember { mutableLongStateOf(0L) }
-                AppScaffold("",listOf(NavDestination("Albums",{})),0,{},search=LabeledAction("Find media",{open++}),header={
-                    AppSearchBar(field,"Find media","Close search","Clear query",{},openRequest=open) { close ->
-                        AppButton("Matches (${field.text})",close)
-                    }
-                }) {}
+                val search=rememberAppSearchState()
+                AppScaffold("",listOf(NavDestination("Albums",{})),0,{},search=LabeledAction("Find media",search::open),
+                    header={AppSearchField(search,"Find media")}) {}
+                AppSearchPage(search,"Find media","Close search","Clear query",{}) { AppButton("Matches (${search.field.text})",search::close) }
             }
         }
         rule.onNodeWithContentDescription("Find media").performClick()

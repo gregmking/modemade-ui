@@ -19,27 +19,14 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.gregmking.modemade.design.api.*
 
 @Composable
@@ -167,46 +154,5 @@ private fun NothingNavItem(d:NavDestination,selected:Boolean,onClick:()->Unit,mo
         }
         // Keep the full semantic label when the scaled caption exceeds the tab width.
         NothingText(d.label,role=TextRole.Caption,maxLines=1,align=TextAlign.Center)
-    }
-}
-/**
- * Search lives in the dock, so there is no field on the page. Opened, the page is what was found,
- * headed by what was typed, and the field stays under the thumb.
- */
-@Composable
-internal fun NothingSearchBar(field:TextFieldState,hint:String,backLabel:String,clearLabel:String,onSearch:()->Unit,
-    openRequest:Long,resultCount:Int?,results:@Composable (()->Unit)->Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    ConsumeSearchOpenRequest(openRequest) { expanded = true }
-    val c=Modemade.tokens.colors
-    if(expanded) {
-        Dialog(onDismissRequest={expanded=false},properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
-            val keyboard=LocalSoftwareKeyboardController.current
-            val requester=remember { FocusRequester() }
-            val close={keyboard?.hide();expanded=false;Unit}
-            Column(Modifier.fillMaxSize().background(c.page).safeDrawingPadding()) {
-                val typed=field.text.toString().trim()
-                AppStyledText(typed.ifBlank{hint},Modemade.tokens.typography.hero,
-                    Modifier.padding(horizontal=20.dp).padding(top=12.dp,bottom=4.dp).then(if(typed.isEmpty())Modifier.clearAndSetSemantics{} else Modifier.semantics{heading()}),
-                    color=if(typed.isEmpty())c.secondaryText else c.onPage,maxLines=1)
-                Box(Modifier.weight(1f).fillMaxWidth()){results(close)}
-                Row(Modifier.padding(horizontal=16.dp,vertical=8.dp).fillMaxWidth().heightIn(min=60.dp).clip(RoundedCornerShape(30.dp)).background(c.surface)
-                    .border(1.dp,c.onSurface.copy(alpha=.07f),RoundedCornerShape(30.dp)).padding(start=20.dp,end=6.dp),
-                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    NothingSymbol(UiSymbol.Search,modifier=Modifier.size(22.dp),tint=c.onSurface)
-                    BasicTextField(state=field, modifier=Modifier.weight(1f).focusRequester(requester).semantics{contentDescription=hint},
-                        textStyle=Modemade.tokens.typography.body.copy(color=c.onSurface,fontSize=17.sp),cursorBrush=SolidColor(c.now),
-                        lineLimits=TextFieldLineLimits.SingleLine,keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
-                        onKeyboardAction={keyboard?.hide();onSearch()},
-                        decorator={inner->
-                            Box { if(field.text.isEmpty())NothingText(hint,tone=TextTone.Secondary,maxLines=1);inner() }
-                        })
-                    if(typed.isNotEmpty())resultCount?.let{NothingText(it.toString(),role=TextRole.Numeric,tone=TextTone.Secondary)}
-                    // One button: first it empties the field, then it leaves. Back always leaves.
-                    NothingAction(if(field.text.isNotEmpty())LabeledAction(clearLabel,{field.clearText()}) else LabeledAction(backLabel,close),UiSymbol.Close,filled=true)
-                }
-            }
-            LaunchedEffect(Unit){requester.requestFocus();keyboard?.show()}
-        }
     }
 }

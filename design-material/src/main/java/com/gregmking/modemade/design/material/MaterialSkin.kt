@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import com.gregmking.modemade.design.api.ArtworkShape
+import com.gregmking.modemade.design.api.AppSearchState
 import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.Choice
 import com.gregmking.modemade.design.api.UiSymbol
@@ -469,7 +470,13 @@ object MaterialSkin : UiSkin {
     override fun RowStack(content: UiSlot) = MaterialRowStack(content)
 
     @Composable
-    override fun SearchBar(field: TextFieldState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit,
-        modifier: Modifier, actions: UiSlot?, openRequest: Long, resultCount: Int?, results: @Composable (onClose: () -> Unit) -> Unit) =
-        MaterialSearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, results)
+    override fun SearchField(state: AppSearchState, hint: String, modifier: Modifier, actions: UiSlot?) = MaterialSearchField(state, hint, modifier, actions)
+
+    @Composable
+    override fun SearchPage(state: AppSearchState, hint: String, backLabel: String, clearLabel: String, onSearch: () -> Unit, resultCount: Int?, content: UiSlot) =
+        MaterialSearchPage(state, hint, backLabel, clearLabel, onSearch, content)
+
+    @Composable
+    override fun NoResults(title: String, detail: String, primary: LabeledAction, secondary: LabeledAction, modifier: Modifier) =
+        MaterialNoResults(title, detail, primary, secondary, modifier)
 }

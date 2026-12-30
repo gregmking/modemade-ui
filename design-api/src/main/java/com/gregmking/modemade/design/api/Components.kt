@@ -253,22 +253,6 @@ fun AppListGroup(
 @Composable
 fun AppRowStack(content: UiSlot) = Modemade.skin.RowStack(content)
 
-/** Caller owns text field and search results. Skin owns search input and expanded presentation; result slot receives a close callback. No network or routing. */
-@Composable
-fun AppSearchBar(
-    field: TextFieldState,
-    hint: String,
-    backLabel: String,
-    clearLabel: String,
-    onSearch: () -> Unit,
-    modifier: Modifier = Modifier,
-    actions: UiSlot? = null,
-    openRequest: Long = 0L,
-    /** How many results there are, or null while looking. */
-    resultCount: Int? = null,
-    results: @Composable (onClose: () -> Unit) -> Unit,
-) = Modemade.skin.SearchBar(field, hint, backLabel, clearLabel, onSearch, modifier, actions, openRequest, resultCount, results)
-
 /** Only the switch: pass a null [onCheckedChange] when the row around it toggles, so it isn't a second target. */
 @Composable
 fun AppSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) =

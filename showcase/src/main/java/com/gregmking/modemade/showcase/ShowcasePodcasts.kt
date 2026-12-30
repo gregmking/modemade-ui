@@ -8,7 +8,6 @@ package com.gregmking.modemade.showcase
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -41,7 +40,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
@@ -66,10 +64,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,12 +72,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalResources
@@ -105,10 +96,10 @@ import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppChoice
 import com.gregmking.modemade.design.api.AppListGroup
 import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.LocalDockPadding
 import com.gregmking.modemade.design.api.AppMediaTile
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppScaffold
-import com.gregmking.modemade.design.api.AppSearchBar
 import com.gregmking.modemade.design.api.SeekChapter
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.AppSlider
@@ -126,8 +117,9 @@ import com.gregmking.modemade.design.api.UiSymbol
 import kotlinx.coroutines.launch
 import kotlin.math.floor
 import kotlin.math.roundToInt
-import java.util.Locale
-import java.text.DecimalFormat
+import com.gregmking.modemade.design.api.AppSearchField
+import com.gregmking.modemade.design.api.AppSearchPage
+import com.gregmking.modemade.design.api.rememberAppSearchState
 
 /*
  * Material-specific fixture screens, not a podcast implementation. All art is original
@@ -150,7 +142,7 @@ private fun MaterialPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
     val historyList = rememberLazyListState()
     val tabLists = listOf(newList, showsList, historyList)
     val scope = rememberCoroutineScope()
-    val field = rememberTextFieldState()
+    val search = rememberAppSearchState()
     BackHandler { state.back(onExit) }
 
     if (state.playerOpen) {
@@ -198,23 +190,14 @@ private fun MaterialPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
         ) {
             Column(Modifier.fillMaxSize()) {
                 if (page == null) {
-                    AppSearchBar(
-                        field = field,
-                        hint = stringResource(R.string.podcast_search),
-                        backLabel = stringResource(R.string.podcast_back),
-                        clearLabel = stringResource(R.string.podcast_clear),
-                        onSearch = { state.lastSearch = field.text.toString() },
-                        modifier = Modifier.fillMaxWidth(),
+                    AppSearchField(
+                        search, stringResource(R.string.podcast_search), Modifier.fillMaxWidth(),
                         actions = {
                             PodcastIconButton(UiSymbol.Settings, stringResource(R.string.podcast_settings)) {
                                 state.navigate(PodcastFixturePageKind.Settings)
                             }
                         },
-                    ) { close ->
-                        PodcastSearchResults(state, field.text.toString(), close) {
-                            field.setTextAndPlaceCursorAtEnd(it)
-                        }
-                    }
+                    )
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (state.tab) {
                             0 -> PodcastNew(state, newList)
@@ -236,6 +219,10 @@ private fun MaterialPodcastsFixture(state: PodcastFixtureState, onExit: () -> Un
             }
         }
     }
+    AppSearchPage(
+        search, stringResource(R.string.podcast_search), stringResource(R.string.podcast_back), stringResource(R.string.podcast_clear),
+        onSearch = { state.lastSearch = search.field.text.toString() },
+    ) { PodcastSearchResults(state, search.field.text.toString(), search::close) { search.field.setTextAndPlaceCursorAtEnd(it) } }
     state.sheet?.let { PodcastSheet(state, it) }
 }
 
@@ -696,7 +683,7 @@ private fun PodcastSearchResults(state: PodcastFixtureState, query: String, onCl
     val episodes = podcastEpisodes.indices.filter {
         query.isNotBlank() && resources.getString(podcastEpisodes[it].title).contains(query, ignoreCase = true)
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp + LocalDockPadding.current)) {
         if (query.isBlank() && state.lastSearch.isNotBlank()) {
             item { TextButton(onClick = { onQuery(state.lastSearch) }) { Text(state.lastSearch) } }
         }

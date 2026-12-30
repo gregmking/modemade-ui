@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -77,17 +78,24 @@ fun NothingListHead(count: String?, line: String?, menuLabel: String? = null, ma
 
 /** Something to do with the whole page, as a card of its own. */
 @Composable
-fun NothingActionCard(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: UiSlot) {
+fun NothingActionCard(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: UiSlot) =
+    NothingLinkRow(label, onClick, modifier, enabled, RoundedCornerShape(Modemade.tokens.shapes.groupOuter), end = icon)
+
+/** One line that leads somewhere, in a group or as a card. */
+@Composable
+fun NothingLinkRow(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: Shape,
+    leading: UiSlot? = null, end: UiSlot = { AppSymbol(UiSymbol.ChevronRight, modifier = Modifier.size(20.dp), tint = Modemade.tokens.colors.secondaryText) }) {
     val tokens = Modemade.tokens
     val ink = if (enabled) tokens.colors.onSurface else tokens.colors.secondaryText
     CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides tokens.colors.row) {
         Row(
-            modifier.fillMaxWidth().clip(RoundedCornerShape(tokens.shapes.groupOuter)).background(tokens.colors.row)
+            modifier.fillMaxWidth().clip(shape).background(tokens.colors.row)
                 .clickable(enabled, role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = tokens.spacing.rowInset, vertical = 12.dp),
             Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
         ) {
+            leading?.invoke()
             NothingText(label, Modifier.weight(1f), TextRole.RowTitle)
-            icon()
+            end()
         }
     }
 }
