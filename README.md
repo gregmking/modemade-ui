@@ -2,7 +2,7 @@
 
 **The shared look of the Modemade apps, written in Kotlin and Jetpack Compose.**
 
-[Modemade Music](https://github.com/gregmking/modemade-music), [Podcasts](https://github.com/gregmking/modemade-podcasts) and [Voice](https://github.com/gregmking/modemade-voice) are built from the same parts. Each app comes in two looks: one follows Google's Material 3 Expressive design, and the other is made for Nothing phones. An app is written once and picks its look when it is built.
+[Modemade Music](https://github.com/gregmking/modemade-music), [Podcasts](https://github.com/gregmking/modemade-podcasts), [Voice](https://github.com/gregmking/modemade-voice) and [Search](https://github.com/gregmking/modemade-search) are built from the same parts. Each app comes in two looks: one follows Google's Material 3 Expressive design, and the other is made for Nothing phones. An app is written once and picks its look when it is built.
 
 [![Latest release](https://img.shields.io/github/v/release/gregmking/modemade-ui?style=flat-square&label=release&color=3DDC84)](https://github.com/gregmking/modemade-ui/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-222222?style=flat-square)](LICENSE) [![Build status](https://github.com/gregmking/modemade-ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gregmking/modemade-ui/actions/workflows/ci.yml)
 
