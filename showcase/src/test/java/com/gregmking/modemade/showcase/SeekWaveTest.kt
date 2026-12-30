@@ -50,20 +50,10 @@ class SeekWaveTest {
 
     @Test
     fun everyWaveIsAsTallAsTheNext() {
-        rule.mainClock.autoAdvance = false
-        val levels = song()
-        var accent = Color.Unspecified
-        rule.setContent {
-            ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) {
-                accent = Modemade.tokens.colors.accent
-                Box(Modifier.background(Color.Black)) {
-                    AppSeekBar({ 0.8f }, "Seek", {}, playing = true, levels = levels)
-                }
-            }
-        }
+        show(0.8f)
         rule.mainClock.advanceTimeBy(1_000L)
         val drawn = picture()
-        val tops = tops(drawn, accent.toArgb())
+        val tops = tops(drawn)
         // The highest point of each wave, away from both ends, where the line settles.
         val from = drawn.width / 10
         val to = drawn.width * 7 / 10
@@ -72,9 +62,37 @@ class SeekWaveTest {
         assertTrue("$crests", crests.max() - crests.min() <= 1)
     }
 
+    @Test
+    fun theFirstMomentsStayOnTheTrack() {
+        show(0.04f)
+        // The played piece is still a dot. Over a whole turn of the wave it hardly leaves the middle.
+        val tops = List(12) {
+            rule.mainClock.advanceTimeBy(100L)
+            tops(picture()).take(DOT_ENDS_AT).min()
+        }
+        assertTrue("$tops", tops.max() < 100)
+        assertTrue("$tops", tops.max() - tops.min() <= 4)
+    }
+
+    private var accent = Color.Unspecified
+
+    private fun show(position: Float) {
+        rule.mainClock.autoAdvance = false
+        val levels = song()
+        rule.setContent {
+            ModemadeTheme(MaterialSkin, ThemeMode.Dark, dynamicColor = false) {
+                accent = Modemade.tokens.colors.accent
+                Box(Modifier.background(Color.Black)) { AppSeekBar({ position }, "Seek", {}, playing = true, levels = levels) }
+            }
+        }
+    }
+
     private fun picture() = rule.onNodeWithContentDescription("Seek").captureToImage().asAndroidBitmap()
 
-    private fun tops(image: Bitmap, color: Int) = List(image.width) { x -> (0 until image.height).firstOrNull { image.getPixel(x, it) == color } ?: image.height }
+    private fun tops(image: Bitmap) = List(image.width) { x -> (0 until image.height).firstOrNull { image.getPixel(x, it) == accent.toArgb() } ?: image.height }
 
-    private companion object { const val DURATION = 264_000L }
+    private companion object {
+        const val DURATION = 264_000L
+        const val DOT_ENDS_AT = 35 // pixels
+    }
 }
