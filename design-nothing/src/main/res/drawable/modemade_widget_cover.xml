@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under a square cover, which it gives its corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/modemade_widget_skip_bg" />
+    <corners android:radius="12dp" />
+</shape>

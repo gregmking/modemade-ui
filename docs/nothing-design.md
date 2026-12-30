@@ -11,6 +11,10 @@
 - Asking over another app keeps the field at the bottom of the screen and puts what there is to read in a panel over it. The panel is solid: one window can't frost the app behind only a part of itself. Words are there or they aren't; sources are numbers. An answer starting, or a problem, is two quick clicks.
 - In the Showcase, Music and Podcasts retain common fictional state and actions while independent Nothing compositions adapt their browsing, detail, player and supporting flows. Expanded layouts, fonts and controls should work without relying on Material widgets.
 
+## Widgets
+
+Solid cards, light in the light theme and dark in the dark one, as Nothing's own are; a widget can't frost what is behind it. A cover is a record with a ring of dots for how far along it is, and red marks only now. The largest figure is in dots (`modemade_dots.ttf`, drawn by `scripts/make_dots_font.py`). Titles are in the serif where there is room for it. A microphone that is on makes the whole button red.
+
 ## Loading
 
 Everything that loads is drawn in dots: a record for music, a microphone for shows. A band of light crosses it while there is no telling how long; what can be measured lights it dot by dot. In a row or button three dots go round a square of nine, and a download is a line of dots. Never red, which is kept for the place in time. This is our reading of the look: Nothing publishes no guidance on loading.

@@ -24,11 +24,14 @@ import androidx.compose.ui.unit.dp
 
 /*
  * Home screen widgets are drawn by the launcher, which takes pictures and not Compose. These are the
- * two pictures a skin makes for one. They're made off the main thread, so nothing here may read state.
+ * pictures a skin makes for one. They're made off the main thread, so nothing here may read state.
  */
 
-/** Where a cover sits in a widget: as the whole of it, for a song or an episode, or at the start of a row. */
-enum class WidgetCover { Song, Episode, Row }
+/**
+ * Where a cover sits in a widget: as the whole of it, for a song or an episode, at the start of a row, in a
+ * list of episodes, or as one of three side by side.
+ */
+enum class WidgetCover { Song, Episode, Row, Listed, First, Second, Third }
 
 /** [played] and [rest] of the progress, and [now], the place between them. */
 class WidgetInk(val played: Color, val rest: Color, val now: Color)
@@ -46,8 +49,8 @@ fun widgetPicture(width: Int, height: Int, density: Float, draw: DrawScope.() ->
     return bitmap
 }
 
-/** [source] cropped to a square of [size] pixels and cut to [outline]. */
-fun cutWidgetCover(source: Bitmap, size: Int, density: Float, outline: DrawScope.() -> Path): Bitmap = widgetPicture(size, size, density) {
+/** [source] cropped to a square and cut to [outline], in a picture of [size] pixels with [margin] left around it. */
+fun cutWidgetCover(source: Bitmap, size: Int, density: Float, margin: Int = 0, outline: DrawScope.() -> Path): Bitmap = widgetPicture(size, size, density) {
     // A clip has no soft edge here, so the outline is painted first and the picture laid only where it is.
     val side = minOf(source.width, source.height)
     val whole = Rect(Offset.Zero, this.size)
@@ -55,7 +58,7 @@ fun cutWidgetCover(source: Bitmap, size: Int, density: Float, outline: DrawScope
         saveLayer(whole, Paint())
         drawPath(outline(), Paint().apply { isAntiAlias = true })
         drawImageRect(source.asImageBitmap(), IntOffset((source.width - side) / 2, (source.height - side) / 2), IntSize(side, side),
-            IntOffset.Zero, IntSize(size, size), Paint().apply { filterQuality = FilterQuality.High; blendMode = BlendMode.SrcIn })
+            IntOffset(margin, margin), IntSize(size - 2 * margin, size - 2 * margin), Paint().apply { filterQuality = FilterQuality.High; blendMode = BlendMode.SrcIn })
         restore()
     }
 }

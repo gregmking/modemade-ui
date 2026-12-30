@@ -12,4 +12,14 @@
     <color name="modemade_now">#FF5257</color>
     <color name="modemade_selected">#F8F8F8</color>
     <color name="modemade_on_selected">#000000</color>
+    <!-- Widgets are solid cards, as Nothing's own are. Red is only for now. -->
+    <color name="modemade_widget_bg">#1B1B1D</color>
+    <color name="modemade_widget_title">#F8F8F8</color>
+    <color name="modemade_widget_subtitle">#B4B4B4</color>
+    <color name="modemade_widget_play_bg">#F8F8F8</color>
+    <color name="modemade_widget_play_fg">#171717</color>
+    <color name="modemade_widget_skip_bg">#333336</color>
+    <color name="modemade_widget_icon">#F8F8F8</color>
+    <color name="modemade_widget_rest">#707074</color>
+    <color name="modemade_widget_accent">#FF5257</color>
 </resources>
