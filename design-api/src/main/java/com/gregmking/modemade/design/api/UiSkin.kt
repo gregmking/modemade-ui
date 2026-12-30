@@ -14,6 +14,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 
@@ -32,6 +33,10 @@ data class GroupPosition(val index: Int, val count: Int) {
     init { require(count > 0 && index in 0 until count) }
     companion object { val Single = GroupPosition(0, 1) }
 }
+
+/** For a skin: how many lines a row's words may take. In large text a setting is read whole. What has a cover is known by that. */
+@Composable
+fun rowLines(hasCover: Boolean): Int = if (!hasCover && LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2
 
 /** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
 enum class UiSymbol {

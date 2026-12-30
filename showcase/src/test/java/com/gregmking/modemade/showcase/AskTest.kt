@@ -173,6 +173,25 @@ open class AskTest {
         assertEquals(1, stopped)
     }
 
+    @Test fun aPanelThatIsBuiltAgainIsAtTheSameEnd() {
+        val scroll = androidx.compose.foundation.ScrollState(0)
+        var built by mutableStateOf(1)
+        rule.setContent {
+            androidx.compose.runtime.key(built) {
+                ModemadeTheme(skin, ThemeMode.Light, false) {
+                    AppAskOverlay(state, words, {}, {}, {}, {}, scroll = scroll, sheet = { AppText("Because. ".repeat(600)) })
+                }
+            }
+        }
+        rule.runOnIdle { scroll.dispatchRawDelta(Float.MAX_VALUE) }
+        rule.waitForIdle()
+        val end = scroll.value
+        assertEquals(scroll.maxValue, end)
+        built++
+        rule.waitForIdle()
+        assertEquals(end, scroll.value)
+    }
+
     @Test fun theNextOverlayOwesNothingToTheLast() {
         ask()
         rule.runOnIdle { state.close() }

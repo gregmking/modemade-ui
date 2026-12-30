@@ -146,9 +146,10 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
                     }
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                    val lines=rowLines(artwork!=null)
                     overline?.let{NothingText(it,role=TextRole.Caption,tone=TextTone.Secondary)}
-                    NothingText(title,role=if(artwork!=null)TextRole.Body else TextRole.RowTitle,tone=if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=2,matchRanges=titleMatchRanges,highlightAccent=enabled)
-                    subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=2,matchRanges=subtitleMatchRanges,highlightAccent=enabled)}
+                    NothingText(title,role=if(artwork!=null)TextRole.Body else TextRole.RowTitle,tone=if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=lines,matchRanges=titleMatchRanges,highlightAccent=enabled)
+                    subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=lines,matchRanges=subtitleMatchRanges,highlightAccent=enabled)}
                     supportingContent?.invoke()
                 }
                 if(liked)NothingSymbol(UiSymbol.LikeFilled,modifier=Modifier.size(18.dp),tint=c.secondaryText)

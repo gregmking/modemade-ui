@@ -1,5 +1,8 @@
 package com.gregmking.modemade.design.api
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +16,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,6 +45,23 @@ fun AppPage(
     content: @Composable ColumnScope.() -> Unit,
 ) = Modemade.skin.Page(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
 
+/**
+ * Around what scrolls on a page. Android only keeps the line being typed above the keyboard. This keeps the rest of the
+ * field and the note under it there too. For skins with a page of their own.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun FieldsInView(content: @Composable () -> Unit) {
+    val under = with(LocalDensity.current) { 88.dp.toPx() }
+    val spec = remember(under) {
+        object : BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+                super.calculateScrollDistance(offset, size + under.coerceAtMost((containerSize - size).coerceAtLeast(0f)), containerSize)
+        }
+    }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
+}
+
 @Composable
 internal fun DefaultPage(
     title: String, backLabel: String, onBack: (() -> Unit)?, modifier: Modifier, foot: (@Composable ColumnScope.() -> Unit)?,
@@ -49,7 +71,7 @@ internal fun DefaultPage(
     val tight = LocalDensity.current.fontScale >= 1.5f || LocalConfiguration.current.screenHeightDp < 480
     Box(Modifier.fillMaxSize().imePadding(), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxSize()) {
-            Column(
+            FieldsInView { Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = spacing.page, vertical = spacing.normal),
                 Arrangement.spacedBy(16.dp),
             ) {
@@ -61,7 +83,7 @@ internal fun DefaultPage(
                 AppStyledText(title, titleStyle, Modifier.padding(horizontal = spacing.textInset).padding(top = if (onBack == null) 4.dp else 0.dp).semantics { heading() })
                 content()
                 if (foot != null && tight) Column(verticalArrangement = Arrangement.spacedBy(spacing.compact), content = foot)
-            }
+            } }
             if (foot != null && !tight) Column(
                 Modifier.fillMaxWidth().padding(horizontal = spacing.page).padding(top = spacing.compact, bottom = spacing.normal),
                 Arrangement.spacedBy(spacing.compact), content = foot,
