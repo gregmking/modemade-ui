@@ -105,15 +105,15 @@ fun <T : Any> AppLoadable(
 
 enum class LoadingStage { Quiet, Shown, Done }
 
-/** Where a wait is: not worth mentioning yet, shown, or over. What is [ready] at first is over from the start. */
+/** Where a wait is: not worth mentioning yet, shown, or over. What is [ready] at first is over from the start, and a new wait only counts once it isn't short. */
 @Composable
 fun rememberLoadingStage(ready: Boolean): LoadingStage {
     val latest by rememberUpdatedState(ready)
     var stage by remember { mutableStateOf(if (ready) LoadingStage.Done else LoadingStage.Quiet) }
     LaunchedEffect(Unit) {
         while (true) {
+            // What was there stays through a short wait too.
             snapshotFlow { latest }.first { !it }
-            stage = LoadingStage.Quiet
             val quick = withTimeoutOrNull(LOADING_WAIT_MS) { snapshotFlow { latest }.first { it } } != null
             if (!quick) {
                 stage = LoadingStage.Shown

@@ -91,6 +91,18 @@ open class LoadingTest {
         rule.onNodeWithText("Songs").assertExists()
     }
 
+    @Test fun whatWasThereStaysThroughAShortWait() {
+        var value by mutableStateOf<String?>("Songs")
+        show { Page(value) }
+        change { value = null }
+        after(200)
+        rule.onNodeWithText("Songs").assertExists()
+        change { value = "Albums" }
+        after(600)
+        rule.onNodeWithText("Albums").assertExists()
+        rule.onNodeWithText("Loading").assertDoesNotExist()
+    }
+
     @Test fun aPageStandsInTheMiddleOfWhatCanBeSeen() {
         show {
             CompositionLocalProvider(LocalPageTop provides 100.dp, LocalDockPadding provides 200.dp) {
