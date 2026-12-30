@@ -35,7 +35,7 @@ internal fun nothingWidgetCover(source: Bitmap, size: Int, place: WidgetCover, d
 /** The record's edge: a dot for every 48th of the audio, from the top, and a larger red one for now. */
 internal fun nothingWidgetRing(size: Int, density: Float, fraction: Float, ink: WidgetInk): Bitmap = widgetPicture(size, size, density) {
     val dots = 48
-    val now = if (fraction < 0f) -1 else (fraction.coerceAtMost(1f) * dots).roundToInt() % dots
+    val now = if (fraction < 0f) -1 else (fraction.coerceAtMost(1f) * dots).roundToInt().coerceAtMost(dots - 1)
     val dot = 2.dp.toPx()
     val reach = this.size.width / 2 - dot - 1.5.dp.toPx()
     for (i in 0 until dots) {
@@ -46,8 +46,8 @@ internal fun nothingWidgetRing(size: Int, density: Float, fraction: Float, ink: 
 }
 
 /**
- * The player's strip of dots: as tall as the sound where that's known, else one dot high, and two where a chapter
- * starts. Where there's only room for a line, it's a line of dots. Either way, now is red.
+ * The player's strip of dots: as tall as the sound where that's known, else one dot high, and at least two where a
+ * chapter starts. Where there's only room for a line, it's a line of dots. Either way, now is red.
  */
 internal fun nothingWidgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)?, marks: List<Float>): Bitmap =
     widgetPicture(width, height, density) {
@@ -70,11 +70,11 @@ internal fun nothingWidgetProgress(width: Int, height: Int, density: Float, frac
         val now = (here * (columns - 1)).roundToInt()
         val starts = marks.mapTo(HashSet()) { (it.coerceIn(0f, 1f) * (columns - 1)).roundToInt() }
         for (column in 0 until columns) {
+            val least = if (column in starts) 2 else 1
             val lit = when {
                 column == now -> rows
-                column in starts -> 2
-                column > now || level == null -> 1
-                else -> ((level(column / (columns - 1f)) ?: 0f) * rows).roundToInt().coerceAtLeast(1)
+                column > now || level == null -> least
+                else -> ((level(column / (columns - 1f)) ?: 0f) * rows).roundToInt().coerceAtLeast(least)
             }
             val color = if (column == now) ink.now else if (column < now) ink.played else ink.rest
             repeat(lit) { drawCircle(color, radius, Offset(radius + column * step, size.height - pitch / 2 - it * pitch)) }

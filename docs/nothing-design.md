@@ -13,7 +13,7 @@
 
 ## Widgets
 
-Solid cards, light in the light theme and dark in the dark one, as Nothing's own are; a widget can't frost what is behind it. A cover is a record with a ring of dots for how far along it is, and red marks only now. The largest figure is in dots (`modemade_dots.ttf`, drawn by `scripts/make_dots_font.py`). Titles are in the serif where there is room for it. A microphone that is on makes the whole button red.
+Solid cards, light in the light theme and dark in the dark one, as Nothing's own are; a widget can't frost what is behind it. A cover is a record with a ring of dots for how far along it is, and red on it marks only now. The largest figure is in dots (`modemade_dots.ttf`, drawn by `scripts/make_dots_font.py`). Titles are in the serif where there is room for it. The one other red is a microphone that is on, which makes the whole button red.
 
 ## Loading
 

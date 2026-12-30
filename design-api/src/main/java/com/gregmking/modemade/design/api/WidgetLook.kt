@@ -23,7 +23,6 @@ private const val ROW_DP = 80
 
 /** Android refuses a widget whose pictures take more than one and a half screens, over all its sizes together. */
 private const val LARGE_PX = 720
-private const val SMALLEST_PX = 480
 
 /** The covers last shown in one app's widget, ready to draw again. Not for the main thread. */
 class WidgetLooks(private val skin: UiSkin, private val place: WidgetCover) {
@@ -37,14 +36,14 @@ class WidgetLooks(private val skin: UiSkin, private val place: WidgetCover) {
     }
 }
 
-/** The picture in [file], about as large as a widget can show it. Null when it can't be read. */
-fun widgetCoverFile(file: File): Bitmap? {
+/** The picture in [file], no smaller than [least] pixels where it was that large, and not much larger. Null when it can't be read. */
+fun widgetCoverFile(file: File, least: Int = LARGE_PX): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(file.path, bounds)
     val shortest = minOf(bounds.outWidth, bounds.outHeight)
     if (shortest <= 0) return null
     var sample = 1
-    while (shortest / (sample * 2) >= SMALLEST_PX) sample *= 2
+    while (shortest / (sample * 2) >= least) sample *= 2
     return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
 }
 
