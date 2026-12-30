@@ -123,7 +123,7 @@ object MaterialSkin : UiSkin {
     override fun widgetPalette(cover: Bitmap, dark: Boolean) = materialWidgetPalette(cover, dark)
     override fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float, rtl: Boolean) = materialWidgetCover(source, size, place, density)
     override fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)?) =
-        materialWidgetProgress(width, height, density, fraction, ink, level)
+        materialWidgetProgress(width, height, density, fraction, ink)
     override fun endLaunch(splash: SplashScreenView, landing: RectF?) = landLaunchMark(splash, landing)
     override fun portraitShape(index: Int): Shape = PortraitShapes[index.mod(PortraitShapes.size)]
 
@@ -381,7 +381,7 @@ object MaterialSkin : UiSkin {
         enabled: Boolean, positionLabel: ((Float) -> String?)?, marks: List<Float>, highlights: List<SeekRange>,
         interactionKey: Any?, onPreviewChange: ((Float?) -> Unit)?, playing: Boolean, onTouchChange: ((Boolean) -> Unit)?,
         levels: SoundLevels?, chapters: List<SeekChapter>) {
-        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters)
+        MaterialSeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, chapters)
     }
 
     @Composable
