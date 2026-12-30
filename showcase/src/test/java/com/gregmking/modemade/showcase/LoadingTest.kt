@@ -56,6 +56,9 @@ open class LoadingTest {
 
     private fun after(ms: Long) { rule.mainClock.advanceTimeBy(ms); rule.waitForIdle() }
 
+    /** With the clock standing still, a change is only heard of once the main thread has had its turn. */
+    private fun change(what: () -> Unit) { rule.runOnIdle(what); rule.waitForIdle() }
+
     @Composable private fun Page(value: String?) = AppLoadable(value, loading = { AppLoadingPage("Loading") }) { AppText(it) }
 
     @Test fun aShortWaitShowsNothing() {
@@ -63,7 +66,7 @@ open class LoadingTest {
         show { Page(value) }
         after(200)
         rule.onNodeWithText("Loading").assertDoesNotExist()
-        rule.runOnIdle { value = "Songs" }
+        change { value = "Songs" }
         after(600)
         rule.onNodeWithText("Songs").assertExists()
         rule.onNodeWithText("Loading").assertDoesNotExist()
@@ -74,7 +77,7 @@ open class LoadingTest {
         show { Page(value) }
         after(400)
         rule.onNodeWithText("Loading").assertExists()
-        rule.runOnIdle { value = "Songs" }
+        change { value = "Songs" }
         after(200)
         rule.onNodeWithText("Loading").assertExists()
         rule.onNodeWithText("Songs").assertDoesNotExist()
