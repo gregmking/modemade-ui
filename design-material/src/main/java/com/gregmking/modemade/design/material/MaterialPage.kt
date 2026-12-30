@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.FieldsInView
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
@@ -61,7 +62,7 @@ internal fun MaterialPage(title: String, backLabel: String, onBack: (() -> Unit)
                     back()
                     Box(Modifier.weight(1f).padding(horizontal = 12.dp)) { aside?.invoke() }
                 }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(if (scroll == null && !step) Modifier.windowInsetsPadding(top) else Modifier)
+                FieldsInView { Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(if (scroll == null && !step) Modifier.windowInsetsPadding(top) else Modifier)
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp).then(if (foot == null || tight) Modifier.navigationBarsPadding() else Modifier),
                     Arrangement.spacedBy(16.dp)) {
                     above?.invoke()
@@ -73,7 +74,7 @@ internal fun MaterialPage(title: String, backLabel: String, onBack: (() -> Unit)
                     }
                     content()
                     if (foot != null && tight) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = foot)
-                }
+                } }
                 if (foot != null && !tight) Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp).navigationBarsPadding(),
                     Arrangement.spacedBy(8.dp), content = foot)
             }
