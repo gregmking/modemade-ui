@@ -7,6 +7,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Icon
 import android.util.LruCache
+import android.util.TypedValue
+import android.view.ViewGroup
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import androidx.compose.ui.graphics.Color
@@ -60,6 +62,18 @@ private fun Bitmap.squared(): Bitmap {
     val side = minOf(width, height)
     val square = if (width == height) this else Bitmap.createBitmap(this, (width - side) / 2, (height - side) / 2, side, side)
     return if (side <= LARGE_PX) square else square.scale(LARGE_PX, LARGE_PX)
+}
+
+/**
+ * Makes the button [id] as tall as the row it's in, for a widget that is one low cell, with [icon] dp around its icon.
+ * It becomes as wide as it is tall, for which its layout needs adjustViewBounds, unless it's [narrow] and keeps its width.
+ */
+fun RemoteViews.fitButton(id: Int, density: Float, icon: Int = 15, narrow: Boolean = false) {
+    // Neither is a length, which Android wants told apart by the unit.
+    setViewLayoutHeight(id, ViewGroup.LayoutParams.MATCH_PARENT.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+    if (!narrow) setViewLayoutWidth(id, ViewGroup.LayoutParams.WRAP_CONTENT.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+    val around = (icon * density).roundToInt()
+    setViewPadding(id, if (narrow) 0 else around, around, if (narrow) 0 else around, around)
 }
 
 /** A skin's own colors for widgets, as resources, which Android reads again when the theme or the wallpaper changes. */

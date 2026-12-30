@@ -1,6 +1,6 @@
 # ADR 0001 — Shared design system and consumer boundaries
 
-**Status:** accepted and implemented foundation scope: two independent renderers use the [component contracts](../component-contracts.md). Consumer repos own their integrations and pin shared UI revisions. Modemade Voice joined Music and Podcasts as a third consumer after this decision.
+**Status:** accepted and implemented foundation scope: two independent renderers use the [component contracts](../component-contracts.md). Consumer repos own their integrations and pin shared UI revisions. Modemade Voice and Modemade Search joined Music and Podcasts after this decision.
 
 ## Context
 
@@ -18,7 +18,7 @@ Refrain 1.9.3 (`711d7d3b56832b8f6f97a116242ef65b163a1960`) and Earnest 1.4.4 (`9
 
 ## Consequences
 
-The design API is a compatibility surface across three apps (Music, Podcasts and Voice); evolve it intentionally with verification and pinned consumer upgrades. Each skin can be independently implemented while retaining consistent semantics, reducing duplication. This is not a blanket abstraction of every Compose primitive and is not a requirement that every screen have identical structure. New skins are future work contingent on validating the first two.
+The design API is a compatibility surface across four apps (Music, Podcasts, Voice and Search); evolve it intentionally with verification and pinned consumer upgrades. Each skin can be independently implemented while retaining consistent semantics, reducing duplication. This is not a blanket abstraction of every Compose primitive and is not a requirement that every screen have identical structure. New skins are future work contingent on validating the first two.
 
 ## References
 
