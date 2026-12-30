@@ -2,6 +2,8 @@ package com.gregmking.modemade.showcase
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.view.View
+import android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
@@ -54,6 +57,7 @@ open class SearchTest {
     private var mounted by mutableStateOf(true)
     /** Of the window the search is in. */
     private lateinit var backs: OnBackPressedDispatcher
+    private lateinit var searchWindow: View
 
     private fun show(hasLanding: Boolean, mode: ThemeMode = ThemeMode.Light, results: UiSlot = { AppText("Matches (${search.field.text})") }) = rule.setContent {
         val holder = rememberSaveableStateHolder()
@@ -68,6 +72,7 @@ open class SearchTest {
                 }
                 AppSearchPage(search, "Find media", "Close search", "Clear query", {}, resultCount = 0, landing = {
                     backs = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+                    searchWindow = LocalView.current
                     AppText("Discover")
                 }) {
                     backs = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
@@ -194,6 +199,16 @@ open class SearchTest {
         act { search.back() }
         act { search.type() }
         rule.runOnIdle { assertEquals(0, list.firstVisibleItemIndex) }
+    }
+
+    @Test fun lightSearchHasDarkStatusBarIcons() = statusBarIcons(ThemeMode.Light, dark = true)
+    @Test fun darkSearchOnALightPhoneHasLightStatusBarIcons() = statusBarIcons(ThemeMode.Dark, dark = false)
+    @Test @Config(qualifiers = "+night") fun lightSearchOnADarkPhoneHasDarkStatusBarIcons() = statusBarIcons(ThemeMode.Light, dark = true)
+
+    private fun statusBarIcons(mode: ThemeMode, dark: Boolean) {
+        show(hasLanding = true, mode)
+        act { search.open() }
+        rule.runOnIdle { assertEquals(dark, searchWindow.windowInsetsController!!.systemBarsAppearance and APPEARANCE_LIGHT_STATUS_BARS != 0) }
     }
 
     @Test fun nothingFoundLight() = nothingFound(ThemeMode.Light)
