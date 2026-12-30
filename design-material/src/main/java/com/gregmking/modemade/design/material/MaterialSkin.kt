@@ -9,6 +9,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import com.gregmking.modemade.design.api.AnswerBlock
 import com.gregmking.modemade.design.api.AnswerSource
 import com.gregmking.modemade.design.api.AppAskState
+import com.gregmking.modemade.design.api.AskAttachment
 import com.gregmking.modemade.design.api.AskParts
 import com.gregmking.modemade.design.api.SourceGroup
 import com.gregmking.modemade.design.api.EmptyScene
@@ -499,7 +500,7 @@ object MaterialSkin : UiSkin {
     override fun AskOverlay(state: AppAskState, parts: AskParts, modifier: Modifier) = MaterialAskOverlay(state, parts, modifier)
 
     @Composable
-    override fun Question(text: String, modifier: Modifier) = MaterialQuestion(text, modifier)
+    override fun Question(text: String, attachments: List<AskAttachment>, modifier: Modifier) = MaterialQuestion(text, attachments, modifier)
 
     @Composable
     override fun Searching(title: String, detail: String?, modifier: Modifier) = MaterialSearching(title, detail, modifier)
@@ -512,8 +513,8 @@ object MaterialSkin : UiSkin {
         MaterialAnswer(blocks, sources, sourcesLabel, sourceCount, onSources, title, arriving)
 
     @Composable
-    override fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier) =
-        MaterialAnswerActions(copy, copied, share, deeper, modifier)
+    override fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, listen: LabeledAction?, isReading: Boolean, modifier: Modifier) =
+        MaterialAnswerActions(copy, copied, share, deeper, listen, isReading, modifier)
 
     @Composable
     override fun SourceList(title: String, groups: List<SourceGroup>, openLabel: String, onOpen: (AnswerSource) -> Unit, modifier: Modifier) =

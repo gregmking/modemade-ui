@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,15 +59,25 @@ private val closer = listOf(AnswerBlock.Points(listOf(
     AnswerPoint("If it’s cloudy", said("Try the night before or after, but expect only a few.", 9)),
 )))
 
-internal enum class AskStage { Asking, Offline, Searching, Answered, Deeper, Closer }
+/** How loud someone is, made up. A capture gets the same each time. */
+private const val LOUD = 0.6f
+
+internal enum class AskStage { Asking, Listening, Offline, Searching, Answered, Reading, Deeper, Closer }
 
 /** A question from first to last, with nothing looked up. [initial] is for captures, which hold each stage still. */
 @Composable
-internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage = AskStage.Asking, initialSources: Boolean = false, moves: Boolean = true) {
+internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage = AskStage.Asking, initialSources: Boolean = false, initialAdded: List<Int> = emptyList(), moves: Boolean = true) {
     var stage by remember { mutableStateOf(initial) }
     var listed by remember { mutableStateOf(initialSources) }
     var question by remember { mutableStateOf(SAMPLE) }
     val state = remember { AppAskState() }
+    var added by remember { mutableStateOf(initialAdded) }
+    // Nothing is heard here. These words come by themselves.
+    val spoken = stringResource(R.string.ask_spoken)
+    LaunchedEffect(stage) {
+        if (stage == AskStage.Listening) if (moves) spoken.split(" ").runningReduce { all, word -> "$all $word" }.forEach { delay(300); state.field.setTextAndPlaceCursorAtEnd(it) }
+        else state.field.setTextAndPlaceCursorAtEnd(spoken)
+    }
     val haptic = rememberUiHaptics()
     LaunchedEffect(stage) {
         if (!moves) return@LaunchedEffect
@@ -82,7 +99,12 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
     val list = remember(listed) { ScrollState(0) }
     // A sheet on its way out keeps showing what it did.
     val now = stage
-    val asks = stage == AskStage.Asking || stage == AskStage.Offline
+    val asks = stage == AskStage.Asking || stage == AskStage.Listening || stage == AskStage.Offline
+    val picture = remember { ImageBitmap(30, 36).also { Canvas(it).drawRect(0f, 0f, 30f, 36f, Paint().apply { shader = LinearGradientShader(Offset.Zero, Offset(0f, 36f), listOf(Color(0xFF16213E), Color(0xFFE09F6B))) }) } }
+    val attachments = added.map { AskAttachment(stringResource(it), if (it == R.string.ask_file) null else picture, remove = LabeledAction(stringResource(R.string.ask_remove, stringResource(it)), { added = added - it })) }
+    val additions = listOf(R.string.ask_photo to UiSymbol.Photo, R.string.ask_file to UiSymbol.File, R.string.ask_screen to UiSymbol.Screen)
+        .map { (name, symbol) -> AskAddition(stringResource(name), symbol) { if (name !in added) added = added + name } }
+    val stop = stringResource(R.string.ask_stop)
     AppAskOverlay(
         state,
         AskWords(
@@ -91,14 +113,20 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
             stringResource(R.string.ask_new), stringResource(R.string.ask_back),
         ),
         onSend = { question = state.field.text.toString(); state.field.clearText(); stage = AskStage.Searching },
-        onSettings = {}, onNew = { stage = AskStage.Asking }, onClosed = onExit,
+        onSettings = {}, onNew = { added = emptyList(); stage = AskStage.Asking }, onClosed = onExit,
         onStop = if (stage == AskStage.Searching || stage == AskStage.Deeper) ({ stage = if (stage == AskStage.Deeper) AskStage.Answered else AskStage.Asking }) else null,
         onBack = if (listed && !asks) ({ listed = false }) else null,
         alert = if (stage == AskStage.Offline) AskAlert(stringResource(R.string.ask_offline), stringResource(R.string.ask_offline_detail),
             LabeledAction(stringResource(R.string.ask_try_again), { stage = AskStage.Searching })) else null,
+        attachments = if (asks) attachments else emptyList(),
+        adding = AskAdding(stringResource(R.string.ask_add), additions),
+        talk = LabeledAction(stringResource(R.string.ask_talk), { stage = AskStage.Listening }),
+        listening = if (stage == AskStage.Listening) AskListening(stringResource(R.string.ask_listening), stringResource(R.string.ask_start_talking), LabeledAction(stop, { stage = AskStage.Asking }), { LOUD },
+            offer = AskAddition(stringResource(R.string.ask_add_screen), UiSymbol.Screen) { added = added + R.string.ask_screen }.takeIf { R.string.ask_screen !in added }) else null,
+        reading = if (stage == AskStage.Reading) AskReading(stringResource(R.string.ask_reading_aloud), LabeledAction(stop, { stage = AskStage.Answered }), { LOUD }) else null,
         settled = stage != AskStage.Searching,
         scroll = if (listed) list else read,
-        sheet = if (asks) null else ({ if (listed) Sources(nothing, now) else Found(nothing, now, question, { stage = AskStage.Deeper }) { listed = true } }),
+        sheet = if (asks) null else ({ if (listed) Sources(nothing, now) else Found(nothing, now, question, attachments.map { it.copy(remove = null) }, { stage = if (stage == AskStage.Reading) AskStage.Answered else AskStage.Reading }, { stage = AskStage.Deeper }) { listed = true } }),
     )
 }
 
@@ -116,20 +144,22 @@ private fun Sources(nothing: Boolean, stage: AskStage) {
 }
 
 @Composable
-private fun Found(nothing: Boolean, stage: AskStage, question: String, onDeeper: () -> Unit, onSources: () -> Unit) {
-    AppQuestion(question)
+private fun Found(nothing: Boolean, stage: AskStage, question: String, attachments: List<AskAttachment>, onListen: () -> Unit, onDeeper: () -> Unit, onSources: () -> Unit) {
+    AppQuestion(question, attachments = attachments)
     if (stage == AskStage.Searching) return AppSearching(stringResource(R.string.ask_searching), stringResource(R.string.ask_reading, sources[0].site))
     AppAnswer(answer, sources.take(6), sites(nothing, R.plurals.ask_sites, 6), onSources)
     val copy = LabeledAction(stringResource(R.string.ask_copy), {})
     val share = LabeledAction(stringResource(R.string.ask_share), {})
     val copied = stringResource(R.string.ask_copied)
+    val reads = stage == AskStage.Reading
+    val listen = LabeledAction(stringResource(if (reads) R.string.ask_stop else R.string.ask_listen), onListen)
     when (stage) {
         AskStage.Deeper -> AppWorking(stringResource(R.string.ask_deeper_working), stringResource(R.string.ask_reading, sources[7].site), pluralStringResource(R.plurals.ask_found, 8, 8), 8)
         AskStage.Closer -> {
             AppAnswer(closer, sources.drop(6), sites(nothing, R.plurals.ask_more_sites, 3), onSources, title = stringResource(R.string.ask_closer),
                 sourceCount = 9)
-            AppAnswerActions(copy, copied, share)
+            AppAnswerActions(copy, copied, share, listen = listen)
         }
-        else -> AppAnswerActions(copy, copied, share, deeper = LabeledAction(stringResource(R.string.ask_deeper), onDeeper))
+        else -> AppAnswerActions(copy, copied, share, deeper = LabeledAction(stringResource(R.string.ask_deeper), onDeeper), listen = listen, isReading = reads)
     }
 }

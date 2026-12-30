@@ -2,7 +2,9 @@ package com.gregmking.modemade.design.material
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -28,12 +30,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -150,6 +154,7 @@ internal fun MaterialAskOverlay(state: AppAskState, parts: AskParts, modifier: M
                     above.place((constraints.maxWidth - above.width) / 2, y - 8.dp.roundToPx() - above.height)
                 }
             }
+            AskMenu(parts) { AddMenu(it) }
         }
     }
 }
@@ -183,13 +188,119 @@ private fun Alert(alert: AskAlert) {
     }
 }
 
+/** The menu behind the +. */
 @Composable
-private fun AskBox(field: TextFieldState, parts: AskParts, modifier: Modifier) = Column(modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+private fun AddMenu(adding: AskAdding) {
     val scheme = MaterialTheme.colorScheme
+    Column(Modifier.widthIn(min = 200.dp, max = 300.dp).width(IntrinsicSize.Max).shadow(8.dp, RoundedCornerShape(20.dp)).background(scheme.card).holdsTouches().padding(vertical = 6.dp)) {
+        for (item in adding.items) Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = item.onClick).heightIn(min = 52.dp).padding(start = 16.dp, end = 20.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            MaterialSymbol(item.symbol, null, Modifier.size(22.dp), scheme.onSurfaceVariant)
+            Text(item.label, style = flex(16, 22))
+        }
+    }
+}
+
+@Composable
+private fun AddButton(parts: AskParts) = parts.adding?.let {
+    MaterialIconButton(UiSymbol.Add, it.label, parts.menu::open, Modifier.askMenuAnchor(parts.menu), true, null, false, Modifier)
+}
+
+@Composable
+private fun TalkButton(parts: AskParts) = parts.talk?.let { MaterialIconButton(UiSymbol.Mic, it.label, it.onClick, Modifier, it.enabled, null, false, Modifier) }
+
+@Composable
+private fun Attachment(attachment: AskAttachment) = Row(Modifier.height(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(14.dp)).padding(start = 6.dp),
+    verticalAlignment = Alignment.CenterVertically) {
+    val scheme = MaterialTheme.colorScheme
+    val picture = Modifier.size(30.dp, 36.dp).clip(RoundedCornerShape(7.dp))
+    val preview = attachment.preview
+    if (preview != null) Image(preview, null, picture, contentScale = ContentScale.Crop)
+    else Box(picture.background(scheme.card), Alignment.Center) { MaterialSymbol(UiSymbol.File, null, Modifier.size(20.dp), scheme.onSurfaceVariant) }
+    val remove = attachment.remove
+    Text(attachment.label, Modifier.padding(start = 9.dp, end = if (remove == null) 14.dp else 0.dp).widthIn(max = 180.dp).weight(1f, fill = false),
+        color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = flex(14, 20, FontWeight.Medium))
+    if (remove != null) Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = remove.onClick), Alignment.Center) {
+        MaterialSymbol(UiSymbol.Close, remove.label, Modifier.size(18.dp), scheme.onSurfaceVariant)
+    }
+}
+
+/** What goes along, and with an [offer] what still could. */
+@Composable
+private fun Attachments(parts: AskParts, offer: AskAddition?, modifier: Modifier) {
+    if (parts.attachments.isEmpty() && offer == null) return
+    val scheme = MaterialTheme.colorScheme
+    FlowRow(modifier, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+        for (attachment in parts.attachments) Attachment(attachment)
+        if (offer != null) Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, scheme.outline, RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = offer.onClick).padding(start = 12.dp, end = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            MaterialSymbol(offer.symbol, null, Modifier.size(18.dp), scheme.onSurfaceVariant)
+            Text(offer.label, color = scheme.onSurface, style = flex(14, 20, FontWeight.Medium))
+        }
+    }
+}
+
+/** In place of the field while someone talks. */
+@Composable
+private fun Listening(field: TextFieldState, parts: AskParts, listening: AskListening, modifier: Modifier) = Column(modifier.padding(10.dp)) {
+    val scheme = MaterialTheme.colorScheme
+    val isEmpty = field.text.isEmpty()
+    // The newest words stay in sight.
+    Box(Modifier.weight(1f, fill = false).fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClickLabel = listening.stop.label, onClick = listening.stop.onClick).heightIn(min = 48.dp, max = with(LocalDensity.current) { (28 * 6).sp.toDp() } + 20.dp)
+        .verticalScroll(rememberScrollState(), reverseScrolling = true).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Text(if (isEmpty) listening.hint else field.text.toString(), color = if (isEmpty) scheme.onSurfaceVariant else scheme.onSurface, style = flex(20, 28))
+    }
+    Attachments(parts, listening.offer, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 4.dp))
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        Text(listening.title, color = scheme.primary, style = flex(14, 20, FontWeight.SemiBold))
+        MaterialLevelMeter(listening.level, listening.isOn && !listening.isEnding, Modifier.weight(1f).clearAndSetSemantics {}, 28.dp, scheme.primary)
+    }
+    val ready = !isEmpty && !listening.isEnding && parts.onStop == null
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        Wide(listening.stop.label, scheme.secondaryContainer, scheme.onSecondaryContainer, true, listening.stop.onClick, Modifier.weight(1f)) { StopMark(it) }
+        Wide(parts.words.send, if (ready) scheme.primary else scheme.surfaceContainerHighest, if (ready) scheme.onPrimary else scheme.onSurfaceVariant, ready, parts.onSend, Modifier.weight(2f)) {
+            MaterialSymbol(UiSymbol.Send, null, Modifier.size(22.dp), it)
+        }
+    }
+}
+
+@Composable
+private fun StopMark(ink: Color) = Box(Modifier.size(14.dp).background(ink, RoundedCornerShape(4.dp)))
+
+@Composable
+private fun Wide(label: String, fill: Color, ink: Color, enabled: Boolean, onClick: () -> Unit, modifier: Modifier, mark: @Composable (Color) -> Unit) = Row(
+    modifier.heightIn(min = 56.dp).clip(CircleShape).background(fill).clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
+    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+) {
+    mark(ink)
+    Text(label, Modifier.weight(1f, fill = false), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, style = flex(16, 22, FontWeight.Medium))
+}
+
+/** In place of the field while an answer is read aloud. */
+@Composable
+private fun Reading(reading: AskReading) = Floating {
+    val scheme = MaterialTheme.colorScheme
+    Bar(Modifier.padding(start = 20.dp, end = 6.dp), 14.dp) {
+        Text(reading.title, color = scheme.primary, style = flex(14, 20, FontWeight.SemiBold))
+        MaterialLevelMeter(reading.level, true, Modifier.weight(1f).clearAndSetSemantics {}, 28.dp, scheme.primary)
+        Row(Modifier.heightIn(min = 48.dp).clip(CircleShape).background(scheme.secondaryContainer).clickable(role = Role.Button, onClick = reading.stop.onClick).padding(start = 16.dp, end = 18.dp),
+            Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            StopMark(scheme.onSecondaryContainer)
+            Text(reading.stop.label, color = scheme.onSecondaryContainer, style = flex(15, 20, FontWeight.Medium))
+        }
+    }
+}
+
+@Composable
+private fun AskBox(field: TextFieldState, parts: AskParts, modifier: Modifier) = parts.listening?.let { Listening(field, parts, it, modifier) } ?: Column(modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
     AskField(field, parts.words.hint, parts.onSend, flex(18, 26), 6,
         Modifier.weight(1f, fill = false).askFocus(parts).fillMaxWidth().heightIn(min = 48.dp).padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 4.dp))
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Attachments(parts, null, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        AddButton(parts)
         MaterialIconButton(UiSymbol.Settings, parts.words.settings, parts.onSettings, Modifier, true, null, false, Modifier)
+        Spacer(Modifier.weight(1f))
+        TalkButton(parts)
         EndButton(field, parts, DpSize(60.dp, 48.dp), 40.dp)
     }
 }
@@ -232,7 +343,11 @@ private fun Sheet(field: TextFieldState, parts: AskParts, modifier: Modifier) = 
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
             .padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
             parts.alert?.let { Box(Modifier.weight(1f, fill = false)) { Alert(it) } }
-            FollowUp(field, parts)
+            val reading = parts.reading
+            val listening = parts.listening
+            if (listening != null) Listening(field, parts, listening, Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(Corner)).background(scheme.card).holdsTouches())
+            else if (reading != null) Reading(reading)
+            else FollowUp(field, parts)
         }
         Column(Modifier.fillMaxSize().nestedScroll(parts.pull.scrolling).verticalScroll(parts.scroll)
             .padding(horizontal = 20.dp)) {
@@ -245,13 +360,22 @@ private fun Sheet(field: TextFieldState, parts: AskParts, modifier: Modifier) = 
 }
 
 @Composable
-private fun FollowUp(field: TextFieldState, parts: AskParts) = Row(
-    Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(30.dp)).background(MaterialTheme.colorScheme.card).heightIn(min = 60.dp).padding(start = 20.dp, end = 6.dp),
-    Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
-) {
-    val scheme = MaterialTheme.colorScheme
-    AskField(field, parts.words.followUpHint, parts.onSend, flex(16, 22), 4, Modifier.weight(1f).padding(vertical = 13.dp))
-    EndButton(field, parts, DpSize(48.dp, 48.dp), 48.dp)
+private fun Bar(modifier: Modifier, gap: Dp, content: @Composable RowScope.() -> Unit) = Row(modifier.fillMaxWidth().heightIn(min = 60.dp), Arrangement.spacedBy(gap), Alignment.CenterVertically, content)
+
+/** What the bar at the foot of the sheet lies on. */
+@Composable
+private fun Floating(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(30.dp)).background(MaterialTheme.colorScheme.card).holdsTouches(), content = content)
+
+@Composable
+private fun FollowUp(field: TextFieldState, parts: AskParts) = Floating {
+    Attachments(parts, null, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp))
+    Bar(Modifier.padding(start = if (parts.adding == null) 20.dp else 6.dp, end = 6.dp), 0.dp) {
+        AddButton(parts)
+        AskField(field, parts.words.followUpHint, parts.onSend, flex(16, 22), 4, Modifier.weight(1f).askFocus(parts).padding(vertical = 13.dp))
+        if (parts.talk == null) Spacer(Modifier.width(8.dp)) else TalkButton(parts)
+        EndButton(field, parts, DpSize(48.dp, 48.dp), 48.dp)
+    }
 }
 
 /** Sends, or stops what is going on. [size] can be touched, and [height] of it is drawn. */
@@ -271,8 +395,9 @@ private fun EndButton(field: TextFieldState, parts: AskParts, size: DpSize, heig
 }
 
 @Composable
-internal fun MaterialQuestion(text: String, modifier: Modifier) = Box(modifier.fillMaxWidth().padding(top = 4.dp, bottom = 20.dp), Alignment.CenterEnd) {
+internal fun MaterialQuestion(text: String, attachments: List<AskAttachment>, modifier: Modifier) = Column(modifier.fillMaxWidth().padding(top = 4.dp, bottom = 20.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
     val scheme = MaterialTheme.colorScheme
+    if (attachments.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(6.dp)) { for (attachment in attachments) Attachment(attachment) }
     Text(text, Modifier.widthIn(max = 270.dp).background(scheme.secondaryContainer, RoundedCornerShape(24.dp, 24.dp, 6.dp, 24.dp))
         .padding(horizontal = 18.dp, vertical = 12.dp).semantics { heading() }, color = scheme.onSecondaryContainer, style = flex(16, 22, FontWeight.Medium))
 }

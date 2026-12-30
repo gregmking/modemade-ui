@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -131,7 +132,7 @@ private fun SourcesButton(sources: List<AnswerSource>, label: String, onClick: (
 }
 
 @Composable
-internal fun MaterialAnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier) =
+internal fun MaterialAnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, listen: LabeledAction?, isReading: Boolean, modifier: Modifier) =
     Row(modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         val scheme = MaterialTheme.colorScheme
         if (deeper != null) {
@@ -144,6 +145,11 @@ internal fun MaterialAnswerActions(copy: LabeledAction, copied: Boolean, share: 
         }
         // Without a button before them, their icons line up with the text.
         Row(if (deeper == null) Modifier.offset(x = (-12).dp) else Modifier) {
+            if (listen != null) {
+                if (!isReading) MaterialIconButton(UiSymbol.Volume, listen.label, listen.onClick, Modifier, listen.enabled, null, false, Modifier)
+                else Box(Modifier.size(48.dp).clip(CircleShape).background(scheme.secondaryContainer).clickable(role = Role.Button, onClick = listen.onClick)
+                    .semantics { contentDescription = listen.label }, Alignment.Center) { Box(Modifier.size(14.dp).background(scheme.onSecondaryContainer, RoundedCornerShape(4.dp))) }
+            }
             Crossfade(copied, animationSpec = MaterialMotion.fade(), label = "copied") {
                 MaterialIconButton(if (it) UiSymbol.Check else UiSymbol.Copy, copy.label, copy.onClick, Modifier, copy.enabled, null, false, Modifier)
             }

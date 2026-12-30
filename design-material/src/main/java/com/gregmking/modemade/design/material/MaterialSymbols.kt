@@ -89,6 +89,10 @@ fun MaterialSymbol(symbol: UiSymbol, description: String? = null, modifier: Modi
         UiSymbol.Edit -> R.drawable.modemade_ic_edit
         UiSymbol.Link -> R.drawable.modemade_ic_link
         UiSymbol.Send -> R.drawable.modemade_ic_arrow_upward
+        UiSymbol.Mic -> R.drawable.modemade_ic_mic
+        UiSymbol.Photo -> R.drawable.modemade_ic_image
+        UiSymbol.File -> R.drawable.modemade_ic_description
+        UiSymbol.Screen -> R.drawable.modemade_ic_mobile
     }
     Icon(painterResource(resource), contentDescription = description, modifier = modifier,
         tint = tint.takeOrElse { LocalContentColor.current })

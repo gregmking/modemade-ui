@@ -26,7 +26,7 @@ internal fun NothingSymbol(
         UiSymbol.Artists, UiSymbol.ArtistsSelected -> R.drawable.modemade_n_user_round
         UiSymbol.Songs, UiSymbol.SongsSelected -> R.drawable.modemade_n_audio_waveform
         UiSymbol.Playlists, UiSymbol.PlaylistsSelected -> R.drawable.modemade_n_list_music
-        UiSymbol.Podcast -> R.drawable.modemade_n_mic
+        UiSymbol.Podcast, UiSymbol.Mic -> R.drawable.modemade_n_mic
         UiSymbol.Shows, UiSymbol.ShowsSelected -> R.drawable.modemade_n_layout_grid
         UiSymbol.New, UiSymbol.NewSelected -> R.drawable.modemade_n_inbox
         UiSymbol.History, UiSymbol.HistorySelected -> R.drawable.modemade_n_clock
@@ -89,6 +89,9 @@ internal fun NothingSymbol(
         UiSymbol.Edit -> R.drawable.modemade_n_edit
         UiSymbol.Link -> R.drawable.modemade_n_link
         UiSymbol.Send -> R.drawable.modemade_n_arrow_up
+        UiSymbol.Photo -> R.drawable.modemade_n_image
+        UiSymbol.File -> R.drawable.modemade_n_file_text
+        UiSymbol.Screen -> R.drawable.modemade_n_smartphone
     }
     Image(
         painter = painterResource(resource),
