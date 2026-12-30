@@ -6,6 +6,9 @@ import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.performTextInput
 import com.gregmking.modemade.design.api.*
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -141,6 +145,55 @@ open class SearchTest {
         act { mounted = true }
         rule.onNodeWithText("Matches (north)").assertDoesNotExist()
         rule.runOnIdle { assertFalse(search.isOpen) }
+    }
+
+    @Test fun aSearchLeftWhileAsideStartsAfresh() {
+        show(hasLanding = true)
+        act { search.type() }
+        rule.onNode(hasSetTextAction() and isFocused()).performTextInput("north")
+        act { search.stepAside() }
+        act { search.close() }
+        act { search.open() }
+        rule.onNodeWithText("Discover").assertIsDisplayed()
+        act { search.type() }
+        rule.onNode(hasSetTextAction() and isFocused()).performTextInput("south")
+        act { search.stepAside() }
+        act { search.open() }
+        rule.onNodeWithText("Discover").assertIsDisplayed()
+        rule.runOnIdle { assertEquals("", search.field.text.toString()) }
+    }
+
+    @Test fun theFieldKeepsTheKeyboardWhenTheScreenIsMadeAgain() {
+        show(hasLanding = true)
+        act { search.type() }
+        rule.onNode(hasSetTextAction() and isFocused()).performTextInput("no")
+        act { mounted = false }
+        act { mounted = true }
+        rule.onNode(hasSetTextAction() and isFocused()).performTextInput("rth")
+        // Not after coming back from a page, where nobody was typing.
+        act { search.stepAside() }
+        act { search.resume() }
+        act { mounted = false }
+        act { mounted = true }
+        rule.onNode(hasSetTextAction()).assertExists()
+        rule.onNode(hasSetTextAction() and isFocused()).assertDoesNotExist()
+    }
+
+    @Test fun comingBackFindsTheListWhereItWasLeft() {
+        lateinit var list: LazyListState
+        show(hasLanding = true) {
+            list = rememberLazyListState()
+            LazyColumn(state = list) { items(100) { AppText("Result $it") } }
+        }
+        act { search.type() }
+        act { runBlocking { list.scrollToItem(40) } }
+        act { search.stepAside() }
+        act { search.resume() }
+        rule.runOnIdle { assertEquals(40, list.firstVisibleItemIndex) }
+        // Another search has results of its own.
+        act { search.back() }
+        act { search.type() }
+        rule.runOnIdle { assertEquals(0, list.firstVisibleItemIndex) }
     }
 
     @Test fun nothingFoundLight() = nothingFound(ThemeMode.Light)

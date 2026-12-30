@@ -96,6 +96,7 @@ import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppChoice
 import com.gregmking.modemade.design.api.AppListGroup
 import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.LocalDockPadding
 import com.gregmking.modemade.design.api.AppMediaTile
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppScaffold
@@ -682,7 +683,7 @@ private fun PodcastSearchResults(state: PodcastFixtureState, query: String, onCl
     val episodes = podcastEpisodes.indices.filter {
         query.isNotBlank() && resources.getString(podcastEpisodes[it].title).contains(query, ignoreCase = true)
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp + LocalDockPadding.current)) {
         if (query.isBlank() && state.lastSearch.isNotBlank()) {
             item { TextButton(onClick = { onQuery(state.lastSearch) }) { Text(state.lastSearch) } }
         }

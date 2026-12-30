@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -104,7 +105,7 @@ private fun TypingField(state: AppSearchState, hint: String, modifier: Modifier,
     val requester = remember { FocusRequester() }
     FieldRow(modifier) {
         BasicTextField(
-            state.field, Modifier.weight(1f).focusRequester(requester).semantics { contentDescription = hint },
+            state.field, Modifier.weight(1f).focusRequester(requester).onFocusChanged { if (it.isFocused) state.focused() }.semantics { contentDescription = hint },
             textStyle = Modemade.tokens.typography.body.copy(color = c.onSurface, fontSize = 17.sp), cursorBrush = SolidColor(c.now),
             lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             onKeyboardAction = { onSearch() },
@@ -112,7 +113,7 @@ private fun TypingField(state: AppSearchState, hint: String, modifier: Modifier,
         )
     }
     LaunchedEffect(state.wantsKeyboard) {
-        if (state.wantsKeyboard) { requester.requestFocus(); keyboard?.show(); state.keyboardShown() }
+        if (state.wantsKeyboard) { requester.requestFocus(); keyboard?.show() }
     }
 }
 

@@ -431,7 +431,7 @@ private fun MusicSearchResults(state: MusicState, query: String, close: () -> Un
     val albums = musicFixtureAlbums.indices.filter { musicFixtureAlbums[it].title.contains(q, ignoreCase = true) }
     val artists = musicFixtureAlbums.map { it.artist }.distinct().filter { it.contains(q, ignoreCase = true) }
     val songs = musicFixtureTracks.indices.filter { val t = musicFixtureTracks[it]; t.title.contains(q, true) || t.album.artist.contains(q, true) }
-    LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp)) {
+    LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp + LocalDockPadding.current)) {
         if (albums.isNotEmpty()) item {
             MusicSection(stringResource(R.string.music_albums))
             // Search results keep a compact, horizontally scrollable artwork strip.

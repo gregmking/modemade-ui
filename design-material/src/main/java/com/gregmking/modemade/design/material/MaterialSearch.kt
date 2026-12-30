@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -173,7 +174,7 @@ private fun TypingField(state: AppSearchState, bar: SearchBarState, hint: String
     // The window gives its field the focus as it opens. Back from a result, that would bring up the keyboard over the results.
     var focusable by remember { mutableStateOf(state.wantsKeyboard) }
     SearchBarDefaults.InputField(
-        modifier = Modifier.focusRequester(requester).focusProperties { canFocus = focusable },
+        modifier = Modifier.focusRequester(requester).focusProperties { canFocus = focusable }.onFocusChanged { if (it.isFocused) state.focused() },
         textFieldState = state.field,
         searchBarState = bar,
         colors = SearchBarDefaults.containedColors(bar).inputFieldColors,
@@ -194,7 +195,6 @@ private fun TypingField(state: AppSearchState, bar: SearchBarState, hint: String
             withFrameNanos {}
             requester.requestFocus()
             keyboard?.show()
-            state.keyboardShown()
         } else if (!focusable) {
             repeat(2) { withFrameNanos {} }
             focusable = true

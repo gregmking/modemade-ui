@@ -7,11 +7,13 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
@@ -23,7 +25,7 @@ import androidx.compose.ui.Modifier
  * and leaving it starts the next one afresh. One without opens straight into typing and keeps what was typed.
  */
 @Stable
-class AppSearchState internal constructor(val field: TextFieldState, val hasLanding: Boolean, open: Boolean, typing: Boolean, aside: Boolean) {
+class AppSearchState internal constructor(val field: TextFieldState, val hasLanding: Boolean, open: Boolean, typing: Boolean, aside: Boolean, editing: Boolean) {
     var isOpen by mutableStateOf(open)
         private set
 
@@ -36,16 +38,19 @@ class AppSearchState internal constructor(val field: TextFieldState, val hasLand
         private set
 
     /** Whether the field should take the keyboard when it next appears. For the skin. */
-    var wantsKeyboard by mutableStateOf(false)
+    var wantsKeyboard by mutableStateOf(open && editing)
         private set
+
+    /** The field has the keyboard, as far as anyone said, so it gets it again when the screen is made again. */
+    private var editing = editing
 
     /** What the skin keeps to move the field into the page. */
     var skinState: Any? = null
 
-    fun open() { if (hasLanding) { isAside = false; isOpen = true } else type() }
+    fun open() { if (hasLanding) { startAfresh(); isAside = false; isOpen = true } else type() }
 
     /** Opens the search, if it isn't, with the keyboard up. */
-    fun type() { isAside = false; wantsKeyboard = true; isTyping = true; isOpen = true }
+    fun type() { startAfresh(); isAside = false; wantsKeyboard = true; isTyping = true; isOpen = true }
 
     /** Shows what was found for text put in the field by something other than typing, such as a recent search. The keyboard stays as it is. */
     fun show() { isAside = false; isTyping = true; isOpen = true }
@@ -54,12 +59,20 @@ class AppSearchState internal constructor(val field: TextFieldState, val hasLand
     fun back() { if (isTyping && hasLanding) { field.clearText(); land() } else close() }
 
     /** Back to the landing page, whatever was typed. */
-    fun land() { field.clearText(); wantsKeyboard = false; isTyping = !hasLanding }
+    fun land() { field.clearText(); wantsKeyboard = false; editing = false; isTyping = !hasLanding }
 
-    fun close() { isAside = false; wantsKeyboard = false; isOpen = false }
+    fun close() {
+        // Aside there is no page for the skin to see off.
+        val unseen = isAside
+        isAside = false; wantsKeyboard = false; editing = false; isOpen = false
+        if (unseen) closed()
+    }
+
+    /** A search that isn't on screen may still hold what was left there. */
+    private fun startAfresh() { if (!isOpen && hasLanding) land() }
 
     /** Makes way for a page opened from the search. */
-    fun stepAside() { if (isOpen) { isAside = true; wantsKeyboard = false; isOpen = false } }
+    fun stepAside() { if (isOpen) { isAside = true; wantsKeyboard = false; editing = false; isOpen = false } }
 
     /** Comes back from such a page to what was there, without the keyboard. */
     fun resume() { if (isAside) { isAside = false; isOpen = true } }
@@ -67,16 +80,19 @@ class AppSearchState internal constructor(val field: TextFieldState, val hasLand
     /** The page is there for good that [stepAside] made way for, so the next search starts afresh. */
     fun forget() { if (isAside) { isAside = false; closed() } }
 
-    /** The keyboard was asked for. For the skin. */
-    fun keyboardShown() { wantsKeyboard = false }
+    /** The field took the focus, whoever asked for it. For the skin. */
+    fun focused() { wantsKeyboard = false; editing = true }
+
+    /** What was typed is searched for, and the keyboard put away. */
+    internal fun submitted() { editing = false }
 
     /** The page is off the screen, so nobody sees it being emptied. For the skin. */
     fun closed() { if (!isOpen && !isAside && hasLanding) land() }
 
     companion object {
         internal fun saver(field: TextFieldState, hasLanding: Boolean) = listSaver<AppSearchState, Boolean>(
-            save = { listOf(it.isOpen, it.isTyping, it.isAside) },
-            restore = { AppSearchState(field, hasLanding, it[0], it[1], it[2]) },
+            save = { listOf(it.isOpen, it.isTyping, it.isAside, it.editing) },
+            restore = { AppSearchState(field, hasLanding, it[0], it[1], it[2], it[3]) },
         )
     }
 }
@@ -84,7 +100,7 @@ class AppSearchState internal constructor(val field: TextFieldState, val hasLand
 @Composable
 fun rememberAppSearchState(hasLanding: Boolean = false, field: TextFieldState = rememberTextFieldState()): AppSearchState =
     rememberSaveable(field, hasLanding, saver = AppSearchState.saver(field, hasLanding)) {
-        AppSearchState(field, hasLanding, open = false, typing = !hasLanding, aside = false)
+        AppSearchState(field, hasLanding, open = false, typing = !hasLanding, aside = false, editing = false)
     }
 
 /**
@@ -99,6 +115,7 @@ fun AppSearchField(state: AppSearchState, hint: String, modifier: Modifier = Mod
  * The search itself, over the whole screen: put it once beside the pages it covers. [landing] is what it opens on if
  * the [state] has such a page, title included; [results] is everything while the field is in use. Without a query a
  * skin may show the [hint] as its title. [resultCount] is how many were found, or null while looking.
+ * What either part saves, such as how far it is scrolled, is still there after [AppSearchState.resume].
  */
 @Composable
 fun AppSearchPage(
@@ -110,10 +127,18 @@ fun AppSearchPage(
     resultCount: Int? = null,
     landing: UiSlot = {},
     results: UiSlot,
-) = Modemade.skin.SearchPage(state, hint, backLabel, clearLabel, onSearch, resultCount) {
-    // Inside the skin's own window, whose Back would otherwise leave from anywhere.
-    BackHandler(state.isTyping && state.hasLanding, state::back)
-    Crossfade(state.isTyping, Modifier.fillMaxSize(), Modemade.tokens.motion.fadeSpec, "search") { typing -> if (typing) results() else landing() }
+) {
+    // Outside the skin's window, which is gone while the search is aside.
+    val kept = rememberSaveableStateHolder()
+    // Back on the landing page, the results that were left are over.
+    LaunchedEffect(state.isTyping) { if (state.hasLanding && !state.isTyping) kept.removeState("results") }
+    Modemade.skin.SearchPage(state, hint, backLabel, clearLabel, { state.submitted(); onSearch() }, resultCount) {
+        // Inside the skin's own window, whose Back would otherwise leave from anywhere.
+        BackHandler(state.isTyping && state.hasLanding, state::back)
+        Crossfade(state.isTyping, Modifier.fillMaxSize(), Modemade.tokens.motion.fadeSpec, "search") { typing ->
+            if (typing) kept.SaveableStateProvider("results", results) else kept.SaveableStateProvider("landing", landing)
+        }
+    }
 }
 
 /** A search that found nothing: what to try instead, in words and in two actions. */
