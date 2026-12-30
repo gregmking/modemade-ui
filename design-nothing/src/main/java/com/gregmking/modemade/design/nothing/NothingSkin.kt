@@ -103,6 +103,11 @@ object NothingSkin:UiSkin {
         NothingTransport(playing,toggleLabel,onToggle,modifier,before,after,enabled,leading,trailing)
     @Composable override fun Status(kind:StatusKind,title:String,modifier:Modifier,detail:String?,action:LabeledAction?)=
         NothingStatus(kind,title,modifier,detail,action)
+    @Composable override fun Loading(title:String,modifier:Modifier,detail:String?,progress:(()->Float)?,scene:EmptyScene)=
+        NothingLoading(title,modifier,detail,progress,scene)
+    @Composable override fun BusyMark(modifier:Modifier,label:String?,progress:(()->Float)?,size:Dp,color:Color)=
+        NothingBusyMark(modifier,label,progress,size,color)
+    @Composable override fun ProgressLine(progress:(()->Float)?,modifier:Modifier)=NothingProgressLine(progress,modifier)
     @Composable override fun Symbol(symbol:UiSymbol,description:String?,modifier:Modifier,tint:Color)=
         NothingSymbol(symbol,description,modifier,tint.takeOrElse{LocalNothingInk.current})
     @Composable override fun ActionPair(primary:LabeledAction,secondary:LabeledAction?,modifier:Modifier)=NothingActionPair(primary,secondary,modifier)

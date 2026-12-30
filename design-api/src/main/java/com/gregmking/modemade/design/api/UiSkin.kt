@@ -259,6 +259,18 @@ interface UiSkin {
         action: LabeledAction?,
     )
 
+    /** A wait, in the middle of the space it's given. See [AppLoading]. */
+    @Composable
+    fun Loading(title: String, modifier: Modifier, detail: String?, progress: (() -> Float)?, scene: EmptyScene)
+
+    /** See [AppBusyMark]. */
+    @Composable
+    fun BusyMark(modifier: Modifier, label: String?, progress: (() -> Float)?, size: Dp, color: Color)
+
+    /** See [AppProgressLine]. */
+    @Composable
+    fun ProgressLine(progress: (() -> Float)?, modifier: Modifier)
+
     @Composable
     fun Symbol(
         symbol: UiSymbol,

@@ -56,13 +56,14 @@ fun NothingSection(title: String, modifier: Modifier = Modifier, end: String? = 
     if (end != null) AppStyledText(end, Modemade.tokens.typography.section, color = quiet, maxLines = 1)
 }
 
-/** How much a list holds, and at the other end how it is sorted or filtered. [onMenu] changes that. */
+/** How much a list holds, and at the other end how it is sorted or filtered. [onMenu] changes that. [mark] stands before the count while something is going on. */
 @Composable
-fun NothingListHead(count: String?, line: String?, menuLabel: String? = null, onMenu: (() -> Unit)? = null) {
+fun NothingListHead(count: String?, line: String?, menuLabel: String? = null, mark: UiSlot? = null, onMenu: (() -> Unit)? = null) {
     val quiet = Modemade.tokens.colors.secondaryText
     val style = Modemade.tokens.typography.section
     Row(Modifier.fillMaxWidth().padding(horizontal = Modemade.tokens.spacing.textInset).heightIn(min = 48.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        mark?.invoke()
         AppStyledText(count.orEmpty(), style, Modifier.weight(1f), quiet)
         if (line != null) Row(
             if (onMenu == null) Modifier else Modifier.clickable(onClickLabel = menuLabel, role = Role.Button, onClick = onMenu).heightIn(min = 48.dp),

@@ -254,6 +254,8 @@ internal fun ShowcaseContent(catalogOnly: Boolean = false, onExit: (() -> Unit)?
                                     action = LabeledAction(stringResource(R.string.retry), { statusRetry++ }))
                             }
                         }
+                        AppText(stringResource(R.string.loading), role = TextRole.Title)
+                        AppSurface(Modifier.fillMaxWidth()) { LoadingExamples() }
                         AppText(stringResource(R.string.unavailable_seek), role = TextRole.Title)
                         AppSeekBar({ null }, stringResource(R.string.unavailable_seek), {})
                         AppButton(stringResource(if(skin==NothingSkin)R.string.geist_license else R.string.font_license), { showLicense = !showLicense }, kind = ButtonKind.Text)

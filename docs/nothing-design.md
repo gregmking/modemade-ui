@@ -10,6 +10,10 @@
 - One dot display per page. The player shows its time in large dots, over a strip of dots. What has been heard of a song stands as tall as it was loud; an episode with chapters stays one dot high, with two where a chapter starts. A chart is columns of six dots. A Recap opens on the year, a dot a day (`NothingYearDots`), and each page ends in one figure in dots (`NothingFigure`), the same in every app. An empty page is a field of dots with a record, a microphone or a list lit in it. Everything moves in a straight line for 180 ms and stops dead. A play control that is always the same circle and independent 48dp system-friendly touch targets. Preserve seek/session cancellation, one commit on release, previews, keyboard, accessibility, LTR playback chronology, and explicit optional gestures. Haptics are single clicks, or two quick ones, built from semantic system effects. Material's personalized palette and wave-when-playing remain unchanged.
 - In the Showcase, Music and Podcasts retain common fictional state and actions while independent Nothing compositions adapt their browsing, detail, player and supporting flows. Expanded layouts, fonts and controls should work without relying on Material widgets.
 
+## Loading
+
+Everything that loads is drawn in dots: a record for music, a microphone for shows. A band of light crosses it while there is no telling how long; what can be measured lights it dot by dot. In a row or button three dots go round a square of nine, and a download is a line of dots. Never red, which is kept for the place in time. This is our reading of the look: Nothing publishes no guidance on loading.
+
 ## Review
 
 Inspect the actual Showcase APK, host render PNGs, both variants' behavior tests and contrast tests. Host previews are not evidence of physical TalkBack, dynamic wallpaper, OEM hardware, gesture arbitration, system animations, IME or device behavior; those require direct device testing. The Showcase has no app backend, network, audio or user media.

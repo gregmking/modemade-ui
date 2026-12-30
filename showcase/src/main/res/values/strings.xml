@@ -67,4 +67,7 @@
     <string name="skin_pixel">Pixel</string>
     <string name="skin_nothing">Nothing-inspired</string>
     <string name="geist_license">Geist font license</string>
+    <string name="loading_songs">Finding your music…</string>
+    <string name="loading_songs_count">1,240 of 2,000 songs</string>
+    <string name="loading_covers">Adding covers, 62 of 100</string>
 </resources>

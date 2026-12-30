@@ -195,7 +195,7 @@ private val RecordDots = listOf(
     "....oo.....oo....",
     "......ooooo......",
 )
-private val MicrophoneDots = listOf(
+internal val MicrophoneDots = listOf(
     "......#####......",
     "....##.....##..@.",
     "...#....#....#...",
@@ -209,7 +209,7 @@ private val MicrophoneDots = listOf(
     "........#........",
     "......#####......",
 )
-private val ListDots = listOf(
+internal val ListDots = listOf(
     "@.@..##########..",
     ".................",
     "@.@..######......",
