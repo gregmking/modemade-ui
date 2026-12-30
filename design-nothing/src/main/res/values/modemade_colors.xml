@@ -12,18 +12,14 @@
     <color name="modemade_now">#BC1029</color>
     <color name="modemade_selected">#171717</color>
     <color name="modemade_on_selected">#FFFFFF</color>
-    <!-- Widgets are dark glass over any wallpaper, day and night. -->
-    <color name="modemade_widget_bg">#9E1C1D1F</color>
-    <color name="modemade_widget_title">#FFFFFF</color>
-    <color name="modemade_widget_subtitle">#C5C5C5</color>
-    <color name="modemade_widget_secondary_text">#C5C5C5</color>
-    <color name="modemade_widget_play_bg">#FFFFFF</color>
-    <color name="modemade_widget_play_fg">#111111</color>
-    <color name="modemade_widget_skip_bg">#26FFFFFF</color>
-    <color name="modemade_widget_mode_on_bg">#40FFFFFF</color>
-    <color name="modemade_widget_icon">#FFFFFF</color>
-    <color name="modemade_widget_art_bg">#26FFFFFF</color>
-    <color name="modemade_widget_art_stroke">#1FFFFFFF</color>
-    <color name="modemade_widget_rest">#77797C</color>
-    <color name="modemade_widget_accent">#FF5257</color>
+    <!-- Widgets are solid cards, as Nothing's own are. Red is for now, and for a microphone that is on. -->
+    <color name="modemade_widget_bg">#F6F6F4</color>
+    <color name="modemade_widget_title">#171717</color>
+    <color name="modemade_widget_subtitle">#565656</color>
+    <color name="modemade_widget_play_bg">#171717</color>
+    <color name="modemade_widget_play_fg">#F8F8F8</color>
+    <color name="modemade_widget_skip_bg">#E4E4E1</color>
+    <color name="modemade_widget_icon">#171717</color>
+    <color name="modemade_widget_rest">#8C8C88</color>
+    <color name="modemade_widget_accent">#BC1029</color>
 </resources>

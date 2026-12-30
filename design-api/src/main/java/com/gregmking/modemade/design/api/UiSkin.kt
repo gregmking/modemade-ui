@@ -402,12 +402,30 @@ interface UiSkin {
     /** Widget colors from a cover, or null where the skin keeps its own colors around every cover. */
     fun widgetPalette(cover: Bitmap, dark: Boolean): WidgetPalette? = null
 
-    /** A cover for a home screen widget, [size] pixels square. [rtl] is the phone's reading direction. */
-    fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float, rtl: Boolean = false): Bitmap = plainWidgetCover(source, size, density)
+    /** A cover for a home screen widget, [size] pixels square. */
+    fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float): Bitmap = plainWidgetCover(source, size, density)
 
-    /** How far along the audio is, for a home screen widget. [level] is how loud each place in it is, when that's known. */
-    fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)? = null): Bitmap =
-        plainWidgetProgress(width, height, density, fraction, ink)
+    /**
+     * How far along the audio is, for a home screen widget. [level] is how loud each place in it is, when that's
+     * known, and [marks] are where its chapters start.
+     */
+    fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)? = null,
+        marks: List<Float> = emptyList()): Bitmap = plainWidgetProgress(width, height, density, fraction, ink)
+
+    /** The skin's own widget colors, as resources. */
+    val widgetColors: WidgetColors
+
+    /** How high the progress in a widget is drawn, in dp, where there's room for it. */
+    val widgetProgressHeight: Int get() = 16
+
+    /** The background of a widget's main play button, for a skin whose button changes shape while something plays. Null keeps the layout's. */
+    fun widgetPlayShape(playing: Boolean): Int? = null
+
+    /** The background of row [index] of [count] in a widget's list, for a skin whose rows change shape with their place. Null keeps the layout's. */
+    fun widgetRowShape(index: Int, count: Int): Int? = null
+
+    /** How far along the audio is, around a cover of [size] pixels, for a skin that shows it there. A negative [fraction] is no audio. */
+    fun widgetRing(size: Int, density: Float, fraction: Float, ink: WidgetInk): Bitmap? = null
 
     /** The outline of the [index]th person's picture in a row. */
     fun portraitShape(index: Int): Shape = CircleShape

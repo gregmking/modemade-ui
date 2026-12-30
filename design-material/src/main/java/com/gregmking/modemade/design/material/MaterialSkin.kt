@@ -108,6 +108,7 @@ import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSkin
+import com.gregmking.modemade.design.api.WidgetColors
 import com.gregmking.modemade.design.api.WidgetCover
 import com.gregmking.modemade.design.api.WidgetInk
 import com.gregmking.modemade.design.api.UiSlot
@@ -126,8 +127,17 @@ object MaterialSkin : UiSkin {
     override fun haptics(event: UiHaptic) = materialHaptics(event)
     override fun pageTransform(move: PageMove, direction: Int) = materialPageTransform(move, direction)
     override fun widgetPalette(cover: Bitmap, dark: Boolean) = materialWidgetPalette(cover, dark)
-    override fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float, rtl: Boolean) = materialWidgetCover(source, size, place, density)
-    override fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)?) =
+    override val widgetColors = WidgetColors(R.color.modemade_widget_title, R.color.modemade_widget_subtitle, R.color.modemade_widget_play_bg, R.color.modemade_widget_play_fg,
+        R.color.modemade_widget_skip_bg, R.color.modemade_widget_icon, R.color.modemade_widget_rest, R.color.modemade_widget_accent)
+    override fun widgetPlayShape(playing: Boolean) = if (playing) R.drawable.modemade_widget_playing else R.drawable.modemade_widget_play
+    override fun widgetRowShape(index: Int, count: Int) = when {
+        count == 1 -> R.drawable.modemade_widget_row_only
+        index == 0 -> R.drawable.modemade_widget_row_first
+        index == count - 1 -> R.drawable.modemade_widget_row_last
+        else -> R.drawable.modemade_widget_row_middle
+    }
+    override fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float) = materialWidgetCover(source, size, place, density)
+    override fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)?, marks: List<Float>) =
         materialWidgetProgress(width, height, density, fraction, ink)
     override fun endLaunch(splash: SplashScreenView, landing: RectF?) = landLaunchMark(splash, landing)
     override fun portraitShape(index: Int): Shape = PortraitShapes[index.mod(PortraitShapes.size)]

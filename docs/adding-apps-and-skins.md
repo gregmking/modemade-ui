@@ -23,6 +23,8 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 
 Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in both skins, rather than in the app.
 
+Home screen widgets are laid out by each app, once per skin, in `app/src/<skin>/res/layout`. Lay them out from the shapes, fonts and colors each skin supplies as resources, and let the shared code fill in the views by id: Android skips the ones a layout doesn't have. `WidgetLooks` reads a cover and its colors, and `WidgetPaint` colors the views, in light and dark at once.
+
 Outside Compose (widgets, tiles, overlays, icons), use the colors each skin supplies as resources: `@color/modemade_widget_*` and `@color/modemade_page`. Nothing also has its other tokens there, such as `@color/modemade_now` and `@color/modemade_accent`; use those only in `app/src/nothing`, because Material doesn't have them. An icon keeps colors of its own.
 
 ## A skin
@@ -35,9 +37,9 @@ A skin differs from another in two ways beyond its colors and components:
 Every decision and moment has a default, so a new skin works before it has any of its own.
 
 1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
-2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with at least `modemade_page` and every `modemade_widget_*` name the other skins have. `SkinColorsTest` compares Nothing's page and token colors with its theme; add the new skin's if it has them. Add the widget fonts too, `@font/modemade_widget_title`, `_text` and `_number`: the apps' shared widget layouts use the first two, and a skin's own layouts can use all three.
+2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with at least `modemade_page` and every `modemade_widget_*` name the other skins have. `SkinColorsTest` compares Nothing's page and token colors with its theme; add the new skin's if it has them. Add the widget fonts too, `@font/modemade_widget_title`, `_text`, `_headline` and `_number`, and name the colors in `UiSkin.widgetColors`. The widget shapes (`@drawable/modemade_widget_card`, `_pill`, `_play` and so on) are for that skin's own layouts, so add the ones they need. A color only one skin's shapes use carries its name, as `modemade_material_widget_row` does.
 3. Put it in the Showcase and in its tests, which run the same contracts against every skin.
-4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows and the scripts in `tools/`, which name each skin on purpose.
+4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows and the scripts in `tools/`, which name each skin on purpose. Lay out the app's widgets there too.
 
 Use only fonts and artwork whose license allows it, and record them in `NOTICES.md`.
 

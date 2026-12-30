@@ -82,9 +82,13 @@ object NothingSkin:UiSkin {
         NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick,titles)
     @Composable override fun Dialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit)=
         NothingDialog(title,message,confirmLabel,dismissLabel,onConfirm,onDismiss)
-    override fun widgetCover(source:Bitmap,size:Int,place:WidgetCover,density:Float,rtl:Boolean)=nothingWidgetCover(source,size,place,density,rtl)
-    override fun widgetProgress(width:Int,height:Int,density:Float,fraction:Float,ink:WidgetInk,level:((Float)->Float?)?)=
-        nothingWidgetProgress(width,height,density,fraction,ink,level)
+    override val widgetColors=WidgetColors(R.color.modemade_widget_title, R.color.modemade_widget_subtitle, R.color.modemade_widget_play_bg, R.color.modemade_widget_play_fg,
+        R.color.modemade_widget_skip_bg, R.color.modemade_widget_icon, R.color.modemade_widget_rest, R.color.modemade_widget_accent)
+    override val widgetProgressHeight=30
+    override fun widgetCover(source:Bitmap,size:Int,place:WidgetCover,density:Float)=nothingWidgetCover(source,size,place,density)
+    override fun widgetProgress(width:Int,height:Int,density:Float,fraction:Float,ink:WidgetInk,level:((Float)->Float?)?,marks:List<Float>)=
+        nothingWidgetProgress(width,height,density,fraction,ink,level,marks)
+    override fun widgetRing(size:Int,density:Float,fraction:Float,ink:WidgetInk)=nothingWidgetRing(size,density,fraction,ink)
     /** A cut, on the frame the last dots light. */
     override fun endLaunch(splash:SplashScreenView,landing:RectF?)=splash.remove()
     @Composable override fun Slider(value:Float,label:String,onValueChange:(Float)->Unit,modifier:Modifier,enabled:Boolean)=

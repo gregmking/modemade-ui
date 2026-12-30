@@ -42,4 +42,14 @@ class SkinColorsTest {
             assertEquals(name, color, written?.let { Color(it.toColorInt()) })
         }
     }
+
+    /** The apps' widgets name these in XML, so a skin without one doesn't build, and a name nobody else has is no use. */
+    @Test fun `every skin has the same widget resources`() {
+        fun names(skin: String, folder: String) = File("../design-$skin/src/main/res/$folder").walk().filter { it.isFile }.flatMap { file ->
+            Regex("name=\"(modemade_widget_\\w+)\"").findAll(file.readText()).map { it.groupValues[1] }
+        }.toSet()
+        for (folder in listOf("values", "values-night")) assertEquals(folder, names("material", folder), names("nothing", folder))
+        fun fonts(skin: String) = File("../design-$skin/src/main/res/font").list().orEmpty().filter { it.startsWith("modemade_widget_") }.toSet()
+        assertEquals(fonts("material"), fonts("nothing"))
+    }
 }

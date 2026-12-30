@@ -1,8 +1,10 @@
 package com.gregmking.modemade.design.material
 
 import android.graphics.Bitmap
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.toArgb
@@ -29,17 +31,24 @@ internal fun materialWidgetPalette(seed: Int, dark: Boolean): WidgetPalette {
 /** For a cover with no color of its own. */
 private const val GREY = 0xFF777777.toInt()
 
-/** The whole cover is a soft flower for a song and a cushion for an episode, with no card behind it. In a row it's a circle. */
+/**
+ * The whole cover is a soft flower for a song and a cushion for an episode, with no card behind it. In a row it's
+ * a circle, and three side by side are one of each.
+ */
 internal fun materialWidgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float): Bitmap = cutWidgetCover(source, size, density) {
     Path().apply {
-        val radius = this@cutWidgetCover.size.width / 2
+        val whole = Rect(Offset.Zero, this@cutWidgetCover.size)
         when (place) {
-            WidgetCover.Song -> lobed(12, 0.045f, radius, center)
-            WidgetCover.Episode -> lobed(4, 0.1f, radius, center, 0.785f)
-            WidgetCover.Row -> addOval(Rect(Offset.Zero, this@cutWidgetCover.size))
+            WidgetCover.Song, WidgetCover.First -> lobed(12, 0.045f, whole.width / 2, center)
+            // Its corners are its widest, so it's drawn larger for its sides to reach the edges.
+            WidgetCover.Episode, WidgetCover.Second -> lobed(4, 0.1f, whole.width / 2 * CUSHION, center, 0.785f)
+            WidgetCover.Row, WidgetCover.Third -> addOval(whole)
+            WidgetCover.Listed -> addRoundRect(RoundRect(whole, CornerRadius(whole.width / 4)))
         }
     }
 }
+
+private const val CUSHION = 1.202f
 
 /** The player's wave, standing still. */
 internal fun materialWidgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk): Bitmap =

@@ -34,6 +34,7 @@ A setting only this look needs goes in `SkinDecisions` with a default that leave
 
 - One wave runs through the skin: the progress bar and the level meter. On a progress bar and in the widget it is even all the way along, with Material 3 Expressive's own height and length (3 dp and 40 dp), and lies flat when paused. It never follows how loud a song was: that made it jagged. Only the level meter moves with a sound, the one being recorded.
 - Play is round at rest and squares up while sound plays. The pressed button takes room from its neighbours, which give way.
+- Widgets take their colors from the cover, or from the wallpaper without one. The smallest are a single shape: a flower for a song, a soft square for an episode, a cookie for a button. Play is the widest button and squares up while sound plays.
 - Pages grow from what was tapped and the old one steps back. Haptics rise into a click.
 - Made-up covers, people's pictures and empty pages use the same family of soft shapes. A cover is three tones of one color, one shape over another.
 - A setting's icon sits on a round, tinted ground. The hue says what the setting is about and stays the same whatever the wallpaper: the accent for how the app looks, warm for sound, green for what the app reads, blue for files and what is kept on the phone, neutral for the app itself.
