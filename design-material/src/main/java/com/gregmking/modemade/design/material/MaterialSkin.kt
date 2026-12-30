@@ -5,7 +5,6 @@ import android.graphics.RectF
 import android.window.SplashScreenView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.ReadOnlyComposable
 import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.SettingTone
@@ -405,9 +404,9 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun Status(kind: StatusKind, title: String, modifier: Modifier, detail: String?, action: LabeledAction?) {
+        if (kind == StatusKind.Loading) return MaterialLoading(title, modifier.fillMaxWidth().padding(vertical = 20.dp), detail, null, EmptyScene.Library)
         Column(modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (kind == StatusKind.Loading) LoadingIndicator(Modifier.size(56.dp))
             M3Text(title, style = MaterialTheme.typography.titleLarge,
                 color = if (kind == StatusKind.Error) Modemade.tokens.colors.error else LocalContentColor.current,
                 textAlign = TextAlign.Center)
@@ -415,6 +414,17 @@ object MaterialSkin : UiSkin {
             action?.let { M3Button(it.onClick, enabled = it.enabled) { M3Text(it.label) } }
         }
     }
+    @Composable
+    override fun Loading(title: String, modifier: Modifier, detail: String?, progress: (() -> Float)?, scene: EmptyScene) =
+        MaterialLoading(title, modifier, detail, progress, scene)
+
+    @Composable
+    override fun BusyMark(modifier: Modifier, label: String?, progress: (() -> Float)?, size: Dp, color: Color) =
+        MaterialBusyMark(modifier, label, progress, size, color)
+
+    @Composable
+    override fun ProgressLine(progress: (() -> Float)?, modifier: Modifier) = MaterialProgressLine(progress, modifier)
+
     @Composable
     override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier, tint: Color) = MaterialSymbol(symbol, description, modifier, tint)
 

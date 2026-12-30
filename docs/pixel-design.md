@@ -21,6 +21,7 @@ The Pixel implementation is intended to feel at home alongside current first-par
 - **Player:** a framed cover on one quiet color, the name in as many lines as it needs, the wave, three joined buttons and a floating toolbar (`MaterialPlayer`).
 - **Sheets** have a handle, one title and what's in them (`MaterialSheet`). **Search** is a field in a bar, with Settings beside it and not in it.
 - **Welcome and setup:** a picture, a short name, a sentence or two, and the button at the bottom. Setup shows its progress in the bar.
+- **Loading:** a wait of unknown length has Material's changing shape in a tinted circle, in the middle of the page. One that can be measured closes a wavy ring around a sign of what is on its way (`AppLoadingPage`). In a row or button it is a small wavy ring in place of the icon. Never words alone.
 - **Recap** is a set of posters in flat colors to the edges of the screen, the same by day and by night (`Poster`). The status bar's icons follow the page.
 - **Icons:** one or two thick, simple shapes on white, with a gradient that runs along the shape. No outlines, see-through parts or small signs inside other shapes.
 

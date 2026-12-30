@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
-import kotlin.math.abs
 import com.gregmking.modemade.design.api.*
 
 @Composable
@@ -226,11 +225,10 @@ internal fun NothingDialog(title:String,message:String,confirmLabel:String,dismi
         }
     }
 }
-/** A small field of dots: a line at rest when there is nothing, an exclamation mark when something went wrong, and a band of light crossing it while working. */
+/** A small field of dots: a line at rest when there is nothing, and an exclamation mark when something went wrong. */
 @Composable
-internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
+private fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
     val c = Modemade.tokens.colors
-    val band = if (kind == StatusKind.Loading) rememberWavePhase(true) else null
     Canvas(modifier.size(108.dp, 42.dp)) {
         val cols = 12
         val rows = 5
@@ -239,11 +237,6 @@ internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
         for (row in 0 until rows) for (col in 0 until cols) {
             val center = Offset((col + .5f) * pitchX, (row + .5f) * pitchY)
             when (kind) {
-                StatusKind.Loading -> {
-                    val at = (band?.floatValue ?: 0f) * 17f - 4f // from wholly off one side to wholly off the other
-                    val lit = abs(col - row * 0.45f - at) < 1.6f
-                    drawCircle(if (lit) c.onPage else c.off, (if (lit) 2.5.dp else 1.2.dp).toPx(), center)
-                }
                 StatusKind.Error -> {
                     val isBang = (col == 5 || col == 6) && (row in 0..2 || row == 4)
                     val isRail = row == 2 && (col in 1..3 || col in 8..10)
@@ -259,7 +252,7 @@ internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
                     }
                     drawCircle(color, radius.toPx(), center)
                 }
-                StatusKind.Empty -> {
+                else -> {
                     val horizon = row == 2 && col in 3..8
                     drawCircle(if (horizon) c.secondaryText else c.off, (if (horizon) 1.8.dp else 1.1.dp).toPx(), center)
                 }
@@ -269,7 +262,8 @@ internal fun DotStatus(kind: StatusKind, modifier: Modifier = Modifier) {
 }
 @Composable
 internal fun NothingStatus(kind:StatusKind,title:String,modifier:Modifier,detail:String?,action:LabeledAction?) {
-    Column(modifier.fillMaxWidth().padding(24.dp).then(if(kind==StatusKind.Loading)Modifier.semantics{progressBarRangeInfo=ProgressBarRangeInfo.Indeterminate} else Modifier),
+    if(kind==StatusKind.Loading) return NothingLoading(title,modifier.fillMaxWidth().padding(vertical=24.dp),detail,null,EmptyScene.Library)
+    Column(modifier.fillMaxWidth().padding(24.dp),
         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
         DotStatus(kind)
         NothingText(title,role=TextRole.Title,align=TextAlign.Center)
