@@ -49,7 +49,7 @@ internal fun MaterialWelcomePage(symbol: UiSymbol, title: String, detail: String
         }
     }, above = { MaterialWelcomeArt { MaterialSymbol(symbol, modifier = Modifier.size(88.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) } }, aside = null,
     titleStyle = Modemade.tokens.typography.hero) {
-    Text(detail, Modifier.padding(horizontal = 8.dp), color = Modemade.tokens.colors.secondaryText, style = MaterialTheme.typography.bodyLarge)
+    Text(detail, Modifier.padding(horizontal = Modemade.tokens.spacing.textInset), color = Modemade.tokens.colors.secondaryText, style = MaterialTheme.typography.bodyLarge)
 }
 
 /** Shapes around a slowly turning cookie with [mark] in it. */
