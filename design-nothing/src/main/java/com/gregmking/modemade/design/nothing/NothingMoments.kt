@@ -326,7 +326,7 @@ internal fun NothingScrollIndex(section: String, letters: List<String>, fraction
             shown.forEach { letter ->
                 val here = letter == section
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AppStyledText(letter, type.numeric.copy(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight(if (here) 600 else 400)),
+                    AppStyledText(letter, type.numeric.copy(fontSize = 13.sp, lineHeight = 16.sp),
                         color = if (here) c.onSurface else c.secondaryText, maxLines = 1)
                     Box(Modifier.size(if (here) 18.dp else 8.dp, if (here) 3.dp else 1.dp).background(if (here) c.now else c.outline))
                 }

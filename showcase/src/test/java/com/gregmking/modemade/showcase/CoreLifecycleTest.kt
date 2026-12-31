@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +42,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.foundation.lazy.LazyColumn
 import com.gregmking.modemade.design.api.GroupPosition
+import com.gregmking.modemade.design.api.AppRowNumber
 import com.gregmking.modemade.design.api.AppRowStack
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -103,11 +107,26 @@ open class CoreLifecycleTest {
                 assertEquals(range.first, span.start)
                 assertEquals(range.last + 1, span.end)
                 assertEquals("A heavier match would be wider", null, span.item.fontWeight)
-                val a = fill.luminance()
+                assertTrue("A match must show", span.item.background.alpha > 0f)
+                val a = span.item.background.compositeOver(fill).luminance()
                 val b = span.item.color.luminance()
-                assertTrue("Matched ink must contrast with row fill", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
+                assertTrue("Matched ink must contrast with the tint behind it", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
             }
         }
+    }
+
+    @Test
+    fun rowNumberKeepsItsWidthWhenItsSongPlays() {
+        var current by mutableStateOf(false)
+        var width = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppRowNumber(100_000_000, current, playing = false, Modifier.onSizeChanged { width = it.width })
+            }
+        }
+        val resting = rule.runOnIdle { width }
+        rule.runOnIdle { current = true }
+        rule.runOnIdle { assertEquals(resting, width) }
     }
 
     /** Bold letters are wider: a title that turned bold when its song played could take a second line. */

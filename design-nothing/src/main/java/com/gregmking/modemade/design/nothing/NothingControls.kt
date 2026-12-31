@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -59,10 +60,10 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
     val resolvedStyle = style.copy(color = color, textAlign = align ?: style.textAlign)
     if (matchRanges.isEmpty()) BasicText(text, modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     else {
-        // A match is in full ink and the words around it are quieter. Ink alone, so the line never gets wider.
-        val emphasis = contrastingInk(if (highlightAccent) LocalNothingInk.current else color, LocalNothingFill.current, color)
-        val around = if (highlightAccent) contrastingInk(c.secondaryText, LocalNothingFill.current, color) else color
-        BasicText(highlightedMatches(text, matchRanges, emphasis), modifier, resolvedStyle.copy(color = around), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        // A match is in full ink on a tint; the words around it can be quieter.
+        val match = matchStyle(c.accent)
+        val emphasis = contrastingInk(if (highlightAccent) LocalNothingInk.current else color, match.background.compositeOver(LocalNothingFill.current), LocalNothingInk.current)
+        BasicText(highlightedMatches(text, matchRanges, match.copy(color = emphasis)), modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
 

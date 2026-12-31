@@ -2,6 +2,9 @@ package com.gregmking.modemade.design.material
 
 import android.graphics.Bitmap
 import android.window.SplashScreenView
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.ReadOnlyComposable
@@ -161,9 +164,12 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun RowNumber(number: Int, current: Boolean, playing: Boolean, modifier: Modifier) {
-        if (current) CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { MaterialWaveMark(playing, modifier.size(24.dp, 20.dp)) }
-        else M3Text(number.toString(), modifier, color = Modemade.tokens.colors.secondaryText,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
+        // The number keeps its room under the mark, so the title beside it doesn't wrap differently when its song plays.
+        Box(modifier.widthIn(min = 24.dp), contentAlignment = Alignment.Center) {
+            M3Text(number.toString(), if (current) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier, color = Modemade.tokens.colors.secondaryText,
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
+            if (current) CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { MaterialWaveMark(playing, Modifier.size(24.dp, 20.dp)) }
+        }
     }
 
     @Composable

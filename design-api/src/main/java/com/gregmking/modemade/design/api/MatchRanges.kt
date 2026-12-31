@@ -29,12 +29,13 @@ fun normalizeMatchRanges(text: String, ranges: List<IntRange>): List<IntRange> {
 }
 
 /**
- * A single semantic text node, with skin-supplied readable emphasis on normalized matches.
- * Only the ink changes: bold letters are wider, so a title could wrap as its match grows.
+ * How words that match a search look: a tint of the [accent] behind them, as a marker would leave, and full [ink].
+ * Bold letters are wider, so a title could wrap as its match grows; a tint takes no room, and shows without telling colors apart.
  */
-fun highlightedMatches(text: String, ranges: List<IntRange>, ink: Color): AnnotatedString =
+fun matchStyle(accent: Color, ink: Color = Color.Unspecified): SpanStyle = SpanStyle(color = ink, background = accent.copy(alpha = 0.2f))
+
+/** A single semantic text node, with the skin's [style] on normalized matches. */
+fun highlightedMatches(text: String, ranges: List<IntRange>, style: SpanStyle): AnnotatedString =
     AnnotatedString.Builder(text).apply {
-        for (range in normalizeMatchRanges(text, ranges)) {
-            addStyle(SpanStyle(color = ink), range.first, range.last + 1)
-        }
+        for (range in normalizeMatchRanges(text, ranges)) addStyle(style, range.first, range.last + 1)
     }.toAnnotatedString()

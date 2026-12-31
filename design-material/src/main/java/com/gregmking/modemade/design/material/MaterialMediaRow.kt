@@ -70,6 +70,7 @@ import com.gregmking.modemade.design.api.releaseOf
 import com.gregmking.modemade.design.api.rememberDragVelocity
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.longOnlyClick
+import com.gregmking.modemade.design.api.matchStyle
 import com.gregmking.modemade.design.api.highlightedMatches
 import com.gregmking.modemade.design.api.rowLines
 import kotlinx.coroutines.CoroutineStart
@@ -200,12 +201,12 @@ internal fun MaterialMediaRow(
                 Column(Modifier.weight(1f)) {
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
                     val subtitleColor = if (selected == true) colors.onSelected else if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText
-                    val matchInk = visibleOn(fill, listOf(if (enabled) colors.accent else colors.secondaryText, titleColor, subtitleColor))
+                    val match = matchStyle(colors.accent, titleColor)
                     if (titleMatchRanges.isEmpty()) Text(title, style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
-                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                    else Text(highlightedMatches(title, titleMatchRanges, match), style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     subtitle?.let {
                         if (subtitleMatchRanges.isEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
-                        else Text(highlightedMatches(it, subtitleMatchRanges, matchInk), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                        else Text(highlightedMatches(it, subtitleMatchRanges, match), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     }
                     supportingContent?.invoke()
                 }
