@@ -2,7 +2,6 @@ package com.gregmking.modemade.design.api
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
@@ -66,8 +65,6 @@ data class UiMotion(
     val surfaceSpec: FiniteAnimationSpec<Float> = tween(emphasized.inWholeMilliseconds.toInt()),
     val componentSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
     val fadeSpec: FiniteAnimationSpec<Float> = tween(short.inWholeMilliseconds.toInt()),
-    /** A cover on its way from a page to the next. */
-    val boundsSpec: FiniteAnimationSpec<Rect> = tween(emphasized.inWholeMilliseconds.toInt()),
     /** Something large on its way off the screen. */
     val leaveSpec: FiniteAnimationSpec<Float> = tween(standard.inWholeMilliseconds.toInt()),
 )

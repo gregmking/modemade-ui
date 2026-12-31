@@ -82,7 +82,7 @@ internal fun nothingHaptics(event: UiHaptic): List<HapticBeat> = when (event) {
     else -> defaultHaptics(event)
 }
 
-/** Pages are cut, not moved: the old one goes, then the new one is there. Only a cover travels. */
+/** Pages are cut, not moved: the old one goes, then the new one is there. */
 internal fun nothingPageTransform(): ContentTransform =
     fadeIn(tween(90, 90, LinearEasing)) togetherWith fadeOut(tween(90, easing = LinearEasing))
 

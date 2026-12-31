@@ -29,7 +29,7 @@ Use `ModemadeTheme(skin, mode, dynamicColor) { ... }`. `UiSkin.Theme` provides t
 | AppScaffold(edgeToEdge) / AppPageTop | A page that runs under the status bar, its own header, the mini player and the tabs. The header stays put. Lists start at `LocalPageTop` and end at `LocalDockPadding`. |
 | AppCoverStrip | A few covers to pick up again. Give it the full width of the page, and only if `decisions.recentStrip` says so. |
 | AppRowNumber | A row's place in its list. The row being played may show a sign of sound instead, so say it in the row's `stateDescription` too. |
-| AppPages / Modifier.pageCover | Pages that move the skin's way and follow the back gesture. `content` draws the page it is given, because the one being left is still on screen. A cover with the same key on both pages travels between them. |
+| AppPages | Pages that move the skin's way and follow the back gesture. `content` draws the page it is given, because the one being left is still on screen. |
 | AppFastScroll | An index beside a list of 40 or more. One adjustable control for TalkBack; the skin draws the index. |
 | AppMadeUpCover / AppEmptyPage / AppLevelMeter | A cover drawn from a title alone, an empty page drawn in the skin's own material, and a moving level (`level` is read while drawing; `color` replaces the surrounding ink). All decorative except the empty page's words and button. |
 | AppEmptyPage(scene) | What will be here: a library, shows or a list. The skin draws it. |
