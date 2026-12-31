@@ -9,7 +9,12 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
    ```kotlin
    pluginManagement {
        includeBuild("modemade-ui/build-logic")
-       repositories { google(); mavenCentral(); gradlePluginPortal() }
+       repositories {
+           google()
+           maven("https://maven-central.storage-download.googleapis.com/maven2") // Google's copy of Maven Central, first
+           mavenCentral()
+           gradlePluginPortal()
+       }
    }
    plugins { id("modemade.settings") }
    ```

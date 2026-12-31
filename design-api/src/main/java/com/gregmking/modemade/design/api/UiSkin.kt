@@ -1,7 +1,6 @@
 package com.gregmking.modemade.design.api
 
 import android.graphics.Bitmap
-import android.graphics.RectF
 import android.window.SplashScreenView
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.ColumnScope
@@ -394,10 +393,10 @@ interface UiSkin {
             if (current) TextTone.Content else TextTone.Secondary, 1)
 
     /**
-     * Takes the launch mark off the finished page. [landing] is a play button on that page, if one is
-     * showing. Must end by removing [splash]. Not called with animations off.
+     * Takes the launch mark off the finished page. Must end by removing [splash]. Not called with
+     * animations off.
      */
-    fun endLaunch(splash: SplashScreenView, landing: RectF?) = fadeLaunch(splash)
+    fun endLaunch(splash: SplashScreenView) = fadeLaunch(splash)
 
     /** Widget colors from a cover, or null where the skin keeps its own colors around every cover. */
     fun widgetPalette(cover: Bitmap, dark: Boolean): WidgetPalette? = null

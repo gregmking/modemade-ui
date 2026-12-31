@@ -1,7 +1,6 @@
 package com.gregmking.modemade.design.nothing
 
 import android.graphics.Bitmap
-import android.graphics.RectF
 import android.window.SplashScreenView
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.ReadOnlyComposable
@@ -90,7 +89,7 @@ object NothingSkin:UiSkin {
         nothingWidgetProgress(width,height,density,fraction,ink,level,marks)
     override fun widgetRing(size:Int,density:Float,fraction:Float,ink:WidgetInk)=nothingWidgetRing(size,density,fraction,ink)
     /** A cut, on the frame the last dots light. */
-    override fun endLaunch(splash:SplashScreenView,landing:RectF?)=splash.remove()
+    override fun endLaunch(splash:SplashScreenView)=splash.remove()
     @Composable override fun Slider(value:Float,label:String,onValueChange:(Float)->Unit,modifier:Modifier,enabled:Boolean)=
         NothingSlider(value,label,onValueChange,modifier,enabled)
     @Composable override fun SeekBar(position:()->Float?,label:String,onCommit:(Float)->Unit,modifier:Modifier,enabled:Boolean,
