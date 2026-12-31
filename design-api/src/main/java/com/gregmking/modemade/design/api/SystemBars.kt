@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 
 private val ICON_MASK = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
@@ -40,6 +41,13 @@ fun ThemeSystemBarIcons(dark: Boolean) {
             group.apply(controller)
             if (group.owners.isEmpty()) iconOwners.remove(controller)
         }
+    }
+    // An activity that isn't recreated when it rotates has Android's edge-to-edge setup run again, which sets the icons
+    // for the phone's theme. Put the app's back.
+    val configuration = LocalConfiguration.current
+    DisposableEffect(controller, configuration) {
+        iconOwners[controller]?.apply(controller)
+        onDispose {}
     }
     SideEffect {
         if (owner.dark != dark) {
