@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - JDK 21 (CI uses Temurin); Java/Kotlin bytecode targets Java 17.
-- Android SDK 37.2, matching compileSdk and the Compose dependencies in the current Refrain and Earnest release baselines.
+- Android SDK 37.2, matching compileSdk and the Compose dependencies.
 - The checked-in Gradle wrapper, using the checksum-pinned distribution in `gradle/wrapper/gradle-wrapper.properties`.
 - Android 13 (API 33) or newer to run the showcase.
 

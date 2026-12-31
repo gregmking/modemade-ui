@@ -1,6 +1,6 @@
 # Initial groundwork and review gates
 
-Baseline reference: Refrain v1.9.3 and Earnest v1.4.4. Those apps remain independent and operational.
+Baseline reference: Refrain v1.9.3 and Earnest v1.4.4. Their repositories have since been deleted.
 
 - [x] 1. Repository scaffolds, core Gradle/Android configuration, CI and technical decisions.
 - [x] 2. Narrow semantic design contracts and Material 3 Expressive implementation; reviewed interactive fixtures and host-rendered Pixel screens merged.
