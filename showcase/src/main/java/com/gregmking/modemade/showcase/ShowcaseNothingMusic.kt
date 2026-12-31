@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -617,7 +616,6 @@ private fun NothingMusicLyrics(state: MusicState) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(if (active) tokens.colors.accent else Color.Transparent))
                 BasicText(line, modifier = Modifier.weight(1f), style = tokens.typography.headline.copy(
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                     color = if (active) tokens.colors.onPage else tokens.colors.secondaryText))
             }
         }

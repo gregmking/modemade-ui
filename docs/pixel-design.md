@@ -19,6 +19,7 @@ The Pixel implementation is intended to feel at home alongside current first-par
 - **Page names:** a tab's name stands beside its buttons (`MaterialTabHead`). A page's name is large under the bar and moves into it as the page scrolls. Back and More are plain icons.
 - **One album, artist or show:** the cover beside the name, then two joined buttons (`MaterialCoverHead`). The page takes one set of colors from the cover.
 - **Player:** a framed cover on one quiet color, the name in as many lines as it needs, the wave, three joined buttons and a floating toolbar (`MaterialPlayer`).
+- **What's current** (the song playing, the line being sung or said, the chosen option) is shown with color, a fill or a mark. Its words keep their size and weight, like a selected Material list item's: bold letters are wider, so a line could wrap when its turn comes.
 - **Sheets** have a handle, one title and what's in them (`MaterialSheet`). **Search** is a field in a bar, with Settings beside it and not in it.
 - **Welcome and setup:** a picture, a short name, a sentence or two, and the button at the bottom. Setup shows its progress in the bar.
 - **Loading:** a wait of unknown length has Material's changing shape in a tinted circle, in the middle of the page. One that can be measured closes a wavy ring around a sign of what is on its way (`AppLoadingPage`). In a row or button it is a small wavy ring in place of the icon. Never words alone.

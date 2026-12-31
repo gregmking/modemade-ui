@@ -18,11 +18,11 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
@@ -42,7 +42,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.foundation.lazy.LazyColumn
 import com.gregmking.modemade.design.api.GroupPosition
+import com.gregmking.modemade.design.api.AppRowNumber
 import com.gregmking.modemade.design.api.AppRowStack
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import com.gregmking.modemade.design.api.AppSeekBar
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -59,6 +62,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
@@ -102,12 +106,52 @@ open class CoreLifecycleTest {
                 val span = text.text.spanStyles.single()
                 assertEquals(range.first, span.start)
                 assertEquals(range.last + 1, span.end)
-                assertEquals(FontWeight.Bold, span.item.fontWeight)
-                val a = fill.luminance()
+                assertEquals("A heavier match would be wider", null, span.item.fontWeight)
+                assertTrue("A match must show", span.item.background.alpha > 0f)
+                val a = span.item.background.compositeOver(fill).luminance()
                 val b = span.item.color.luminance()
-                assertTrue("Matched ink must contrast with row fill", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
+                assertTrue("Matched ink must contrast with the tint behind it", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
             }
         }
+    }
+
+    @Test
+    fun rowNumberKeepsItsWidthWhenItsSongPlays() {
+        var current by mutableStateOf(false)
+        var width = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppRowNumber(100_000_000, current, playing = false, Modifier.onSizeChanged { width = it.width })
+            }
+        }
+        val resting = rule.runOnIdle { width }
+        rule.runOnIdle { current = true }
+        rule.runOnIdle { assertEquals(resting, width) }
+    }
+
+    /** Bold letters are wider: a title that turned bold when its song played could take a second line. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun rowTitleKeepsItsWidthWhenPlayedOrMatched() {
+        var current by mutableStateOf(false)
+        var matches by mutableStateOf(emptyList<IntRange>())
+        val title = "The Long Way Home from Wandering Mountain"
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppListRow(title, current = current, onClick = {}, titleMatchRanges = matches)
+            }
+        }
+        fun width(): Float {
+            val layout = mutableListOf<TextLayoutResult>()
+            rule.onNodeWithText(title, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+            return layout.single().multiParagraph.intrinsics.maxIntrinsicWidth
+        }
+        val resting = width()
+        rule.runOnIdle { current = true }
+        assertEquals("Played", resting, width(), 0f)
+        rule.runOnIdle { current = false; matches = listOf(4..20) }
+        // Two runs of text round separately, which bold would exceed many times over.
+        assertEquals("Matched", resting, width(), 2f)
     }
 
     @Test

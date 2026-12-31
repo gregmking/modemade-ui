@@ -659,7 +659,7 @@ private fun MusicLyrics(state: MusicState) {
                 Box(Modifier.width(4.dp).height(32.dp).clip(RoundedCornerShape(2.dp))
                     .background(if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent))
                 Text(line, modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = FontWeight.Bold,
                     color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

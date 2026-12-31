@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.ArtworkShape
 import com.gregmking.modemade.design.api.GroupPosition
@@ -71,6 +70,7 @@ import com.gregmking.modemade.design.api.releaseOf
 import com.gregmking.modemade.design.api.rememberDragVelocity
 import com.gregmking.modemade.design.api.rememberUiHaptics
 import com.gregmking.modemade.design.api.longOnlyClick
+import com.gregmking.modemade.design.api.matchStyle
 import com.gregmking.modemade.design.api.highlightedMatches
 import com.gregmking.modemade.design.api.rowLines
 import kotlinx.coroutines.CoroutineStart
@@ -164,7 +164,8 @@ internal fun MaterialMediaRow(
         current -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> colors.onSurface
     }
-    val titleStyle = Modemade.tokens.typography.rowTitle.let { if (current) it.copy(fontWeight = FontWeight.SemiBold) else it }
+    // The fill, the ink and the moving mark say which row is playing. A heavier title would be wider, and could wrap.
+    val titleStyle = Modemade.tokens.typography.rowTitle
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
     val rowDescription = stateDescription
     val rowContent: UiSlot = {
@@ -200,12 +201,12 @@ internal fun MaterialMediaRow(
                 Column(Modifier.weight(1f)) {
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
                     val subtitleColor = if (selected == true) colors.onSelected else if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText
-                    val matchInk = visibleOn(fill, listOf(if (enabled) colors.accent else colors.secondaryText, titleColor, subtitleColor))
+                    val match = matchStyle(colors.accent, titleColor)
                     if (titleMatchRanges.isEmpty()) Text(title, style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
-                    else Text(highlightedMatches(title, titleMatchRanges, matchInk), style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                    else Text(highlightedMatches(title, titleMatchRanges, match), style = titleStyle, color = titleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     subtitle?.let {
                         if (subtitleMatchRanges.isEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
-                        else Text(highlightedMatches(it, subtitleMatchRanges, matchInk), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                        else Text(highlightedMatches(it, subtitleMatchRanges, match), style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     }
                     supportingContent?.invoke()
                 }

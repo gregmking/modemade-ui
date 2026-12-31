@@ -3,7 +3,6 @@ package com.gregmking.modemade.design.api
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontWeight
 
 /**
  * Inclusive UTF-16 ranges into the exact displayed text. Discard malformed ranges and
@@ -29,10 +28,14 @@ fun normalizeMatchRanges(text: String, ranges: List<IntRange>): List<IntRange> {
     return merged
 }
 
-/** A single semantic text node, with skin-supplied readable emphasis on normalized matches. */
-fun highlightedMatches(text: String, ranges: List<IntRange>, ink: Color): AnnotatedString =
+/**
+ * How words that match a search look: a tint of the [accent] behind them, as a marker would leave, and full [ink].
+ * Bold letters are wider, so a title could wrap as its match grows; a tint takes no room, and shows without telling colors apart.
+ */
+fun matchStyle(accent: Color, ink: Color = Color.Unspecified): SpanStyle = SpanStyle(color = ink, background = accent.copy(alpha = 0.2f))
+
+/** A single semantic text node, with the skin's [style] on normalized matches. */
+fun highlightedMatches(text: String, ranges: List<IntRange>, style: SpanStyle): AnnotatedString =
     AnnotatedString.Builder(text).apply {
-        for (range in normalizeMatchRanges(text, ranges)) {
-            addStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold), range.first, range.last + 1)
-        }
+        for (range in normalizeMatchRanges(text, ranges)) addStyle(style, range.first, range.last + 1)
     }.toAnnotatedString()
