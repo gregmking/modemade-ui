@@ -22,6 +22,8 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 5. For startup profiles, add a `:baselineprofile` module with `id("modemade.profiles")`. Copy the one in Modemade Voice, the smallest.
 6. Copy the Release check and Baseline profile workflows from Modemade Voice, and list the permissions a release asks for in `tools/permissions.txt`. The steps themselves are here, in `.github/actions`, and `scripts/check_release.py` checks the built apps.
 
+Logic without a look that another app already has, such as listening stats or finding a query's words in a text, is in `:common`. Add `implementation("com.gregmking.modemade:common")` to the app to use it.
+
 Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in both skins, rather than in the app.
 
 Home screen widgets are laid out by each app, once per skin, in `app/src/<skin>/res/layout`. Lay them out from the shapes, fonts and colors each skin supplies as resources, and let the shared code fill in the views by id: Android skips the ones a layout doesn't have. `WidgetLooks` reads a cover and its colors, and `WidgetPaint` colors the views, in light and dark at once.
