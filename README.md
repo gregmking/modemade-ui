@@ -21,6 +21,7 @@ To use one of the apps, download it from its own page. This repository is for pe
 | `:design-api` | The parts an app uses, without a look of their own |
 | `:design-material` | The Pixel look |
 | `:design-nothing` | The Nothing look |
+| `:common` | Logic without a look that more than one app uses, such as listening stats |
 | `build-logic` | The Gradle setup every app shares |
 | `:showcase` | An app that shows every part in both looks |
 
