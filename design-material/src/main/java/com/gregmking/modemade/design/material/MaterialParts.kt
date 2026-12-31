@@ -179,11 +179,11 @@ fun MaterialPlayer(top: UiSlot, stage: @Composable ColumnScope.() -> Unit, contr
 
 /** What is playing: its framed cover, and its name and maker in as many lines as they need. */
 @Composable
-fun ColumnScope.MaterialPlayerStage(title: String, cover: @Composable (Dp) -> Unit, beside: UiSlot? = null, detail: @Composable ColumnScope.() -> Unit) {
+fun ColumnScope.MaterialPlayerStage(title: String, cover: @Composable (Dp) -> Unit, beside: UiSlot? = null, titleModifier: Modifier = Modifier, detail: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { cover(minOf(maxWidth - 48.dp, maxHeight)) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, Modifier.semantics { heading() }, style = playerTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, titleModifier.semantics { heading() }, style = playerTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
             detail()
         }
         beside?.invoke()
