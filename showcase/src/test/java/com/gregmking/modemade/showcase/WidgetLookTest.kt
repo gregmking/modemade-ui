@@ -1,13 +1,17 @@
 package com.gregmking.modemade.showcase
 
 import android.app.Application
+import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.compose.ui.graphics.Color as Ink
+import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
 import com.gregmking.modemade.design.api.WidgetCover
@@ -15,6 +19,9 @@ import com.gregmking.modemade.design.api.WidgetInk
 import com.gregmking.modemade.design.api.WidgetLooks
 import com.gregmking.modemade.design.api.WidgetPaint
 import com.gregmking.modemade.design.api.WidgetRole
+import com.gregmking.modemade.design.api.setCover
+import com.gregmking.modemade.design.api.setRing
+import com.gregmking.modemade.design.api.updateWidgetPreview
 import com.gregmking.modemade.design.api.widgetCoverFile
 import com.gregmking.modemade.design.api.widgetInk
 import com.gregmking.modemade.design.material.MaterialSkin
@@ -106,5 +113,44 @@ class WidgetLookTest {
         views().apply { WidgetPaint(this, MaterialSkin, null).text(android.R.id.text1, WidgetRole.Title) }.reapply(context, view)
         assertEquals(context.getColor(MaterialSkin.widgetColors.title), text.currentTextColor)
         assertNotEquals(fromCover, text.currentTextColor)
+    }
+
+    private fun draw(set: RemoteViews.() -> Unit) = RemoteViews(context.packageName, android.R.layout.activity_list_item).apply(set)
+        .apply(context, FrameLayout(context)).findViewById<ImageView>(android.R.id.icon)
+
+    @Test fun `a ring shows only where the skin draws one`() {
+        var drawn = false
+        assertEquals(View.VISIBLE, draw { drawn = setRing(context, NothingSkin, null, android.R.id.icon, 80, 0.5f) }.visibility)
+        assertTrue(drawn)
+        assertEquals(View.GONE, draw { drawn = setRing(context, NothingSkin, null, android.R.id.icon, 0, 0.5f) }.visibility)
+        assertFalse(drawn)
+        assertEquals(View.GONE, draw { drawn = setRing(context, MaterialSkin, null, android.R.id.icon, 80, 0.5f) }.visibility)
+        assertFalse(drawn)
+    }
+
+    @Test fun `what stands for a cover shows only while there is none`() {
+        val icon = android.R.id.icon
+        val text = android.R.id.text1
+        for (picture in listOf(createBitmap(8, 8), null)) {
+            val view = RemoteViews(context.packageName, android.R.layout.activity_list_item).apply { setCover(icon, picture, text) }.apply(context, FrameLayout(context))
+            assertEquals(picture != null, view.findViewById<View>(icon).visibility == View.VISIBLE)
+            assertEquals(picture == null, view.findViewById<View>(text).visibility == View.VISIBLE)
+        }
+    }
+
+    @Test fun `the widget picker's preview is drawn again only hours later`() {
+        val prefs = context.getSharedPreferences("previews", Context.MODE_PRIVATE)
+        var drawn = 0
+        fun update(ago: Long) {
+            prefs.edit(commit = true) { putLong("preview_at", System.currentTimeMillis() - ago) }
+            updateWidgetPreview(context, AppWidgetProvider::class.java, prefs) { drawn++; null }
+        }
+        update(ago = 60_000L)
+        assertEquals(0, drawn)
+        update(ago = 7 * 60 * 60 * 1000L)
+        assertEquals(1, drawn)
+        // The phone's clock was set back.
+        update(ago = -60_000L)
+        assertEquals(2, drawn)
     }
 }

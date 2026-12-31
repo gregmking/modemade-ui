@@ -7,11 +7,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -44,6 +50,7 @@ import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -145,6 +152,46 @@ open class PagePiecesTest {
         rule.onNodeWithText("Copied").assertDoesNotExist()
         rule.onNodeWithText("Undo").performClick()
         rule.runOnIdle { assertEquals(1, undone); assertNull(messages.current) }
+    }
+
+    @Test
+    fun aMessageGoesByItselfAndOneWithAnActionStaysLonger() {
+        val messages = UiMessages()
+        rule.mainClock.autoAdvance = false
+        rule.setContent { UiMessageTimeout(messages) }
+        fun left(message: UiMessage): Boolean {
+            rule.runOnUiThread { messages.show(message); Snapshot.sendApplyNotifications() }
+            rule.mainClock.advanceTimeBy(6_000)
+            return messages.current === message
+        }
+        assertFalse(left(UiMessage("Copied")))
+        assertTrue(left(UiMessage("Removed", LabeledAction("Undo", {}))))
+        rule.mainClock.advanceTimeBy(6_000)
+        assertNull(messages.current)
+    }
+
+    @Test
+    fun aMessageIsSwipedAwayToEitherSideButNotByANudge() {
+        val messages = UiMessages()
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                CompositionLocalProvider(LocalUiMessages provides messages) { AppMessageBar("Close") }
+            }
+        }
+        rule.runOnIdle { messages.show("Copied") }
+        rule.onNodeWithText("Copied").performTouchInput { swipe(center, center + Offset(40.dp.toPx(), 0f), 1_000) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Copied").assertIsDisplayed()
+        // Pulled aside, then flicked back.
+        rule.onNodeWithText("Copied").performTouchInput {
+            down(center); repeat(10) { moveBy(Offset(20.dp.toPx(), 0f), 30) }; repeat(4) { moveBy(Offset(-25.dp.toPx(), 0f), 16) }; up()
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("Copied").assertIsDisplayed()
+        rule.onNodeWithText("Copied").performTouchInput { swipeRight() }
+        rule.runOnIdle { assertNull(messages.current); messages.show("Removed") }
+        rule.onNodeWithText("Removed").assertIsDisplayed().performTouchInput { swipeLeft() }
+        rule.runOnIdle { assertNull(messages.current) }
     }
 }
 
