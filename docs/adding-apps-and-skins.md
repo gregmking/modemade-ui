@@ -17,6 +17,14 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
        }
    }
    plugins { id("modemade.settings") }
+   dependencyResolutionManagement {
+       repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+       repositories {
+           google()
+           maven("https://maven-central.storage-download.googleapis.com/maven2")
+           mavenCentral()
+       }
+   }
    ```
 
    `app/build.gradle.kts`, after the Android and Compose plugins: `id("modemade.app")`. It sets the SDK levels, one flavor per skin, debug builds that install side by side, unsigned shrunk releases, the language list and `checkSkinIsolation`. The app keeps its namespace, application ID, version and libraries.
