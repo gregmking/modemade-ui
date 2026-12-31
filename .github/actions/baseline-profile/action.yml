@@ -1,0 +1,40 @@
+# Used from an app's own copy of modemade-ui, as release-check is.
+name: Baseline profile
+description: Records an app's baseline and startup profiles, one folder per skin, on an Android emulator, and keeps them as an artifact to commit under app/src.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+    - name: Allow the emulator hardware acceleration
+      shell: bash
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+
+    - name: Generate profiles
+      shell: bash
+      run: >
+        ./gradlew :app:generateMaterialReleaseBaselineProfile :app:generateNothingReleaseBaselineProfile --console=plain
+        -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+
+    # The generator fails with what was on screen when a step doesn't land; show it here.
+    - name: Print test failures
+      if: failure()
+      shell: bash
+      run: find baselineprofile/build -name 'TEST-*.xml' -exec cat {} +
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: baseline-profiles
+        path: |
+          app/src/*/generated/baselineProfiles/
+          baselineprofile/build/outputs/
+        retention-days: 14
