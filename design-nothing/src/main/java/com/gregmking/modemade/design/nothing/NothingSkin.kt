@@ -135,14 +135,14 @@ object NothingSkin:UiSkin {
     @Composable override fun NoResults(title:String,detail:String,primary:LabeledAction,secondary:LabeledAction,modifier:Modifier)=
         NothingNoResults(title,detail,primary,secondary,modifier)
     @Composable override fun AskOverlay(state:AppAskState,parts:AskParts,modifier:Modifier)=NothingAskOverlay(state,parts,modifier)
-    @Composable override fun Question(text:String,modifier:Modifier)=NothingQuestion(text,modifier)
+    @Composable override fun Question(text:String,attachments:List<AskAttachment>,modifier:Modifier)=NothingQuestion(text,attachments,modifier)
     @Composable override fun Searching(title:String,detail:String?,modifier:Modifier)=NothingSearching(title,detail,modifier)
     @Composable override fun Working(title:String,detail:String?,found:String,count:Int,modifier:Modifier)=NothingWorking(title,detail,found,count,modifier)
     @Composable override fun Answer(blocks:List<AnswerBlock>,sources:List<AnswerSource>,sourcesLabel:String,sourceCount:Int,onSources:()->Unit,title:String?,arriving:Boolean)=
         NothingAnswer(blocks,sources,sourcesLabel,sourceCount,onSources,title,arriving)
     /** The word on the button says it was copied. */
-    @Composable override fun AnswerActions(copy:LabeledAction,copied:Boolean,share:LabeledAction,deeper:LabeledAction?,modifier:Modifier)=
-        NothingAnswerActions(copy,share,deeper,modifier)
+    @Composable override fun AnswerActions(copy:LabeledAction,copied:Boolean,share:LabeledAction,deeper:LabeledAction?,listen:LabeledAction?,isReading:Boolean,modifier:Modifier)=
+        NothingAnswerActions(copy,share,deeper,listen,modifier)
     @Composable override fun SourceList(title:String,groups:List<SourceGroup>,openLabel:String,onOpen:(AnswerSource)->Unit,modifier:Modifier)=
         NothingSourceList(title,groups,openLabel,onOpen,modifier)
 }

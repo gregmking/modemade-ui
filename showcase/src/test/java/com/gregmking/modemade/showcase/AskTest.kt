@@ -3,6 +3,7 @@ package com.gregmking.modemade.showcase
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,13 @@ open class AskTest {
     private var alert by mutableStateOf<AskAlert?>(null)
     private var stop by mutableStateOf<(() -> Unit)?>(null)
     private var back by mutableStateOf<(() -> Unit)?>(null)
+    private var attachments by mutableStateOf(emptyList<AskAttachment>())
+    private var offer by mutableStateOf<AskAddition?>(null)
+    private val screen = AskAddition("Add screen", UiSymbol.Screen) { attachments += AskAttachment("Your screen") }
+    private var adding by mutableStateOf<AskAdding?>(null)
+    private var talk by mutableStateOf<LabeledAction?>(null)
+    private var listening by mutableStateOf<AskListening?>(null)
+    private var reading by mutableStateOf<AskReading?>(null)
     private var sent = 0
     private var closed = 0
 
@@ -49,6 +57,7 @@ open class AskTest {
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
                 val text = answer
                 AppAskOverlay(state, words, { sent++ }, {}, { answer = null }, { closed++ }, onStop = stop, onBack = back, alert = alert,
+                    attachments = attachments, offer = offer, adding = adding, talk = talk, listening = listening, reading = reading,
                     sheet = if (text == null) null else ({ AppText(text) }))
             }
         }
@@ -271,11 +280,135 @@ open class AskTest {
         rule.onNode(copy).assertExists()
     }
 
-    private fun draw(file: String, stage: AskStage, mode: ThemeMode = ThemeMode.Light, sources: Boolean = false, fontScale: Float = 1f, toEnd: Boolean = false) {
+    /** Something that follows a voice never rests, so the clock is moved by hand. */
+    private fun askAloud() { rule.mainClock.autoAdvance = false; ask(); pass() }
+    private fun pass() { rule.waitForIdle(); rule.mainClock.advanceTimeBy(1500); rule.waitForIdle() }
+
+    private fun listen(isEnding: Boolean = false) = AskListening("Listening", "Start talking", LabeledAction("Stop", { listening = null }), { 0.5f }, isEnding = isEnding)
+    private fun hear(words: String) { rule.runOnIdle { state.field.setTextAndPlaceCursorAtEnd(words) }; pass() }
+
+    @Test fun talkingTakesThePlaceOfTheField() {
+        talk = LabeledAction("Talk", { listening = listen() })
+        askAloud()
+        rule.onNodeWithContentDescription("Talk").performClick()
+        pass()
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        rule.onNodeWithText("Start talking").assertIsDisplayed()
+        // Nothing was said yet.
+        rule.onNode(hasText("Send") and hasClickAction()).assertIsNotEnabled()
+        hear("Which night")
+        rule.onNodeWithText("Which night").assertIsDisplayed()
+        rule.onNode(hasText("Send") and hasClickAction()).performClick()
+        assertEquals(1, sent)
+    }
+
+    @Test fun whoStopsTalkingGoesOnByTyping() {
+        listening = listen()
+        askAloud()
+        hear("Which night")
+        rule.onNode(hasText("Stop") and hasClickAction()).performClick()
+        pass()
+        rule.onNode(hasSetTextAction() and hasText("Which night")).assertIsFocused()
+        assertEquals(0, sent)
+    }
+
+    @Test fun whoStopsTalkingUnderAnAnswerGoesOnByTypingToo() {
+        answer = "Because."
+        askAloud()
+        rule.onNode(hasSetTextAction()).assertIsNotFocused()
+        rule.runOnIdle { listening = listen() }
+        pass()
+        hear("And then")
+        rule.onNodeWithText("Because.").assertIsDisplayed()
+        rule.onNode(hasText("Stop") and hasClickAction()).performClick()
+        pass()
+        rule.onNode(hasSetTextAction() and hasText("And then")).assertIsFocused()
+    }
+
+    @Test fun theLastWordsAreWaitedForOnce() {
+        listening = listen(isEnding = true)
+        askAloud()
+        hear("Which night")
+        rule.onNode(hasText("Send") and hasClickAction()).assertIsNotEnabled()
+        rule.onNode(hasText("Stop") and hasClickAction()).assertIsEnabled()
+    }
+
+    @Test fun manyWordsLeaveRoomForTheButtons() {
+        listening = listen()
+        askAloud()
+        hear("many words ".repeat(120) + "the last")
+        rule.onNode(hasText("Send") and hasClickAction()).assertIsDisplayed()
+        rule.onNode(hasText("Stop") and hasClickAction()).assertIsDisplayed()
+    }
+
+    @Test fun whatIsOfferedCanBeAddedAndTakenOff() {
+        offer = screen
+        listening = listen()
+        askAloud()
+        rule.onNodeWithText("Add screen").performClick()
+        pass()
+        rule.onNodeWithText("Your screen").assertIsDisplayed()
+        rule.runOnIdle { attachments = listOf(AskAttachment("Your screen", remove = LabeledAction("Remove", { attachments = emptyList() }))) }
+        pass()
+        rule.onNodeWithContentDescription("Remove", useUnmergedTree = true).performClick()
+        pass()
+        rule.onNodeWithText("Your screen").assertDoesNotExist()
+    }
+
+    @Test fun whatIsOfferedIsThereWithTheKeyboardToo() {
+        offer = screen
+        ask()
+        rule.onNodeWithText("Add screen").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Your screen").assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).assertIsFocused()
+    }
+
+    @Test fun theMenuAddsSomethingAndGoes() {
+        var added = 0
+        adding = AskAdding("Add", listOf(AskAddition("Photos", UiSymbol.Photo) { added++ }, AskAddition("Files", UiSymbol.File) {}))
+        ask()
+        rule.onNodeWithContentDescription("Add").performClick()
+        rule.waitForIdle()
+        val button = rule.onNodeWithContentDescription("Add").fetchSemanticsNode().boundsInRoot
+        val item = rule.onNodeWithText("Files").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("$item over $button", item.bottom <= button.top)
+        rule.onNodeWithText("Photos").performClick()
+        rule.waitForIdle()
+        assertEquals(1, added)
+        rule.onNodeWithText("Photos").assertDoesNotExist()
+        // A tap beside it only puts it away.
+        rule.onNodeWithContentDescription("Add").performClick()
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput { click(topCenter) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Photos").assertDoesNotExist()
+        assertEquals(0, closed)
+    }
+
+    @Test fun aTapOutsideKeepsWhatWasAdded() {
+        attachments = listOf(AskAttachment("Photo"))
+        ask()
+        rule.onRoot().performTouchInput { click(topCenter) }
+        rule.waitForIdle()
+        assertEquals(0, closed)
+    }
+
+    @Test fun readingAloudCanBeStopped() {
+        answer = "Because."
+        reading = AskReading("Reading aloud", LabeledAction("Stop", { reading = null }), { 0.5f })
+        askAloud()
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        rule.onNode((hasText("Stop") or hasContentDescription("Stop") or hasAnyDescendant(hasContentDescription("Stop"))) and hasClickAction()).performClick()
+        pass()
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
+    }
+
+    private fun draw(file: String, stage: AskStage, mode: ThemeMode = ThemeMode.Light, sources: Boolean = false, fontScale: Float = 1f, toEnd: Boolean = false, added: List<Int> = emptyList(), menu: Boolean = false) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
-                ModemadeTheme(skin, mode, dynamicColor = false) { AskExample({}, skin == NothingSkin, stage, sources, moves = false) }
+                ModemadeTheme(skin, mode, dynamicColor = false) { AskExample({}, skin == NothingSkin, stage, sources, added, moves = false) }
             }
         }
         rule.mainClock.advanceTimeBy(1200)
@@ -285,12 +418,26 @@ open class AskTest {
             rule.mainClock.advanceTimeBy(3000)
             rule.waitForIdle()
         }
+        if (menu) {
+            rule.onNodeWithContentDescription("Add").performClick()
+            rule.waitForIdle()
+            rule.mainClock.advanceTimeBy(500)
+            rule.waitForIdle()
+            rule.onNodeWithText("Your screen").assertIsDisplayed()
+        }
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         val target = File(requireNotNull(System.getProperty("showcase.renderDir")), "$name-$file.png").apply { parentFile!!.mkdirs() }
         assertTrue(target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) })
     }
 
     @Test fun drawnAsking() = draw("ask-light", AskStage.Asking)
+    @Test fun drawnListening() = draw("ask-listening-light", AskStage.Listening)
+    @Test fun drawnListeningWithTheScreen() = draw("ask-listening-dark", AskStage.Listening, ThemeMode.Dark, added = listOf(R.string.ask_screen))
+    @Test fun drawnListeningWithLargeText() = draw("ask-listening-large-text", AskStage.Listening, fontScale = 2f)
+    @Test fun drawnAdding() = draw("ask-adding-light", AskStage.Asking, menu = true)
+    @Test fun drawnAdded() = draw("ask-added-dark", AskStage.Asking, ThemeMode.Dark, added = listOf(R.string.ask_photo, R.string.ask_file))
+    @Test fun drawnReading() = draw("ask-reading-light", AskStage.Reading, added = listOf(R.string.ask_photo))
+    @Test fun drawnReadingInTheDark() = draw("ask-reading-dark", AskStage.Reading, ThemeMode.Dark)
     @Test fun drawnOffline() = draw("ask-offline-dark", AskStage.Offline, ThemeMode.Dark)
     @Test fun drawnSearching() = draw("ask-searching-light", AskStage.Searching)
     @Test fun drawnAnswer() = draw("ask-answer-light", AskStage.Answered)

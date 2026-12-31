@@ -1,6 +1,7 @@
 package com.gregmking.modemade.design.nothing
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,9 +27,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +42,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.*
@@ -86,8 +90,20 @@ internal fun NothingAskOverlay(state: AppAskState, parts: AskParts, modifier: Mo
             val alert = parts.alert
             if (!parts.isAsking && alert != null) Card { Alert(alert) }
             val back = parts.onBack
-            if (back != null) BackRow(parts.words.back, back) else AskField(state, parts)
+            val listening = parts.listening
+            val reading = parts.reading
+            when {
+                back != null -> BackRow(parts.words.back, back)
+                listening != null -> {
+                    // Before there is an answer, the card above says so.
+                    if (!parts.isAsking || alert != null) Card { Intro(parts) }
+                    Listening(state, parts, listening)
+                }
+                reading != null -> ReadingRow(reading)
+                else -> AskField(state, parts)
+            }
         }
+        AskMenu(parts) { AddMenu(it) }
     }
 }
 
@@ -102,11 +118,13 @@ private fun Card(modifier: Modifier = Modifier, content: UiSlot) {
 
 @Composable
 private fun Intro(parts: AskParts) = Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    val listening = parts.listening
     Column(Modifier.weight(1f)) {
-        AppStyledText(parts.words.title, serif(24, 30), Modifier.semantics { heading() })
+        AppStyledText(listening?.title ?: parts.words.title, serif(24, 30), Modifier.semantics { heading() })
         AppStyledText(parts.words.note, Modemade.tokens.typography.supporting, Modifier.padding(top = 4.dp), Modemade.tokens.colors.secondaryText)
     }
-    RoundButton(Modemade.tokens.colors.raised, parts.onSettings) { NothingSymbol(UiSymbol.Settings, parts.words.settings, Modifier.size(20.dp), Modemade.tokens.colors.onRaised) }
+    if (listening != null) NothingLevelMeter(listening.level, listening.isOn && !listening.isEnding, Modifier.width(118.dp).padding(end = 8.dp).clearAndSetSemantics {}, 49.dp, Color.Unspecified)
+    else RoundButton(Modemade.tokens.colors.raised, parts.onSettings) { NothingSymbol(UiSymbol.Settings, parts.words.settings, Modifier.size(20.dp), Modemade.tokens.colors.onRaised) }
 }
 
 @Composable
@@ -131,13 +149,106 @@ private fun Found(parts: AskParts) = Column(Modifier.fillMaxWidth()) {
 }
 
 @Composable
-private fun FieldRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+private fun Field(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Modemade.tokens.colors
     val shape = RoundedCornerShape(30.dp)
     CompositionLocalProvider(LocalNothingInk provides c.onSurface, LocalNothingFill provides c.surface) {
-        Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).holdsTouches().then(modifier).heightIn(min = 60.dp)
-            .padding(start = 20.dp, end = 5.dp, top = 5.dp, bottom = 5.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically, content)
+        Column(modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).holdsTouches(), content = content)
     }
+}
+
+@Composable
+private fun FieldRow(modifier: Modifier = Modifier, start: Dp = 20.dp, gap: Dp = 12.dp, above: UiSlot? = null, content: @Composable RowScope.() -> Unit) = Field {
+    above?.invoke()
+    Row(Modifier.fillMaxWidth().then(modifier).heightIn(min = 60.dp).padding(start = start, end = 5.dp, top = 5.dp, bottom = 5.dp), Arrangement.spacedBy(gap), Alignment.CenterVertically, content)
+}
+
+/** The menu behind the +. */
+@Composable
+private fun AddMenu(adding: AskAdding) {
+    val c = Modemade.tokens.colors
+    val shape = RoundedCornerShape(24.dp)
+    Column(Modifier.widthIn(min = 200.dp, max = 300.dp).width(IntrinsicSize.Max).clip(shape).background(c.surface).border(1.dp, c.line, shape).holdsTouches().padding(vertical = 6.dp)) {
+        for (item in adding.items) Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = item.onClick).heightIn(min = 52.dp).padding(start = 18.dp, end = 20.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            NothingSymbol(item.symbol, null, Modifier.size(20.dp), c.onSurface)
+            AppStyledText(item.label, Modemade.tokens.typography.body, color = c.onSurface)
+        }
+    }
+}
+
+@Composable
+private fun Attachment(attachment: AskAttachment) {
+    val c = Modemade.tokens.colors
+    Row(Modifier.height(48.dp).clip(RoundedCornerShape(16.dp)).background(c.raised).padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        val picture = Modifier.size(30.dp, 36.dp).clip(RoundedCornerShape(10.dp))
+        val preview = attachment.preview
+        if (preview != null) Image(preview, null, picture, contentScale = ContentScale.Crop)
+        else Box(picture.background(c.surface), Alignment.Center) { NothingSymbol(UiSymbol.File, null, Modifier.size(18.dp), c.onSurface) }
+        val remove = attachment.remove
+        AppStyledText(attachment.label, Modemade.tokens.typography.label, Modifier.padding(start = 9.dp, end = if (remove == null) 14.dp else 0.dp).widthIn(max = 180.dp).weight(1f, fill = false), c.onRaised, maxLines = 1)
+        if (remove != null) Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = remove.onClick), Alignment.Center) {
+            NothingSymbol(UiSymbol.Close, remove.label, Modifier.size(16.dp), c.onRaised)
+        }
+    }
+}
+
+/** What goes along, and what is offered to. */
+@Composable
+private fun Attachments(parts: AskParts, modifier: Modifier) {
+    val offer = parts.offer
+    if (parts.attachments.isEmpty() && offer == null) return
+    val c = Modemade.tokens.colors
+    FlowRow(modifier, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+        for (attachment in parts.attachments) Attachment(attachment)
+        if (offer != null) Row(Modifier.heightIn(min = 48.dp).clip(CircleShape).border(1.dp, c.outline, CircleShape).clickable(role = Role.Button, onClick = offer.onClick).padding(start = 14.dp, end = 18.dp),
+            Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            NothingSymbol(offer.symbol, null, Modifier.size(18.dp), c.onSurface)
+            AppStyledText(offer.label, Modemade.tokens.typography.label, color = c.onSurface, maxLines = 1)
+        }
+    }
+}
+
+/** In place of the field while someone talks. */
+@Composable
+private fun ColumnScope.Listening(state: AppAskState, parts: AskParts, listening: AskListening) {
+    val c = Modemade.tokens.colors
+    val isEmpty = state.field.text.isEmpty()
+    Field(Modifier.weight(1f, fill = false)) {
+        // The newest words stay in sight.
+        Box(Modifier.weight(1f, fill = false).fillMaxWidth().clickable(onClickLabel = listening.stop.label, onClick = listening.stop.onClick).heightIn(min = 60.dp, max = with(LocalDensity.current) { (25 * 5).sp.toDp() } + 34.dp)
+            .verticalScroll(rememberScrollState(), reverseScrolling = true).padding(horizontal = 20.dp, vertical = 17.dp)) {
+            AppStyledText(if (isEmpty) listening.hint else state.field.text.toString(), Modemade.tokens.typography.rowTitle.copy(fontSize = 18.sp, lineHeight = 25.sp), color = if (isEmpty) c.secondaryText else c.onSurface)
+        }
+        Attachments(parts, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp))
+    }
+    val ready = !isEmpty && !listening.isEnding && parts.onStop == null
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        Wide(listening.stop.label, c.surface, c.onSurface, true, listening.stop.onClick, Modifier.weight(1f)) { StopMark(it) }
+        // Solid: another app is right behind it.
+        Wide(parts.words.send, if (ready) c.selected else c.raised, if (ready) c.onSelected else c.secondaryText, ready, parts.onSend, Modifier.weight(2f)) { NothingSymbol(UiSymbol.Send, null, Modifier.size(20.dp), it) }
+    }
+}
+
+@Composable
+private fun StopMark(ink: Color) = Box(Modifier.size(13.dp).background(ink, RoundedCornerShape(2.dp)))
+
+@Composable
+private fun Wide(label: String, fill: Color, ink: Color, enabled: Boolean, onClick: () -> Unit, modifier: Modifier, mark: @Composable (Color) -> Unit) = Row(
+    modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(fill).holdsTouches().clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
+    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+) {
+    mark(ink)
+    AppStyledText(label, Modemade.tokens.typography.label.copy(fontSize = 16.sp, lineHeight = 22.sp), Modifier.weight(1f, fill = false), ink, maxLines = 1)
+}
+
+/** In place of the field while an answer is read aloud. */
+@Composable
+private fun ReadingRow(reading: AskReading) = FieldRow {
+    val c = Modemade.tokens.colors
+    AppStyledText(reading.title, Modemade.tokens.typography.rowTitle, Modifier.weight(1f), c.onSurface, maxLines = 1)
+    NothingLevelMeter(reading.level, true, Modifier.width(118.dp).clearAndSetSemantics {}, 45.dp, Color.Unspecified)
+    RoundButton(c.selected, reading.stop.onClick) { Box(Modifier.semantics { contentDescription = reading.stop.label }) { StopMark(c.onSelected) } }
 }
 
 @Composable
@@ -145,8 +256,12 @@ private fun RoundButton(fill: Color, onClick: () -> Unit, content: UiSlot) =
     Box(Modifier.size(48.dp).clip(CircleShape).background(fill).clickable(role = Role.Button, onClick = onClick), Alignment.Center) { content() }
 
 @Composable
-private fun AskField(state: AppAskState, parts: AskParts) = FieldRow {
+private fun AskField(state: AppAskState, parts: AskParts) = FieldRow(
+    start = if (parts.adding == null) 20.dp else 5.dp, gap = if (parts.adding == null && parts.talk == null) 12.dp else 2.dp,
+    above = { Attachments(parts, Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp)) },
+) {
     val c = Modemade.tokens.colors
+    parts.adding?.let { Box(Modifier.askMenuAnchor(parts.menu)) { RoundButton(Color.Transparent, parts.menu::open) { NothingSymbol(UiSymbol.Add, it.label, Modifier.size(20.dp), c.onSurface) } } }
     val words = parts.words
     val hint = if (parts.isAsking) words.hint else words.followUpHint
     val style = Modemade.tokens.typography.rowTitle
@@ -159,6 +274,7 @@ private fun AskField(state: AppAskState, parts: AskParts) = FieldRow {
                 inner()
             }
         })
+    parts.talk?.let { RoundButton(Color.Transparent, it.onClick) { NothingSymbol(UiSymbol.Mic, it.label, Modifier.size(20.dp), c.onSurface) } }
     val stop = parts.onStop
     when {
         stop != null -> RoundButton(c.raised, stop) { Box(Modifier.size(13.dp).background(c.onRaised, RoundedCornerShape(2.dp)).semantics { contentDescription = words.stop }) }
@@ -175,7 +291,10 @@ private fun BackRow(label: String, onBack: () -> Unit) = FieldRow(Modifier.click
 }
 
 @Composable
-internal fun NothingQuestion(text: String, modifier: Modifier) = AppStyledText(text, serif(26, 32), modifier.semantics { heading() })
+internal fun NothingQuestion(text: String, attachments: List<AskAttachment>, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(12.dp)) {
+    if (attachments.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { for (attachment in attachments) Attachment(attachment) }
+    AppStyledText(text, serif(26, 32), Modifier.semantics { heading() })
+}
 
 /** The magnifier of an empty search, with a band of light going over it. */
 @Composable

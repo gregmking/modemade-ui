@@ -46,7 +46,7 @@ enum class UiSymbol {
     Timer, Down, Lyrics, Download, Downloaded, Bookmark, BookmarkFilled, Chapters, Info, Check, Close,
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
-    Copy, Key, Keyboard, Shield, Undo, Edit, Link, Send,
+    Copy, Key, Keyboard, Shield, Undo, Edit, Link, Send, Mic, Photo, File, Screen,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
@@ -346,7 +346,7 @@ interface UiSkin {
     fun AskOverlay(state: AppAskState, parts: AskParts, modifier: Modifier)
 
     @Composable
-    fun Question(text: String, modifier: Modifier)
+    fun Question(text: String, attachments: List<AskAttachment>, modifier: Modifier)
 
     @Composable
     fun Searching(title: String, detail: String?, modifier: Modifier)
@@ -360,7 +360,7 @@ interface UiSkin {
 
     /** [copy] already says what it should. [copied] is on for the moment after it was used. */
     @Composable
-    fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier)
+    fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, listen: LabeledAction?, isReading: Boolean, modifier: Modifier)
 
     @Composable
     fun SourceList(title: String, groups: List<SourceGroup>, openLabel: String, onOpen: (AnswerSource) -> Unit, modifier: Modifier)

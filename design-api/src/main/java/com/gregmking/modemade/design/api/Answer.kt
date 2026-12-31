@@ -70,13 +70,16 @@ fun AppAnswer(
     arriving: Boolean = false,
 ) = SelectionContainer(modifier) { Modemade.skin.Answer(blocks, sources, sourcesLabel, sourceCount, onSources, title, arriving) }
 
-/** What to do with an answer: [deeper] is the one to take, if there is one. [copied] is what Copy says for a moment afterwards. */
+/**
+ * What to do with an answer: [deeper] is the one to take, if there is one. [copied] is what Copy says for a moment afterwards.
+ * [listen] reads the answer aloud, or stops that while [isReading].
+ */
 @Composable
-fun AppAnswerActions(copy: LabeledAction, copied: String, share: LabeledAction, modifier: Modifier = Modifier, deeper: LabeledAction? = null) {
+fun AppAnswerActions(copy: LabeledAction, copied: String, share: LabeledAction, modifier: Modifier = Modifier, deeper: LabeledAction? = null, listen: LabeledAction? = null, isReading: Boolean = false) {
     var copies by remember { mutableIntStateOf(0) }
     val justCopied = copies > 0
     if (justCopied) LaunchedEffect(copies) { delay(COPIED_MS); copies = 0 }
-    Modemade.skin.AnswerActions(copy.copy(label = if (justCopied) copied else copy.label, onClick = { copy.onClick(); copies++ }), justCopied, share, deeper, modifier)
+    Modemade.skin.AnswerActions(copy.copy(label = if (justCopied) copied else copy.label, onClick = { copy.onClick(); copies++ }), justCopied, share, deeper, listen, isReading, modifier)
 }
 
 private const val COPIED_MS = 1600L

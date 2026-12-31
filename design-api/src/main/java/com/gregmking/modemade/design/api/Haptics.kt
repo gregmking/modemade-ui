@@ -23,6 +23,7 @@ enum class UiHaptic { Select, ScrubTick, Threshold, Confirm, Detach, Reattach,
     /** A place to ask opens. */ Open,
     /** A question is on its way. */ Send,
     /** An answer, or more of one, begins. */ Answer,
+    /** The microphone is on. */ Listen,
     /** Something didn't work, and says so. */ Problem }
 
 /** One tap of a pattern, [after] milliseconds from the start of it. */
@@ -30,7 +31,7 @@ data class HapticBeat(val type: HapticFeedbackType, val after: Long = 0L)
 
 /** Plain platform feedback for a skin with no opinion. */
 fun defaultHaptics(event: UiHaptic): List<HapticBeat> = listOf(HapticBeat(when (event) {
-    UiHaptic.Select, UiHaptic.Reattach, UiHaptic.Answer -> HapticFeedbackType.SegmentTick
+    UiHaptic.Select, UiHaptic.Reattach, UiHaptic.Answer, UiHaptic.Listen -> HapticFeedbackType.SegmentTick
     UiHaptic.ScrubTick -> HapticFeedbackType.SegmentFrequentTick
     UiHaptic.Threshold, UiHaptic.Detach, UiHaptic.Chapter -> HapticFeedbackType.GestureThresholdActivate
     UiHaptic.Press, UiHaptic.Play, UiHaptic.Pause, UiHaptic.Open, UiHaptic.Send -> HapticFeedbackType.VirtualKey

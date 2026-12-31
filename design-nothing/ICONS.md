@@ -17,7 +17,7 @@ Upstream's [exact LICENSE](https://github.com/lucide-icons/lucide/blob/d12716834
 | Artists, ArtistsSelected | `icons/user-round.svg` | `5f27e339cd3b279270e94700634dd9ba91df8974` | `modemade_n_user_round` |
 | Songs, SongsSelected | `icons/audio-waveform.svg` | `6302ea8d9c39cce003ae33818568e1c2b0a1dbf3` | `modemade_n_audio_waveform` |
 | Playlists, PlaylistsSelected | `icons/list-music.svg` | `658341c3c5d92a407aaa969599e16d64135d1994` | `modemade_n_list_music` |
-| Shows, ShowsSelected | `icons/mic.svg` | `2a1698d75fb786209ce79b44dd050b9e1e33f62a` | `modemade_n_mic` |
+| Podcast, Mic | `icons/mic.svg` | `2a1698d75fb786209ce79b44dd050b9e1e33f62a` | `modemade_n_mic` |
 | New, NewSelected | `icons/inbox.svg` | `5a6f58b6c8767bafacadf4d9a446b29fb82fbef7` | `modemade_n_inbox` |
 | History, HistorySelected | `icons/clock.svg` | `b6ae2834e60fc09547007a89067994e8b5ea55b5` | `modemade_n_clock` |
 | Search | `icons/search.svg` | `03e442a5440cff92c219fe3a3c1f2b0788d30701` | `modemade_n_search` |
@@ -70,6 +70,9 @@ From the npm package `lucide-static` 1.96.0, under the same license, with the sa
 | Neutral symbol | Source SVG | Blob | Vector resource |
 | --- | --- | --- | --- |
 | Link | `icons/link.svg` | `5f20fc58449641e40175362b518a7b5ca2cfe76b` | `modemade_n_link` |
+| Photo | `icons/image.svg` | `0bb833bef7d24153d2df7dc501b0c15f04238945` | `modemade_n_image` |
+| File | `icons/file-text.svg` | `d08e6c3a1bc9c1d1b985171f11837e005caf372c` | `modemade_n_file_text` |
+| Screen | `icons/smartphone.svg` | `4da740560c60d96264e6104f15ead00dd8c7b028` | `modemade_n_smartphone` |
 
 ## Original drawings
 

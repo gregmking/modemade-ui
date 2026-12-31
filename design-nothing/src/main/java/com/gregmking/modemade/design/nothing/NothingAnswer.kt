@@ -92,7 +92,7 @@ internal fun NothingAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource
 }
 
 @Composable
-internal fun NothingAnswerActions(copy: LabeledAction, share: LabeledAction, deeper: LabeledAction?, modifier: Modifier) =
+internal fun NothingAnswerActions(copy: LabeledAction, share: LabeledAction, deeper: LabeledAction?, listen: LabeledAction?, modifier: Modifier) =
     Layout(modifier = modifier.fillMaxWidth().padding(top = 8.dp), content = {
         val c = Modemade.tokens.colors
         @Composable fun Pill(action: LabeledAction, main: Boolean) = Box(
@@ -101,17 +101,21 @@ internal fun NothingAnswerActions(copy: LabeledAction, share: LabeledAction, dee
             AppStyledText(action.label, Modemade.tokens.typography.label, color = if (main) c.onSelected else c.onRaised, maxLines = 1)
         }
         if (deeper != null) Pill(deeper, true)
+        if (listen != null) Pill(listen, false)
         Pill(copy, false)
         Pill(share, false)
     }) { pills, constraints ->
         val gap = 8.dp.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val small = pills.takeLast(2).map { it.measure(loose) }
-        val beside = small.sumOf { it.width + gap }
-        val main = pills.dropLast(2).firstOrNull()
+        val rest = if (listen == null) 2 else 3
+        val beside = pills.takeLast(rest).sumOf { it.maxIntrinsicWidth(constraints.maxHeight) + gap }
+        val main = pills.dropLast(rest).firstOrNull()
         // The one to take fills the row, or has one to itself where large text leaves it too little.
         val above = main != null && main.maxIntrinsicWidth(constraints.maxHeight) > constraints.maxWidth - beside
         val first = main?.measure(Constraints.fixedWidth(if (above) constraints.maxWidth else constraints.maxWidth - beside))
+        // Three of them, or two in large text, share a row of their own evenly.
+        val even = Constraints.fixedWidth((constraints.maxWidth - gap * (rest - 1)) / rest)
+        val small = pills.takeLast(rest).map { it.measure(if (above && rest > 2 || beside - gap > constraints.maxWidth) even else loose) }
         val top = if (above) first!!.height + gap else 0
         val row = maxOf(small.maxOf { it.height }, if (above) 0 else first?.height ?: 0)
         layout(constraints.maxWidth, top + row) {
