@@ -1,18 +1,26 @@
 package com.gregmking.modemade.design.api
 
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.util.LruCache
 import android.util.TypedValue
+import android.view.View
 import android.view.ViewGroup
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.edit
 import androidx.core.graphics.scale
 import java.io.File
 import kotlin.math.roundToInt
@@ -111,6 +119,57 @@ fun UiSkin.widgetInk(context: Context, look: WidgetLook?, dark: Boolean): Widget
 /** Shows [light] or [dark] in an image view, whichever the phone is in. */
 fun RemoteViews.setPictures(id: Int, light: Bitmap, dark: Bitmap) =
     setIcon(id, "setImageIcon", Icon.createWithBitmap(light), Icon.createWithBitmap(dark))
+
+/** Shows [picture] in [art], or the views [instead] of it while there is none. */
+fun RemoteViews.setCover(art: Int, picture: Bitmap?, vararg instead: Int) {
+    show(art, picture != null)
+    for (id in instead) show(id, picture == null)
+    if (picture != null) setImageViewBitmap(art, picture)
+}
+
+/**
+ * Draws in [id] how far along it is, as a ring [dp] wide around the cover. Hides it, and returns false, where the
+ * skin draws none or [dp] is 0. [fraction] is from 0 to 1, or below 0 when there's no telling.
+ */
+fun RemoteViews.setRing(context: Context, skin: UiSkin, look: WidgetLook?, id: Int, dp: Int, fraction: Float): Boolean {
+    val density = context.resources.displayMetrics.density
+    fun ring(dark: Boolean) = if (dp == 0) null else skin.widgetRing((dp * density).roundToInt(), density, fraction, skin.widgetInk(context, look, dark))
+    val light = ring(dark = false)
+    val dark = ring(dark = true)
+    val drawn = light != null && dark != null
+    show(id, drawn)
+    if (light != null && dark != null) setPictures(id, light, dark)
+    return drawn
+}
+
+/** Draws in [id] how far along it is, [width] by [height] dp. [marks] and [level] are as in [UiSkin.widgetProgress]. */
+fun RemoteViews.setProgress(
+    context: Context, skin: UiSkin, look: WidgetLook?, id: Int, width: Int, height: Int, fraction: Float,
+    level: ((Float) -> Float?)? = null, marks: List<Float> = emptyList(),
+) {
+    val density = context.resources.displayMetrics.density
+    fun picture(dark: Boolean) = skin.widgetProgress((width * density).roundToInt(), (height * density).roundToInt(), density, fraction, skin.widgetInk(context, look, dark), level, marks)
+    setPictures(id, picture(dark = false), picture(dark = true))
+}
+
+private fun RemoteViews.show(id: Int, visible: Boolean) = setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+
+/**
+ * From Android 15 the widget picker shows the widget itself, as [views] draws it. Android allows a new one only a few
+ * times an hour, so this does nothing until some hours after the last, whose time is kept in [prefs]. It does nothing
+ * either when [views] has nothing to show.
+ */
+inline fun updateWidgetPreview(context: Context, provider: Class<out AppWidgetProvider>, prefs: SharedPreferences, views: () -> RemoteViews?) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+    val now = System.currentTimeMillis()
+    if (now - prefs.getLong(WIDGET_PREVIEW_AT, 0L) in 0 until WIDGET_PREVIEW_EVERY_MS) return
+    val drawn = views() ?: return
+    if (AppWidgetManager.getInstance(context).setWidgetPreview(ComponentName(context, provider), AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, drawn))
+        prefs.edit { putLong(WIDGET_PREVIEW_AT, now) }
+}
+
+@PublishedApi internal const val WIDGET_PREVIEW_AT = "preview_at"
+@PublishedApi internal const val WIDGET_PREVIEW_EVERY_MS = 6 * 60 * 60 * 1000L
 
 /**
  * Colors the views of a widget from its cover, or from the skin's own where the skin takes none from covers.
