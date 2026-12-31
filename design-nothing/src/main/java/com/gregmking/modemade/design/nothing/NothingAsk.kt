@@ -119,10 +119,7 @@ private fun Card(modifier: Modifier = Modifier, content: UiSlot) {
 @Composable
 private fun Intro(parts: AskParts) = Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
     val listening = parts.listening
-    Column(Modifier.weight(1f)) {
-        AppStyledText(listening?.title ?: parts.words.title, serif(24, 30), Modifier.semantics { heading() })
-        AppStyledText(parts.words.note, Modemade.tokens.typography.supporting, Modifier.padding(top = 4.dp), Modemade.tokens.colors.secondaryText)
-    }
+    AppStyledText(listening?.title ?: parts.words.title, serif(24, 30), Modifier.weight(1f).semantics { heading() })
     if (listening != null) NothingLevelMeter(listening.level, listening.isOn && !listening.isEnding, Modifier.width(118.dp).padding(end = 8.dp).clearAndSetSemantics {}, 49.dp, Color.Unspecified)
     else RoundButton(Modemade.tokens.colors.raised, parts.onSettings) { NothingSymbol(UiSymbol.Settings, parts.words.settings, Modifier.size(20.dp), Modemade.tokens.colors.onRaised) }
 }
