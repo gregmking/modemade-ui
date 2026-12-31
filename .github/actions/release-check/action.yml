@@ -1,0 +1,58 @@
+# An app uses this from its own copy of modemade-ui, so the version it runs is the one it pins:
+#   - uses: actions/checkout (with submodules)
+#   - uses: ./modemade-ui/.github/actions/release-check
+name: Release check
+description: Builds an app's releases, unsigned, and checks what is inside them. Nothing is signed or published.
+
+inputs:
+  application-id:
+    description: The app's ID, without the debug builds' ending.
+    required: true
+  options:
+    description: More for scripts/check_release.py, such as --min-sdk, --notice and --same.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 21
+    # Also validates the checked-in Gradle wrapper.
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+    - name: Lint and build the release apps and bundles, unsigned
+      shell: bash
+      run: >-
+        ./gradlew :app:lintMaterialRelease :app:lintNothingRelease
+        :app:assembleMaterialDebug :app:assembleNothingDebug
+        :app:assembleMaterialRelease :app:assembleNothingRelease
+        :app:bundleMaterialRelease :app:bundleNothingRelease --console=plain
+
+    - name: Check IDs, versions, licenses and permissions
+      shell: bash
+      env:
+        APPLICATION_ID: ${{ inputs.application-id }}
+        OPTIONS: ${{ inputs.options }}
+      # OPTIONS is several words on purpose.
+      run: python3 modemade-ui/scripts/check_release.py "$APPLICATION_ID" $OPTIONS
+
+    - name: Keep the unsigned release builds
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: unsigned-release
+        path: |
+          app/build/outputs/apk/*/release/*.apk
+          app/build/outputs/bundle/*Release/*.aab
+          app/build/outputs/mapping/*Release/mapping.txt
+        if-no-files-found: error
+        retention-days: 14
+
+    - name: Keep reports
+      if: failure()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: reports
+        path: "**/build/reports/"
+        retention-days: 14

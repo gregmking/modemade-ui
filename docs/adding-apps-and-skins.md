@@ -20,6 +20,7 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 3. In `app/src/<skin>`, supply `SelectedSkin`, the license notices and the two drawings of the app icon, `ic_launcher_foreground` and `ic_launcher_monochrome`. Everything else goes in `app/src/main`, without asking which skin is selected.
 4. Name the language of `res/values` in `app/src/main/res/resources.properties`.
 5. For startup profiles, add a `:baselineprofile` module with `id("modemade.profiles")`. Copy the one in Modemade Voice, the smallest.
+6. Copy the Release check and Baseline profile workflows from Modemade Voice, and list the permissions a release asks for in `tools/permissions.txt`. The steps themselves are here, in `.github/actions`, and `scripts/check_release.py` checks the built apps.
 
 Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in both skins, rather than in the app.
 
@@ -39,7 +40,7 @@ Every decision and moment has a default, so a new skin works before it has any o
 1. Add a module `design-<skin>` that implements `UiSkin`. The compiler lists what is left to draw. Include it in `settings.gradle.kts`; apps find every `design-*` module by themselves.
 2. Add its `res/values/modemade_colors.xml`, and `values-night` where dark differs, with at least `modemade_page` and every `modemade_widget_*` name the other skins have. `SkinColorsTest` compares Nothing's page and token colors with its theme; add the new skin's if it has them. Add the widget fonts too, `@font/modemade_widget_title`, `_text`, `_headline` and `_number`, and name the colors in `UiSkin.widgetColors`. The widget shapes (`@drawable/modemade_widget_card`, `_pill`, `_play` and so on) are for that skin's own layouts, so add the ones they need. A color only one skin's shapes use carries its name, as `modemade_material_widget_row` does.
 3. Put it in the Showcase and in its tests, which run the same contracts against every skin.
-4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows and the scripts in `tools/`, which name each skin on purpose. Lay out the app's widgets there too.
+4. In each app, add the name to `modemade.skins`, create `app/src/<skin>`, and add it to the workflows, here and in the app, and to `scripts/check_release.py`, which name each skin on purpose. Lay out the app's widgets there too.
 
 Use only fonts and artwork whose license allows it, and record them in `NOTICES.md`.
 
