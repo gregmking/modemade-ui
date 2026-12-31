@@ -158,7 +158,6 @@ fun AppSeekBar(
     levels: SoundLevels? = null,
     /** Two or more turn the bar into one made of chapters. */
     chapters: List<SeekChapter> = emptyList(),
-    /** Needed with [chapters], for a skin that measures minutes. */
 ) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters)
 
 @Composable

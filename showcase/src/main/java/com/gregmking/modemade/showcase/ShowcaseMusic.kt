@@ -762,6 +762,3 @@ private fun MusicSettings(state: MusicState, onBack: () -> Unit, onExit: () -> U
         }
     }
 }
-
-/** Stands in for measured sound; the showcase plays none. */
-internal val showcaseLevels = com.gregmking.modemade.design.api.FixtureLevels()
