@@ -1,7 +1,6 @@
 package com.gregmking.modemade.design.material
 
 import android.graphics.Bitmap
-import android.graphics.RectF
 import android.window.SplashScreenView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Shape
@@ -140,7 +139,7 @@ object MaterialSkin : UiSkin {
     override fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float) = materialWidgetCover(source, size, place, density)
     override fun widgetProgress(width: Int, height: Int, density: Float, fraction: Float, ink: WidgetInk, level: ((Float) -> Float?)?, marks: List<Float>) =
         materialWidgetProgress(width, height, density, fraction, ink)
-    override fun endLaunch(splash: SplashScreenView, landing: RectF?) = landLaunchMark(splash, landing)
+    override fun endLaunch(splash: SplashScreenView) = swellLaunchMark(splash)
     override fun portraitShape(index: Int): Shape = PortraitShapes[index.mod(PortraitShapes.size)]
 
     @Composable
