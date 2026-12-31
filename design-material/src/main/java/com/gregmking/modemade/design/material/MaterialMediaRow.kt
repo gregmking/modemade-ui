@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.ArtworkShape
 import com.gregmking.modemade.design.api.GroupPosition
@@ -164,7 +163,8 @@ internal fun MaterialMediaRow(
         current -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> colors.onSurface
     }
-    val titleStyle = Modemade.tokens.typography.rowTitle.let { if (current) it.copy(fontWeight = FontWeight.SemiBold) else it }
+    // The fill, the ink and the moving mark say which row is playing. A heavier title would be wider, and could wrap.
+    val titleStyle = Modemade.tokens.typography.rowTitle
     val actionList = listOfNotNull(swipeStart, swipeEnd).filter { it.enabled }
     val rowDescription = stateDescription
     val rowContent: UiSlot = {

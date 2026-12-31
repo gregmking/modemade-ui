@@ -59,9 +59,10 @@ internal fun NothingText(text: String, modifier: Modifier = Modifier, role: Text
     val resolvedStyle = style.copy(color = color, textAlign = align ?: style.textAlign)
     if (matchRanges.isEmpty()) BasicText(text, modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     else {
-        // A match is bold and in full ink; the words around it can be quieter.
+        // A match is in full ink and the words around it are quieter. Ink alone, so the line never gets wider.
         val emphasis = contrastingInk(if (highlightAccent) LocalNothingInk.current else color, LocalNothingFill.current, color)
-        BasicText(highlightedMatches(text, matchRanges, emphasis), modifier, resolvedStyle, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        val around = if (highlightAccent) contrastingInk(c.secondaryText, LocalNothingFill.current, color) else color
+        BasicText(highlightedMatches(text, matchRanges, emphasis), modifier, resolvedStyle.copy(color = around), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
 

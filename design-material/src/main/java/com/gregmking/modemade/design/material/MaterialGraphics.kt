@@ -131,7 +131,7 @@ internal fun MaterialThemePreview(mode: ThemeMode, onMode: (ThemeMode) -> Unit, 
                     } else Screen(option == ThemeMode.Dark, RoundedCornerShape(12.dp), Modifier.weight(1f))
                 }
                 Text(labels[index], color = if (selected) scheme.onSecondaryContainer else scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium))
+                    style = MaterialTheme.typography.labelMedium)
             }
         }
     }
