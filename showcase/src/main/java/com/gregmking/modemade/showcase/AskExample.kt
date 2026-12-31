@@ -108,7 +108,7 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
     AppAskOverlay(
         state,
         AskWords(
-            stringResource(R.string.ask_title), stringResource(R.string.ask_note), stringResource(R.string.ask_hint), stringResource(R.string.ask_follow_up),
+            stringResource(R.string.ask_title), stringResource(R.string.ask_hint), stringResource(R.string.ask_follow_up),
             stringResource(R.string.ask_send), stringResource(R.string.ask_stop), stringResource(R.string.ask_settings), stringResource(R.string.ask_close),
             stringResource(R.string.ask_new), stringResource(R.string.ask_back),
         ),

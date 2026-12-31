@@ -65,7 +65,7 @@ class AppAskState(val field: TextFieldState = TextFieldState()) {
 
 /** What an overlay says, or a screen reader says for it. A skin shows the ones it has a place for. */
 data class AskWords(
-    val title: String, val note: String, val hint: String, val followUpHint: String,
+    val title: String, val hint: String, val followUpHint: String,
     val send: String, val stop: String, val settings: String, val close: String, val new: String, val back: String,
 )
 

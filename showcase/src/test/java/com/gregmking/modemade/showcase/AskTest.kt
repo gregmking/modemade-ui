@@ -36,7 +36,7 @@ open class AskTest {
     open val skin: UiSkin = MaterialSkin
     open val name = "pixel"
 
-    private val words = AskWords("Title", "Note", "Ask anything", "Ask a follow-up", "Send", "Stop", "Settings", "Close", "New", "Back")
+    private val words = AskWords("Title", "Ask anything", "Ask a follow-up", "Send", "Stop", "Settings", "Close", "New", "Back")
     private var state by mutableStateOf(AppAskState(TextFieldState()))
     private var answer by mutableStateOf<String?>(null)
     private var alert by mutableStateOf<AskAlert?>(null)

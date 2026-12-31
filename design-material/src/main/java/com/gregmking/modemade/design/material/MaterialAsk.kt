@@ -97,7 +97,7 @@ internal fun MaterialAskOverlay(state: AppAskState, parts: AskParts, modifier: M
             val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
             Layout(content = {
                 Box(Modifier.layoutId(Part.Above).graphicsLayer { alpha = (1 - growth.value * 3).coerceIn(0f, 1f) }) {
-                    if (!grown) Above(parts)
+                    if (!grown) parts.alert?.let { Alert(it) }
                 }
                 Layout(content = {
                     if (!whole) AskBox(state.field, parts, Modifier.layoutId(Part.Ask).graphicsLayer { alpha = (1 - growth.value * 3).coerceIn(0f, 1f) })
@@ -161,19 +161,7 @@ internal fun MaterialAskOverlay(state: AppAskState, parts: AskParts, modifier: M
 
 private enum class Part { Above, Surface, Ask, Sheet }
 
-/** Over the box: what happens to an answer, or why there isn't one. */
-@Composable
-private fun Above(parts: AskParts) {
-    val scheme = MaterialTheme.colorScheme
-    val alert = parts.alert
-    if (alert != null) Alert(alert)
-    else Row(Modifier.shadow(6.dp, CircleShape).background(scheme.card).holdsTouches().heightIn(min = 36.dp).padding(start = 12.dp, end = 16.dp),
-        Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        MaterialSymbol(UiSymbol.Shield, null, Modifier.size(18.dp), scheme.primary)
-        Text(parts.words.note, color = scheme.onSurfaceVariant, style = flex(14, 20, FontWeight.Medium))
-    }
-}
-
+/** Over the box: why there is no answer. */
 @Composable
 private fun Alert(alert: AskAlert) {
     val scheme = MaterialTheme.colorScheme
