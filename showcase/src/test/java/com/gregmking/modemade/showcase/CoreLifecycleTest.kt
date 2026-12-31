@@ -1,6 +1,8 @@
 package com.gregmking.modemade.showcase
 
 import android.app.Application
+import android.content.res.Configuration
+import android.view.View
 import android.view.WindowInsetsController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -340,6 +342,26 @@ open class CoreLifecycleTest {
             assertEquals(0, controller.systemBarsAppearance and mask)
             assertEquals(unrelated, controller.systemBarsAppearance and unrelated)
         }
+    }
+
+    @Test
+    fun rotatingKeepsTheAppsSystemBarIcons() {
+        val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        lateinit var view: View
+        rule.setContent {
+            view = LocalView.current
+            ModemadeTheme(skin, ThemeMode.Dark, dynamicColor = false) { AppButton("Page", {}) }
+        }
+        rule.runOnIdle {
+            val controller = view.windowInsetsController!!
+            assertEquals(0, controller.systemBarsAppearance and mask)
+            // What Android's edge-to-edge setup does on a light phone, when the activity handles the rotation itself.
+            controller.setSystemBarsAppearance(mask, mask)
+            view.rootView.dispatchConfigurationChanged(Configuration(view.resources.configuration).apply {
+                orientation = Configuration.ORIENTATION_LANDSCAPE
+            })
+        }
+        rule.runOnIdle { assertEquals(0, view.windowInsetsController!!.systemBarsAppearance and mask) }
     }
 
     @Test
