@@ -1,3 +1,4 @@
+// matchRanges is adapted from Refrain (MIT), v1.9.3 711d7d3b56832b8f6f97a116242ef65b163a1960, feature/search/Highlight.kt.
 package com.gregmking.modemade.common
 
 import java.text.Normalizer
