@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.QuietIndication
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.ThemeSystemBarIcons
@@ -70,6 +72,9 @@ internal fun readable(preferred: Color, background: Color, least: Float = 4.5f):
     for (step in 0..19) lerp(preferred, end, step / 20f).let { if (contrast(it, background) >= least) return it }
     return end
 }
+
+/** The accent for words, as far from it as it takes to be read on what is behind them. */
+val oneUiAccentInk: Color @Composable @ReadOnlyComposable get() = readable(Modemade.tokens.colors.accent, LocalOneUiFill.current)
 
 /** Starts fast and settles slowly, as Samsung's guidelines ask for. */
 private val Ease = CubicBezierEasing(0.22f, 0.25f, 0f, 1f)

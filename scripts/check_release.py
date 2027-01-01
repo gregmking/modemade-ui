@@ -104,8 +104,11 @@ def main() -> None:
                 for notice in required:
                     if notice.read_bytes() not in small:
                         raise SystemExit(f"{apk}: missing exact notice {notice.name}")
+                # A text the app itself names for this skin belongs there, whoever else has it.
+                named = {notice.read_bytes() for notice in required}
                 for name, other in others.items():
-                    if (LICENSES / name).read_bytes() in small:
+                    text = (LICENSES / name).read_bytes()
+                    if text in small and text not in named:
                         raise SystemExit(f"{apk}: has the {other} skin's notice {name}")
                 for pair in args.same:
                     source, _, inside = pair.partition("=")
