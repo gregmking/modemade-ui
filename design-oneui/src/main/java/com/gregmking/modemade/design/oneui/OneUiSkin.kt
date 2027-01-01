@@ -1,5 +1,6 @@
 package com.gregmking.modemade.design.oneui
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import com.gregmking.modemade.design.api.*
 
@@ -128,6 +130,19 @@ object OneUiSkin : UiSkin {
     @Composable override fun PlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier, enabled: Boolean, icon: Dp) =
         OneUiPlay(playing, label, onToggle, modifier, enabled, icon)
     @Composable override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) = OneUiIconGroup(actions, modifier)
+    @Composable override fun LikeButton(liked: Boolean, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) =
+        OneUiLikeButton(liked, label, onClick, modifier, enabled)
+    @Composable override fun MadeUpCover(title: String, modifier: Modifier) = OneUiMadeUpCover(title, modifier)
+    @Composable override fun SettingBadge(tone: SettingTone, modifier: Modifier, content: UiSlot) = Unit
+    @Composable override fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp, color: Color) =
+        OneUiStatsChart(values, highlight, labels, description, modifier, height, color)
+    @Composable override fun ScrollIndex(section: String, letters: List<String>, fraction: () -> Float, dragging: Boolean, modifier: Modifier) =
+        OneUiScrollIndex(section, fraction, dragging, modifier)
+    @Composable override fun Page(title: String, backLabel: String, onBack: (() -> Unit)?, modifier: Modifier, foot: (@Composable ColumnScope.() -> Unit)?,
+        above: UiSlot?, aside: UiSlot?, titleStyle: TextStyle, content: @Composable ColumnScope.() -> Unit) =
+        OneUiPage(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
+    override fun widgetPalette(cover: Bitmap, dark: Boolean) = oneUiWidgetPalette(cover)
+    override fun widgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float) = oneUiWidgetCover(source, size, place, density)
     /** A pause is a lighter tap than a start. */
     override fun haptics(event: UiHaptic): List<HapticBeat> =
         if (event == UiHaptic.Pause) listOf(HapticBeat(HapticFeedbackType.KeyboardTap)) else defaultHaptics(event)

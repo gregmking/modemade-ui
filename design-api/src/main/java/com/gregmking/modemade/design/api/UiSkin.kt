@@ -447,7 +447,7 @@ interface UiSkin {
         DefaultThemePreview(mode, onMode, labels, modifier)
 
     @Composable
-    fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) =
+    fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp, color: Color) =
         DefaultStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable

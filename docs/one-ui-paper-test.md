@@ -31,7 +31,8 @@ Would a third skin fit without new branches in shared code? This walks the plann
 | Up next and chapters | Shown inside the player, as lyrics are, and not in a panel | Needs a new decision, off by default |
 | Asking and answers | A capsule at the bottom that glows while it listens, and a panel that grows from it | Yes, `AskOverlay` |
 | Blur behind floating pieces | The same as Nothing's, with its own tint | Yes, `backdropGlass` |
-| Level meter, empty page, made-up cover, launch | The defaults to begin with | Yes |
+| Level meter, made-up cover, chart, scroll index, page | Its own | Yes |
+| Empty page, launch, page changes | The defaults | Yes |
 | Haptics | Its own set behind the same `UiHaptic` names | Yes |
 
 ## What each app adds

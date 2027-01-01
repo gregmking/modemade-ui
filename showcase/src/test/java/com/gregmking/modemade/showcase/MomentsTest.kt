@@ -37,6 +37,7 @@ import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -45,6 +46,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** What every skin owes the apps beyond painting: decisions, patterns, covers and pages. */
 @RunWith(RobolectricTestRunner::class)
@@ -71,8 +73,10 @@ open class MomentsTest {
         val pixels = titles.indices.map { i ->
             rule.onNodeWithTag("c$i").captureToImage().asAndroidBitmap().let { b -> IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }.toList() }
         }
-        assertEquals(pixels[0], pixels[3])
-        assertEquals(3, pixels.toSet().size)
+        // A fade from one color to another is dithered by where it is on the screen, which moves a pixel by a shade.
+        fun same(a: List<Int>, b: List<Int>) = a.size == b.size && a.indices.all { i -> listOf(0, 8, 16).all { abs((a[i] shr it and 255) - (b[i] shr it and 255)) <= 2 } }
+        assertTrue(same(pixels[0], pixels[3]))
+        for ((a, b) in listOf(0 to 1, 0 to 2, 1 to 2)) assertFalse(same(pixels[a], pixels[b]))
     }
 
     @Test fun likingSaysWhatItDoesAndWhetherItIsOn() {
@@ -172,7 +176,7 @@ open class MomentsTest {
     @Test fun chartWordsStandUnderTheirColumnsAndInsideTheChart() {
         show {
             Box(Modifier.width(300.dp)) {
-                ChartLabels(listOf(ChartLabel(0, "first"), ChartLabel(1, "middle"), ChartLabel(2, "last")), 3) { Box(Modifier.size(20.dp).testTag(it)) }
+                ChartLabels(listOf(ChartLabel(0, "first"), ChartLabel(1, "middle"), ChartLabel(2, "last")), 3) { Box(Modifier.size(20.dp).testTag(it.text)) }
             }
         }
         rule.onNodeWithTag("first").assertLeftPositionInRootIsEqualTo(40.dp)

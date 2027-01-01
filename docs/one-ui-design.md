@@ -14,7 +14,12 @@
 - **Motion.** 300 ms, fast at first and slow to settle, as Samsung's guidelines ask. Haptics are the shared patterns, with a lighter tap for pause than for play.
 - **Loading.** A library waits as the rows it will have. Everything else is a ring and its words.
 
-Pages with a large centered title, the empty pages, charts and widgets come next. Until then they are the shared defaults.
+- **Pages without tabs.** Settings and the like have their name large in the middle (`AppPage`). Once it has scrolled away it stands small beside the back button, which stays. Settings have no icons in front of them.
+- **Nothing there.** A line in the middle of the page and a button, without a picture. A cover that is missing is two shades of a color picked by the title, with its initials.
+- **Charts.** Round bars, light but for the one pointed out, in the app's own color where it gives one (`AppStatsChart(color)`), else in blue.
+- **Widgets.** A player's card takes the cover's color, deepened until white words can be read on it, in light and dark alike. Play is a white circle, and the buttons beside it are only signs. Without a cover, and in the other widgets, the card is the theme's. Corners are 28 dp.
+
+What the shared defaults already draw as the mockups do is left to them: the theme's choice, the player's row of buttons, the launch and the way pages change. Samsung's guidelines say nothing about that last one, so look at it on a Galaxy phone.
 
 ## Review
 
