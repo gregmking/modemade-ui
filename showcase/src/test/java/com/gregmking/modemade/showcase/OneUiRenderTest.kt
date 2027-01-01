@@ -2,6 +2,7 @@ package com.gregmking.modemade.showcase
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +35,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
@@ -65,6 +69,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.gregmking.modemade.design.api.AppActionPair
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppDialog
@@ -93,6 +100,7 @@ import com.gregmking.modemade.design.api.AppValueBar
 import com.gregmking.modemade.design.api.ChartLabel
 import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.LocalPageBeside
 import com.gregmking.modemade.design.api.LocalPageTop
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.ModemadeTheme
@@ -106,6 +114,8 @@ import com.gregmking.modemade.design.api.rememberAppSearchState
 import com.gregmking.modemade.design.oneui.OneUiMenu
 import com.gregmking.modemade.design.oneui.OneUiMenuItem
 import com.gregmking.modemade.design.oneui.OneUiLitPage
+import com.gregmking.modemade.design.oneui.OneUiSideMenu
+import com.gregmking.modemade.design.oneui.OneUiSideMenuItem
 import com.gregmking.modemade.design.oneui.OneUiSkin
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -576,6 +586,46 @@ class OneUiRenderTest {
         rule.onNodeWithText("All").assertIsSelected()
         rule.onNodeWithText("Started").assertIsNotSelected()
     }
+
+    private fun sideMenu(mode: ThemeMode, name: String) {
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, mode, dynamicColor = false) {
+                Row(Modifier.fillMaxSize().background(Modemade.tokens.colors.page)) {
+                    OneUiSideMenu("Voice", listOf("Dictate" to UiSymbol.Mic, "Recent dictations" to UiSymbol.History, "Ways to start" to UiSymbol.Keyboard).map { (label, icon) ->
+                        OneUiSideMenuItem(label, { AppSymbol(icon) }, icon == UiSymbol.Keyboard, "1 waits to be sent".takeIf { icon == UiSymbol.History }) {}
+                    }, Modifier.width(340.dp))
+                    CompositionLocalProvider(LocalPageBeside provides true) {
+                        AppPage("Ways to start", "Back", null) { AppPageIntro("Any of these can start or finish dictation"); AppListRow("Keyboard button") }
+                    }
+                }
+            }
+        }
+        capture("oneui-side-menu-$name")
+    }
+
+    /** The list at the side stays where it is when something is typed on the page beside it. */
+    @Test
+    @Config(qualifiers = "w900dp-h720dp-notnight-mdpi")
+    fun theKeyboardMovesNothingAtTheSide() {
+        lateinit var view: View
+        var keyboard = 0
+        rule.setContent {
+            view = LocalView.current
+            keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
+            ModemadeTheme(OneUiSkin, ThemeMode.Light, dynamicColor = false) {
+                OneUiSideMenu("Voice", listOf(OneUiSideMenuItem("Dictate", {}, true) {}), Modifier.width(340.dp))
+            }
+        }
+        fun top() = rule.onNodeWithText("Dictate").fetchSemanticsNode().boundsInRoot.top
+        val before = top()
+        rule.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(view, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 300)).setVisible(WindowInsetsCompat.Type.ime(), true).build()) }
+        rule.waitForIdle()
+        assertEquals(300, keyboard)
+        assertEquals(before, top(), 1f)
+    }
+
+    @Test @Config(qualifiers = "w900dp-h720dp-notnight-mdpi") fun aListOfPagesAtTheSideInLight() = sideMenu(ThemeMode.Light, "light")
+    @Test @Config(qualifiers = "w900dp-h720dp-night-mdpi") fun aListOfPagesAtTheSideInDark() = sideMenu(ThemeMode.Dark, "dark")
 
     /** Each page keeps a picture of itself for its own header, and is not drawn in place of the other. */
     @Test

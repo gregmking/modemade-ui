@@ -24,14 +24,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.*
 
-/** The name of a page stands large in the middle. Once it has scrolled away it is beside the back button, which stays. */
+/** The name of a page stands large in the middle, or smaller at the side where the way around the app is beside it. Once it has scrolled away it is beside the back button, which stays. */
 @Composable
 internal fun OneUiPage(title: String, backLabel: String, onBack: (() -> Unit)?, modifier: Modifier, foot: (@Composable ColumnScope.() -> Unit)?,
     above: UiSlot?, aside: UiSlot?, titleStyle: TextStyle, content: @Composable ColumnScope.() -> Unit) {
     val spacing = Modemade.tokens.spacing
     val tight = LocalDensity.current.fontScale >= 1.5f || LocalConfiguration.current.screenHeightDp < 480
+    val beside = LocalPageBeside.current
     val scroll = rememberScrollState()
     var end by remember { mutableIntStateOf(Int.MAX_VALUE) }
     val away by remember { derivedStateOf { scroll.value >= end } }
@@ -49,8 +51,8 @@ internal fun OneUiPage(title: String, backLabel: String, onBack: (() -> Unit)?, 
             FieldsInView {
                 Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = spacing.page).padding(bottom = 16.dp), Arrangement.spacedBy(16.dp)) {
                     above?.invoke()
-                    AppStyledText(title, titleStyle, Modifier.fillMaxWidth().onPlaced { end = (it.positionInParent().y + it.size.height).toInt() }
-                        .padding(horizontal = spacing.textInset).padding(top = 12.dp, bottom = 8.dp).semantics { heading() }, align = TextAlign.Center)
+                    AppStyledText(title, if (beside) Modemade.tokens.typography.headline.copy(fontSize = 24.sp, lineHeight = 30.sp) else titleStyle, Modifier.fillMaxWidth().onPlaced { end = (it.positionInParent().y + it.size.height).toInt() }
+                        .padding(horizontal = spacing.textInset).padding(top = 12.dp, bottom = if (beside) 0.dp else 8.dp).semantics { heading() }, align = if (beside) TextAlign.Start else TextAlign.Center)
                     content()
                     if (foot != null && tight) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = foot)
                 }

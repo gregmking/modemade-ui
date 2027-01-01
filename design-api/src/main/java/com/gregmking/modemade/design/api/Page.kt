@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -46,11 +47,14 @@ fun AppPage(
     content: @Composable ColumnScope.() -> Unit,
 ) = Modemade.skin.Page(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
 
+/** True where the way around the app stands beside the page, as a list of its pages. A page that centers its name then starts it at the side, as a smaller one. */
+val LocalPageBeside = staticCompositionLocalOf { false }
+
 /** What an [AppPage] is for, right under its name. */
 @Composable
 fun AppPageIntro(text: String, modifier: Modifier = Modifier) =
     AppStyledText(text, Modemade.tokens.typography.body, modifier.fillMaxWidth().padding(horizontal = Modemade.tokens.spacing.textInset),
-        Modemade.tokens.colors.secondaryText, align = if (Modemade.decisions.centeredIntro) TextAlign.Center else null)
+        Modemade.tokens.colors.secondaryText, align = if (Modemade.decisions.centeredIntro && !LocalPageBeside.current) TextAlign.Center else null)
 
 /**
  * Around what scrolls on a page. Android only keeps the line being typed above the keyboard. This keeps the rest of the
