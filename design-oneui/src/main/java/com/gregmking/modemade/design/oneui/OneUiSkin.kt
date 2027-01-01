@@ -25,7 +25,8 @@ object OneUiSkin : UiSkin {
     override val sectionTone = TextTone.Secondary
     override val decisions = SkinDecisions(recentStrip = false, searchGallery = false, resultFigures = false, playerInSearch = true, coverColors = false,
         fullBleedCover = false, aboutCard = false, titleInBar = true, recapFillsScreen = true, centeredIntro = true, rowAction = ButtonKind.Text, listsInPlayer = true, loadsAsRows = true,
-        articles = ArticleLook(leadApart = true, leadInset = 0.dp, markCorner = 32))
+        articles = ArticleLook(leadApart = true, leadInset = 0.dp, markCorner = 32, header = ArticleHeader.Deck, quote = QuoteLook.Card,
+            spoken = SpokenLook.Accent, groupedSettings = false, outlinedChoice = true))
     override val ink: Color @Composable @ReadOnlyComposable get() = LocalOneUiInk.current
     override val widgetColors = WidgetColors(R.color.modemade_widget_title, R.color.modemade_widget_subtitle, R.color.modemade_widget_play_bg, R.color.modemade_widget_play_fg,
         R.color.modemade_widget_skip_bg, R.color.modemade_widget_icon, R.color.modemade_widget_rest, R.color.modemade_widget_accent)
@@ -94,6 +95,8 @@ object OneUiSkin : UiSkin {
         OneUiLoading(title, modifier, detail, progress, scene)
     @Composable override fun BusyMark(modifier: Modifier, label: String?, progress: (() -> Float)?, size: Dp, color: Color) =
         OneUiBusyMark(modifier, label, progress, size, color)
+    @Composable override fun Floating(modifier: Modifier, corner: Dp, content: UiSlot) = OneUiFloating(modifier, corner, content)
+    @Composable override fun ArticleToolbar(listen: PlayerAction?, actions: List<PlayerAction>, modifier: Modifier) = OneUiArticleToolbar(listen, actions, modifier)
     @Composable override fun ProgressLine(progress: (() -> Float)?, modifier: Modifier) = OneUiProgressLine(progress, modifier)
     @Composable override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier, tint: Color) =
         OneUiSymbol(symbol, description, modifier, tint.takeOrElse { LocalOneUiInk.current })

@@ -12,6 +12,10 @@ enum class ThemeMode { System, Light, Dark }
 private val LocalSkin = staticCompositionLocalOf<UiSkin?> { null }
 private val LocalTokens = staticCompositionLocalOf<UiTokens> { error("ModemadeTheme requires skin tokens") }
 
+/** What the theme was asked for, so that a page of it can be always light or dark and otherwise the same. */
+internal val LocalThemeMode = staticCompositionLocalOf { ThemeMode.System }
+internal val LocalDynamicColor = staticCompositionLocalOf { false }
+
 object Modemade {
     val tokens: UiTokens
         @Composable @ReadOnlyComposable get() = LocalTokens.current
@@ -31,7 +35,7 @@ fun ModemadeTheme(
     content: @Composable () -> Unit,
 ) {
     skin.Theme(mode, dynamicColor) { tokens ->
-        CompositionLocalProvider(LocalSkin provides skin, LocalTokens provides tokens, content = content)
+        CompositionLocalProvider(LocalSkin provides skin, LocalTokens provides tokens, LocalThemeMode provides mode, LocalDynamicColor provides dynamicColor, content = content)
     }
 }
 
