@@ -74,6 +74,16 @@ From the npm package `lucide-static` 1.96.0, under the same license, with the sa
 | File | `icons/file-text.svg` | `d08e6c3a1bc9c1d1b985171f11837e005caf372c` | `modemade_n_file_text` |
 | Screen | `icons/smartphone.svg` | `4da740560c60d96264e6104f15ead00dd8c7b028` | `modemade_n_smartphone` |
 
+From `lucide-static` 1.98.0, in the same way:
+
+| Neutral symbol | Source SVG | Blob | Vector resource |
+| --- | --- | --- | --- |
+| Sites | `icons/globe.svg` | `71d27e2c049114f21fa034ce9d638a7bd052d6d8` | `modemade_n_globe` |
+| Archive | `icons/archive.svg` | `7aa978445e75a8d68a7b9e7c621cee311c6ad9ca` | `modemade_n_archive` |
+| MarkAllRead | `icons/check-check.svg` | `5bdee74e034e4002b83b14f5957911570d46b5a5` | `modemade_n_check_check` |
+| TextSettings | `icons/case-sensitive.svg` | `b5b5fd37e0581f46cfd73b12e38c404eea63bc0b` | `modemade_n_case_sensitive` |
+| Notify | `icons/bell.svg` | `0d349e2412a1df959bb4072eceb9ee8c16b64800` | `modemade_n_bell` |
+
 ## Original drawings
 
 These are simple Modemade shapes in the same 24×24 grid and 1.65 stroke, not taken from Lucide: Remove (`modemade_n_minus`), Muted (`modemade_n_muted`), Share (`modemade_n_share`), Delete (`modemade_n_delete`), OpenLink (`modemade_n_open_link`), QueueRemove (`modemade_n_list_remove`), DragHandle (`modemade_n_drag`), Refresh (`modemade_n_refresh`), Fullscreen (`modemade_n_fullscreen`), FullscreenExit (`modemade_n_fullscreen_exit`). Muted and QueueRemove reuse the outlines of the Lucide `volume-2` and `list-plus` files above, so the Lucide notice covers those two.

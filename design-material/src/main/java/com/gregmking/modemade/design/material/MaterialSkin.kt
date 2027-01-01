@@ -104,6 +104,7 @@ import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.NavDestination
 import com.gregmking.modemade.design.api.NavigationLayout
+import com.gregmking.modemade.design.api.RowWords
 import com.gregmking.modemade.design.api.SeekRange
 import com.gregmking.modemade.design.api.StatusKind
 import com.gregmking.modemade.design.api.SurfaceTone
@@ -346,9 +347,9 @@ object MaterialSkin : UiSkin {
         groupPosition: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape,
         overline: String?, trailingText: String?, current: Boolean, playing: Boolean, liked: Boolean,
         swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
-        titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?) {
+        titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?, words: RowWords?) {
         MaterialMediaRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick,
-            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel)
+            groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel, words)
     }
 
     @Composable
@@ -446,6 +447,9 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun ProgressLine(progress: (() -> Float)?, modifier: Modifier) = MaterialProgressLine(progress, modifier)
+
+    @Composable
+    override fun ReadingProgress(progress: () -> Float, modifier: Modifier, small: Boolean) = MaterialReadingProgress(progress, modifier)
 
     @Composable
     override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier, tint: Color) = MaterialSymbol(symbol, description, modifier, tint)

@@ -153,3 +153,20 @@ internal fun NothingProgressLine(progress: (() -> Float)?, modifier: Modifier) {
         }
     }
 }
+
+/** Dots up to where you are. That place has the color of now, and is larger, so it isn't told by color alone. */
+@Composable
+internal fun NothingReadingProgress(progress: () -> Float, modifier: Modifier) {
+    val c = Modemade.tokens.colors
+    val ink = LocalNothingInk.current
+    Canvas(modifier.fillMaxWidth().height(10.dp)) {
+        val count = floor(size.width / 10.dp.toPx()).toInt().coerceAtLeast(2)
+        val step = size.width / count
+        val now = (progress() * (count - 1)).roundToInt()
+        for (i in 0 until count) {
+            val x = (i + 0.5f) * step
+            drawCircle(if (i == now) c.now else if (i < now) ink else c.off, (if (i == now) 4.dp else 2.4.dp).toPx(),
+                Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - x else x, size.height / 2))
+        }
+    }
+}

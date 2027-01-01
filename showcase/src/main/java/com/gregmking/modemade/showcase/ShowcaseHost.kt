@@ -69,6 +69,7 @@ internal fun ShowcaseHost(
                 ShowcaseContent(catalogOnly = true, onExit = exit, look = look)
             }
             4 -> AskExample(exit, look)
+            5 -> ArticleExample(exit)
             else -> AppSurface(Modifier.fillMaxSize(), SurfaceTone.Page) {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -79,16 +80,19 @@ internal fun ShowcaseHost(
                     AppListGroup {
                         AppListRow(stringResource(R.string.fixture_music), subtitle = stringResource(R.string.fixture_music_detail),
                             leading = { AppSymbol(UiSymbol.Albums) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
-                            groupPosition = GroupPosition(0, 4), onClick = { fixture = 1 })
+                            groupPosition = GroupPosition(0, 5), onClick = { fixture = 1 })
                         AppListRow(stringResource(R.string.fixture_podcasts), subtitle = stringResource(R.string.fixture_podcasts_detail),
                             leading = { AppSymbol(UiSymbol.Headphones) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
-                            groupPosition = GroupPosition(1, 4), onClick = { fixture = 2 })
+                            groupPosition = GroupPosition(1, 5), onClick = { fixture = 2 })
                         AppListRow(stringResource(R.string.fixture_ask), subtitle = stringResource(R.string.fixture_ask_detail),
                             leading = { AppSymbol(UiSymbol.Search) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
-                            groupPosition = GroupPosition(2, 4), onClick = { fixture = 4 })
+                            groupPosition = GroupPosition(2, 5), onClick = { fixture = 4 })
                         AppListRow(stringResource(R.string.fixture_catalog), subtitle = stringResource(R.string.fixture_catalog_detail),
                             leading = { AppSymbol(UiSymbol.Grid) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
-                            groupPosition = GroupPosition(3, 4), onClick = { fixture = 3 })
+                            groupPosition = GroupPosition(3, 5), onClick = { fixture = 3 })
+                        AppListRow(stringResource(R.string.fixture_articles), subtitle = stringResource(R.string.fixture_articles_detail),
+                            leading = { AppSymbol(UiSymbol.Sites) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
+                            groupPosition = GroupPosition(4, 5), onClick = { fixture = 5 })
                     }
                     AppText(stringResource(R.string.appearance), role = TextRole.Title)
                     AppChoice(listOf(Choice(stringResource(R.string.system)), Choice(stringResource(R.string.light)), Choice(stringResource(R.string.dark))),

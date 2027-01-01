@@ -80,6 +80,11 @@ internal fun OneUiSymbol(symbol: UiSymbol, description: String? = null, modifier
         UiSymbol.Photo -> R.drawable.modemade_s_image
         UiSymbol.File -> R.drawable.modemade_s_file
         UiSymbol.Screen -> R.drawable.modemade_s_phone
+        UiSymbol.Sites -> R.drawable.modemade_s_globe
+        UiSymbol.Archive -> R.drawable.modemade_s_archive
+        UiSymbol.MarkAllRead -> R.drawable.modemade_s_mark_all_read
+        UiSymbol.TextSettings -> R.drawable.modemade_s_text_settings
+        UiSymbol.Notify -> R.drawable.modemade_s_bell
     }
     Image(painterResource(resource), description, modifier, colorFilter = ColorFilter.tint(tint))
 }

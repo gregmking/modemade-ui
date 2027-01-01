@@ -92,6 +92,11 @@ internal fun NothingSymbol(
         UiSymbol.Photo -> R.drawable.modemade_n_image
         UiSymbol.File -> R.drawable.modemade_n_file_text
         UiSymbol.Screen -> R.drawable.modemade_n_smartphone
+        UiSymbol.Sites -> R.drawable.modemade_n_globe
+        UiSymbol.Archive -> R.drawable.modemade_n_archive
+        UiSymbol.MarkAllRead -> R.drawable.modemade_n_check_check
+        UiSymbol.TextSettings -> R.drawable.modemade_n_case_sensitive
+        UiSymbol.Notify -> R.drawable.modemade_n_bell
     }
     Image(
         painter = painterResource(resource),

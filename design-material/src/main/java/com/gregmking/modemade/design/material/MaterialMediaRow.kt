@@ -63,6 +63,7 @@ import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.Release
+import com.gregmking.modemade.design.api.RowWords
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
@@ -73,6 +74,7 @@ import com.gregmking.modemade.design.api.longOnlyClick
 import com.gregmking.modemade.design.api.matchStyle
 import com.gregmking.modemade.design.api.highlightedMatches
 import com.gregmking.modemade.design.api.rowLines
+import com.gregmking.modemade.design.api.sentenceLines
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,10 +142,10 @@ internal fun MaterialMediaRow(
     selected: Boolean?, stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?,
     position: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape, overline: String?, trailingText: String?,
     current: Boolean, playing: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
-    titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?,
+    titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?, words: RowWords?,
 ) {
     val colors = Modemade.tokens.colors
-    val lines = rowLines(artwork != null)
+    val lines = if (words != null) sentenceLines() else rowLines(artwork != null)
     val stack = LocalStack.current ?: remember { MaterialStack() }
     val placed = !LocalInGroup.current || position.count > 1
     // The row being played is a piece of its own, round at every corner.
@@ -162,6 +164,7 @@ internal fun MaterialMediaRow(
     val titleColor = when {
         selected == true -> colors.onSelected
         current -> MaterialTheme.colorScheme.onSecondaryContainer
+        words?.quiet == true -> colors.secondaryText
         else -> colors.onSurface
     }
     // The fill, the ink and the moving mark say which row is playing. A heavier title would be wider, and could wrap.
@@ -182,8 +185,8 @@ internal fun MaterialMediaRow(
                     }
                 }.heightIn(min = if (artwork != null) maxOf(56.dp, artworkSize + 16.dp) else 56.dp)
                     .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
-                    .padding(horizontal = 16.dp, vertical = if (artwork != null) 8.dp else 10.dp),
-                verticalAlignment = if (supportingContent != null) Alignment.Top else Alignment.CenterVertically,
+                    .padding(horizontal = 16.dp, vertical = if (words != null) 14.dp else if (artwork != null) 8.dp else 10.dp),
+                verticalAlignment = if (supportingContent != null && words == null) Alignment.Top else Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 leading?.invoke()
@@ -198,7 +201,8 @@ internal fun MaterialMediaRow(
                         }
                     }
                 }
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(if (words != null) 5.dp else 0.dp)) {
+                    words?.above?.invoke()
                     overline?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.secondaryText) }
                     val subtitleColor = if (selected == true) colors.onSelected else if (current) titleColor.copy(alpha = 0.8f) else colors.secondaryText
                     val match = matchStyle(colors.accent, titleColor)

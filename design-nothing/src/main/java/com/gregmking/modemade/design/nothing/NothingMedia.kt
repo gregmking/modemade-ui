@@ -35,7 +35,7 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
     position:GroupPosition,artwork:UiSlot?,artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,
     current:Boolean,playing:Boolean,liked:Boolean,swipeStart:LabeledAction?,swipeEnd:LabeledAction?,
     supportingContent:UiSlot?,interactionKey:Any?,titleMatchRanges:List<IntRange>,subtitleMatchRanges:List<IntRange>,
-    onLongClickLabel:String?=null) {
+    onLongClickLabel:String?=null,words:RowWords?=null) {
     val c=Modemade.tokens.colors
     val tokens=Modemade.tokens
     // A menu names no places: its rows are cut by the group around them.
@@ -65,17 +65,18 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
         }
         val rowContent:UiSlot = {
             Row(Modifier.fillMaxWidth().heightIn(min=if(artwork!=null)64.dp else 52.dp).padding(start=if(artwork!=null&&leading==null)12.dp else tokens.spacing.rowInset,end=tokens.spacing.rowInset).padding(vertical=if(artwork!=null)8.dp else 14.dp),
-                horizontalArrangement=Arrangement.spacedBy(Modemade.tokens.spacing.iconGap),verticalAlignment=if(supportingContent==null)Alignment.CenterVertically else Alignment.Top) {
+                horizontalArrangement=Arrangement.spacedBy(Modemade.tokens.spacing.iconGap),verticalAlignment=if(supportingContent==null||words!=null)Alignment.CenterVertically else Alignment.Top) {
                 leading?.invoke()
                 artwork?.let{
                     Box(Modifier.size(artworkSize).clip(if(artworkShape==ArtworkShape.Circle)CircleShape else RoundedCornerShape(8.dp))) {
                         it()
                     }
                 }
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                    val lines=rowLines(artwork!=null)
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(if(words!=null)5.dp else 2.dp)) {
+                    val lines=if(words!=null)sentenceLines() else rowLines(artwork!=null)
+                    words?.above?.invoke()
                     overline?.let{NothingText(it,role=TextRole.Caption,tone=TextTone.Secondary)}
-                    NothingText(title,role=if(artwork!=null)TextRole.Body else TextRole.RowTitle,tone=if(!enabled)TextTone.Secondary else TextTone.Content,maxLines=lines,matchRanges=titleMatchRanges,highlightAccent=enabled)
+                    NothingText(title,role=if(artwork!=null||words!=null)TextRole.Body else TextRole.RowTitle,tone=if(!enabled||words?.quiet==true)TextTone.Secondary else TextTone.Content,maxLines=lines,matchRanges=titleMatchRanges,highlightAccent=enabled)
                     subtitle?.let{NothingText(it,role=TextRole.Supporting,tone=TextTone.Secondary,maxLines=lines,matchRanges=subtitleMatchRanges,highlightAccent=enabled)}
                     supportingContent?.invoke()
                 }
