@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
@@ -21,6 +24,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import com.gregmking.modemade.design.api.*
+import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import com.gregmking.modemade.design.oneui.OneUiSkin
@@ -78,6 +83,17 @@ open class ArticleTest {
         rule.onNodeWithContentDescription("Save").performClick()
         assertEquals(0 to 1, opened to saved)
         assertEquals("More", rule.onNodeWithText("Dark places").fetchSemanticsNode().config[SemanticsActions.OnLongClick].label)
+    }
+
+    /** In a list that loads as it scrolls there is no group around the rows. */
+    @Test fun aRowThatCanBeSwipedStaysInItsCard() {
+        var card = Color.Unspecified
+        show {
+            card = Modemade.tokens.colors.row
+            AppArticleRow(article(), {}, swipeStart = LabeledAction("Save", {}), swipeEnd = LabeledAction("Mark as read", {}))
+        }
+        val drawn = rule.onNodeWithText("Dark places").captureToImage().toPixelMap()
+        assertEquals(card.toArgb(), drawn[drawn.width / 2, 8].toArgb())
     }
 
     @Test fun progressIsSaidOnlyWithALabel() {

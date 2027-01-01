@@ -51,8 +51,9 @@ internal fun OneUiMediaRow(title: String, modifier: Modifier, subtitle: String?,
     val c = tokens.colors
     // What is played stands on the page itself, also in its album, where it has no cover; the rest is in cards.
     // On a page lit by a cover the accent could be any color's neighbor, so there what plays is told by the page.
+    // Articles are read, not played, so they stay in cards though they can be swiped.
     val seed = LocalOneUiSeed.current
-    val card = artwork == null && swipeStart == null && swipeEnd == null || LocalOneUiGroup.current
+    val card = artwork == null && swipeStart == null && swipeEnd == null || words != null || LocalOneUiGroup.current
     val top = if (position.index == 0) tokens.shapes.groupOuter else tokens.shapes.groupInner
     val bottom = if (position.index == position.count - 1) tokens.shapes.groupOuter else tokens.shapes.groupInner
     val shape = if (card) RoundedCornerShape(top, top, bottom, bottom) else RoundedCornerShape(0.dp)
