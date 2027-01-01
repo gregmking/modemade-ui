@@ -42,7 +42,7 @@ private fun chip(openLabel: String, onSource: (AnswerSource) -> Unit): AnswerChi
     }) { source ->
         DisableSelection {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(fill).clickable(onClickLabel = openLabel, role = Role.Button, onClick = { onSource(source) })
-                .semantics { contentDescription = source.site }, Alignment.Center) {
+                .semantics { contentDescription = source.description }, Alignment.Center) {
                 AppStyledText(source.number.toString(), style, color = Modemade.tokens.colors.onPage, maxLines = 1)
             }
         }

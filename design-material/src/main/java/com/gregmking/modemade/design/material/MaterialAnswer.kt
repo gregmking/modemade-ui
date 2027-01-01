@@ -77,7 +77,7 @@ private fun chip(openLabel: String, onSource: (AnswerSource) -> Unit): AnswerChi
     }) { source ->
         DisableSelection {
             Row(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClickLabel = openLabel, role = Role.Button, onClick = { onSource(source) })
-                .padding(start = 4.dp, end = 9.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                .semantics { contentDescription = source.description }.padding(start = 4.dp, end = 9.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
                 SiteMark(source, 16.dp)
                 Text(source.site, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style)
             }

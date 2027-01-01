@@ -217,7 +217,7 @@ open class AskTest {
     }
 
     @Test fun aCitationIsForItsOwnPageAndTheLineForAllOfThem() {
-        val sources = List(2) { AnswerSource(it + 1, "Page ${it + 1}", "site${it + 1}.example", "https://site${it + 1}.example/") }
+        val sources = List(2) { AnswerSource(it + 1, "Page ${it + 1}", "site.example", "https://site.example/${it + 1}") }
         val opened = mutableListOf<AnswerSource>()
         var listed = 0
         rule.setContent {
@@ -227,6 +227,10 @@ open class AskTest {
         }
         val citations = rule.onAllNodes(SemanticsMatcher("opens a page") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Open" })
         citations.assertCountEquals(2)
+        citations[0].assertContentDescriptionEquals("Page 1, site.example")
+        citations[1].assertContentDescriptionEquals("Page 2, site.example")
+        val (left, right) = List(2) { citations[it].fetchSemanticsNode().boundsInRoot }
+        assertTrue("$left touches $right", left.right + 2 < right.left)
         citations[1].performClick()
         citations[0].performClick()
         assertEquals(sources.reversed(), opened)

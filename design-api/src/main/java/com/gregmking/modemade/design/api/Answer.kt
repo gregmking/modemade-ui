@@ -93,6 +93,9 @@ fun AppSourceList(title: String, groups: List<SourceGroup>, openLabel: String, o
 
 // For skins.
 
+/** What a screen reader says for a citation: two pages can be from one site. */
+val AnswerSource.description get() = "$title, $site"
+
 /** How a skin draws a citation in a line of text: how much room it takes, and what is there. */
 class AnswerChip(val size: @Composable (AnswerSource) -> DpSize, val content: @Composable (AnswerSource) -> Unit)
 
