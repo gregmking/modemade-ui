@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
@@ -44,6 +45,12 @@ fun AppPage(
     titleStyle: TextStyle = Modemade.tokens.typography.hero,
     content: @Composable ColumnScope.() -> Unit,
 ) = Modemade.skin.Page(title, backLabel, onBack, modifier, foot, above, aside, titleStyle, content)
+
+/** What an [AppPage] is for, right under its name. */
+@Composable
+fun AppPageIntro(text: String, modifier: Modifier = Modifier) =
+    AppStyledText(text, Modemade.tokens.typography.body, modifier.fillMaxWidth().padding(horizontal = Modemade.tokens.spacing.textInset),
+        Modemade.tokens.colors.secondaryText, align = if (Modemade.decisions.centeredIntro) TextAlign.Center else null)
 
 /**
  * Around what scrolls on a page. Android only keeps the line being typed above the keyboard. This keeps the rest of the

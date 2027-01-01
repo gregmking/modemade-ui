@@ -206,8 +206,11 @@ private fun Listening(state: AppAskState, parts: AskParts, listening: AskListeni
             val out = 7.dp.roundToPx()
             val placed = measurable.measure(Constraints.fixed(constraints.maxWidth + 2 * out, constraints.maxHeight + 2 * out))
             layout(constraints.maxWidth, constraints.maxHeight) { placed.place(-out, -out) }
-        }.graphicsLayer { alpha = if (listening.isOn && !listening.isEnding) 0.45f + 0.35f * listening.level().coerceIn(0f, 1f) else 0.3f }
-            .blur(13.dp, BlurredEdgeTreatment.Unbounded).background(lit, RoundedCornerShape(37.dp)))
+        }.blur(13.dp, BlurredEdgeTreatment.Unbounded).drawBehind {
+            // A layer of its own for this would cut the blur off at its edges.
+            val strength = if (listening.isOn && !listening.isEnding) 0.45f + 0.35f * listening.level().coerceIn(0f, 1f) else 0.3f
+            drawRoundRect(lit, cornerRadius = CornerRadius(37.dp.toPx()), alpha = strength)
+        })
         Inked(a.field) {
             Column(Modifier.fillMaxWidth().background(lit, RoundedCornerShape(30.dp)).padding(2.dp).clip(RoundedCornerShape(28.dp)).background(a.field).holdsTouches().semantics { paneTitle = listening.title }) {
                 Attachments(parts, Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp), offers = false)
@@ -257,8 +260,11 @@ private fun Stop(label: String, onClick: () -> Unit) = OneUiClickable(onClick, M
 @Composable
 private fun Send(label: String, enabled: Boolean, onClick: () -> Unit) {
     val c = Modemade.tokens.colors
-    OneUiClickable(onClick, Modifier.size(48.dp), enabled, ink = c.onAccent, description = label) {
-        Box(Modifier.size(42.dp).background(if (enabled) c.accent else askColors.chip, CircleShape), Alignment.Center) { OneUiSymbol(UiSymbol.Send, null, Modifier.size(21.dp)) }
+    OneUiClickable(onClick, Modifier.size(48.dp), enabled, description = label) {
+        // The circle is smaller than what can be tapped, so the sign's color has to go by the circle.
+        Box(Modifier.size(42.dp).background(if (enabled) c.accent else askColors.chip, CircleShape), Alignment.Center) {
+            OneUiSymbol(UiSymbol.Send, null, Modifier.size(21.dp), if (enabled) c.onAccent else c.secondaryText)
+        }
     }
 }
 

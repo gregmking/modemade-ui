@@ -46,6 +46,10 @@ data class SkinDecisions(
     val titleInBar: Boolean = false,
     /** A year's Recap is drawn to the edges of the screen, behind the row that shows how far along you are. */
     val recapFillsScreen: Boolean = false,
+    /** The words under a page's name are centered, as the name is. */
+    val centeredIntro: Boolean = false,
+    /** What can be done about a setting, at the end of its row. */
+    val rowAction: ButtonKind = ButtonKind.Secondary,
 )
 
 val Modemade.decisions: SkinDecisions

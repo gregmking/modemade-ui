@@ -22,7 +22,8 @@ import com.gregmking.modemade.design.api.*
 object OneUiSkin : UiSkin {
     override val defaultDynamicColor = false
     override val sectionTone = TextTone.Secondary
-    override val decisions = SkinDecisions(recentStrip = false, coverColors = false, fullBleedCover = false, aboutCard = false, recapFillsScreen = true)
+    override val decisions = SkinDecisions(recentStrip = false, coverColors = false, fullBleedCover = false, aboutCard = false, recapFillsScreen = true,
+        centeredIntro = true, rowAction = ButtonKind.Text)
     override val ink: Color @Composable @ReadOnlyComposable get() = LocalOneUiInk.current
     override val widgetColors = WidgetColors(R.color.modemade_widget_title, R.color.modemade_widget_subtitle, R.color.modemade_widget_play_bg, R.color.modemade_widget_play_fg,
         R.color.modemade_widget_skip_bg, R.color.modemade_widget_icon, R.color.modemade_widget_rest, R.color.modemade_widget_accent)

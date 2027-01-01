@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,21 +59,27 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.AppActionPair
+import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppDialog
 import com.gregmking.modemade.design.api.AppEmptyPage
 import com.gregmking.modemade.design.api.AppIconButton
 import com.gregmking.modemade.design.api.AppLikeButton
+import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppMadeUpCover
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppPage
+import com.gregmking.modemade.design.api.AppPageIntro
 import com.gregmking.modemade.design.api.AppPageScroll
 import com.gregmking.modemade.design.api.AppPageTop
+import com.gregmking.modemade.design.api.AppRowGroup
 import com.gregmking.modemade.design.api.AppScaffold
 import com.gregmking.modemade.design.api.AppSearchField
 import com.gregmking.modemade.design.api.AppStatsChart
 import com.gregmking.modemade.design.api.AppSurface
 import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.AppText
+import com.gregmking.modemade.design.api.AppTextField
 import com.gregmking.modemade.design.api.AppTransport
 import com.gregmking.modemade.design.api.ChartLabel
 import com.gregmking.modemade.design.api.EmptyScene
@@ -85,6 +92,7 @@ import com.gregmking.modemade.design.api.PaneWindow
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.decisions
 import com.gregmking.modemade.design.api.rememberAppSearchState
 import com.gregmking.modemade.design.oneui.OneUiSkin
 import java.io.File
@@ -309,6 +317,27 @@ class OneUiRenderTest {
         }
         settle()
         capture("oneui-quiet-pieces-$name")
+    }
+
+    @Test fun aFieldOnAPageInLight() = fieldOnAPage(ThemeMode.Light, "light")
+    @Test fun aFieldOnAPageInDark() = fieldOnAPage(ThemeMode.Dark, "dark")
+
+    /** A page that asks for something: words under its name, lines to write on, and a setting with its action. */
+    private fun fieldOnAPage(mode: ThemeMode, name: String) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, mode, dynamicColor = false) {
+                AppPage("Connect", "Back", {}, foot = { AppActionPair(LabeledAction("Continue", {})) }) {
+                    AppPageIntro("Your questions go straight to the company you choose, with your own key.")
+                    AppTextField(TextFieldState(), "API key", secret = true, placeholder = "Paste your key")
+                    AppTextField(TextFieldState("wrong"), "API key", secret = true, error = "This key wasn’t accepted. Copy it again.")
+                    AppTextField(TextFieldState("Keep it short."), "Instructions", minLines = 3, maxLines = 5, showLabel = false)
+                    AppRowGroup({ AppListRow("Home screen widget", subtitle = "Ask without opening the app", groupPosition = it, trailing = { AppButton("Add", {}, kind = Modemade.decisions.rowAction) }) })
+                }
+            }
+        }
+        settle()
+        capture("oneui-field-$name")
     }
 
     /** The large name goes with the page, and is then beside the button that stays. It is read out once. */
