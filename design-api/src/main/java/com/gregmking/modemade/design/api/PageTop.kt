@@ -25,6 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -56,8 +57,10 @@ class PageHeader internal constructor() {
     val isKnown: Boolean get() = lists.isNotEmpty()
     /** How much lower the header is now than over a page at its top, in pixels. Set it while measuring; the page then stays where it is. */
     var folded = 0
-    /** The header is only a few pieces that float over the page and can be read by themselves, so the page shows between them. */
+    /** The first [floating] pixels of the header are pieces that float over the page and can be read by themselves, so the page shows between them. */
     var floats by mutableStateOf(false)
+    /** Set it while measuring, like [folded]. */
+    var floating = 0
 
     internal fun add(list: ScrollableState) { lists += list }
     internal fun remove(list: ScrollableState) { lists -= list }
@@ -93,11 +96,16 @@ fun AppPageTop(modifier: Modifier = Modifier, header: UiSlot? = null, fade: Bool
     val backdrop = if (LocalPageGlass.current) rememberGraphicsLayer().let { remember(it) { Backdrop(it) } } else null
     val around = backdrop ?: LocalBackdrop.current
     val head = remember { PageHeader() }
+    val clock = WindowInsets.statusBars
     SubcomposeLayout(modifier) { constraints ->
         val top = subcompose("header") {
             Box(Modifier.fillMaxWidth().drawBehind {
-                // Enough for the clock, and gone before the middle of what floats.
-                if (head.floats) drawRect(Brush.verticalGradient(0f to page, 0.5f to page.copy(alpha = 0f)), alpha = shade)
+                if (head.floats) {
+                    // Enough for the clock, and gone before the middle of what floats. Anything below that, such as an error, keeps its ground.
+                    val end = (clock.getTop(this) + head.floating).toFloat().coerceAtMost(size.height)
+                    drawRect(Brush.verticalGradient(0f to page, 0.5f to page.copy(alpha = 0f), endY = end), size = size.copy(height = end), alpha = shade)
+                    if (end < size.height) drawRect(page, Offset(0f, end), size.copy(height = size.height - end), alpha = shade)
+                }
                 else if (shade > 0f && bar) drawRect(page, alpha = shade)
                 else if (shade > 0f) drawRect(Brush.verticalGradient(0.72f to page, 1f to page.copy(alpha = 0f)), alpha = shade) }
                 .windowInsetsPadding(WindowInsets.statusBars), contentAlignment = Alignment.TopStart) {

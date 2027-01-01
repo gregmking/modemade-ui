@@ -30,7 +30,7 @@ import com.gregmking.modemade.design.api.ThemeSystemBarIcons
 import com.gregmking.modemade.design.api.UiSymbol
 import kotlin.math.abs
 
-/** What a page of a Recap is lit by: a deep color, a lighter one, and a third that only shows at the bottom. White can be read on the first two. */
+/** What a page of a Recap is lit by: a deep color, a lighter one, and a third that only shows at the bottom. White can be read on all of it. */
 enum class OneUiSky(private val deep: Color, private val middle: Color, private val low: Color) {
     Blue(Color(0xFF1E3A66), Color(0xFF3D5E96), Color(0xFFF4C24E)),
     Violet(Color(0xFF35246B), Color(0xFF6B4BA8), Color(0xFFFF9EC4)),
@@ -39,10 +39,16 @@ enum class OneUiSky(private val deep: Color, private val middle: Color, private 
     Dusk(Color(0xFF1D2748), Color(0xFF7A4468), Color(0xFFFFA564)),
     Ember(Color(0xFF5B1D18), Color(0xFFA8432F), Color(0xFFFFC56B));
 
+    /** The last one is as light as leaves the large white words there readable. */
+    internal fun colors(dark: Boolean): List<Color> {
+        val (a, b, c) = listOf(deep, middle, low).map { if (dark) lerp(it, Color.Black, 0.45f) else it }
+        return listOf(a, b, (0..21).map { lerp(b, c, 0.63f - it * 0.03f) }.first { contrast(Color.White, it) >= 3f })
+    }
+
     /** From the top down, a little askew. Darker in the dark theme. */
     fun Modifier.sky(dark: Boolean): Modifier = drawBehind {
-        val (a, b, c) = listOf(deep, middle, low).map { if (dark) lerp(it, Color.Black, 0.45f) else it }
-        drawRect(Brush.linearGradient(0f to a, 0.48f to b, 1f to lerp(b, c, 0.63f), start = Offset(size.width * 0.35f, 0f), end = Offset(size.width * 0.65f, size.height)))
+        val (a, b, c) = colors(dark)
+        drawRect(Brush.linearGradient(0f to a, 0.48f to b, 1f to c, start = Offset(size.width * 0.35f, 0f), end = Offset(size.width * 0.65f, size.height)))
     }
 }
 
@@ -57,7 +63,7 @@ fun OneUiStoryPage(sky: OneUiSky, index: Int, count: Int, closeLabel: String, cl
         BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { seen = abs(it.positionInWindow().x) < it.size.width / 2 }.then(with(sky) { Modifier.sky(dark) })
             .windowInsetsPadding(WindowInsets.safeDrawing)) {
             val density = LocalDensity.current
-            // A page is made for a phone, and gets smaller as a whole where there is less room.
+            // A page is made for a phone. Where there is less room its pictures and gaps get smaller, but the words don't.
             val part = minOf(maxHeight / 780.dp, maxWidth / 390.dp).coerceIn(0.6f, 1f)
             CompositionLocalProvider(LocalDensity provides Density(density.density * part, density.fontScale / part)) { content() }
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp)) {

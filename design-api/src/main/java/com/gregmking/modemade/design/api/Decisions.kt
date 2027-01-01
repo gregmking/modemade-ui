@@ -56,7 +56,7 @@ data class SkinDecisions(
     val rowAction: ButtonKind = ButtonKind.Secondary,
     /** Up next and chapters open inside the player, as lyrics do. Otherwise they come in a panel over it. */
     val listsInPlayer: Boolean = false,
-    /** A page that is opening shows the shapes of its rows, from the top down. Otherwise a picture in its middle. */
+    /** The library shows, while it opens, the shapes of its rows, from the top down. Otherwise a picture in its middle. */
     val loadsAsRows: Boolean = false,
 )
 

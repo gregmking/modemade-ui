@@ -63,18 +63,18 @@ internal fun OneUiDialog(title: String, message: String, confirmLabel: String, d
 
 @Composable
 internal fun OneUiFormDialog(title: String, confirm: LabeledAction, dismiss: LabeledAction, content: @Composable ColumnScope.() -> Unit) =
-    DialogCard(title, confirm, dismiss, Modemade.tokens.colors.accent, content)
+    DialogCard(title, confirm, dismiss, Modemade.tokens.colors.accent) { Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), content = content) }
 
 /** A card floating over the bottom of the screen, where a thumb reaches it. */
 @Composable
 private fun DialogCard(title: String, confirm: LabeledAction, dismiss: LabeledAction, color: Color, content: @Composable ColumnScope.() -> Unit) {
-    val latestDismiss by rememberUpdatedState(dismiss.onClick)
+    val latestDismiss by rememberUpdatedState({ if (dismiss.enabled) dismiss.onClick() })
     val c = Modemade.tokens.colors
-    Dialog(onDismissRequest = dismiss.onClick, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = { latestDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.BottomCenter) {
             // Back and the words say the same to a screen reader.
             Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { latestDismiss() } })
-            CompositionLocalProvider(LocalOneUiInk provides c.onSurface, LocalOneUiFill provides c.surface) {
+            CompositionLocalProvider(LocalOneUiInk provides c.onSurface, LocalOneUiFill provides c.surface, LocalOneUiSeed provides null) {
                 Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 16.dp).widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight * 0.9f).clip(CardShape).background(c.surface)
                     .holdsTouches().padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 14.dp)) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) {
@@ -118,8 +118,8 @@ internal fun OneUiPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp,
             val most = maxHeight * 0.92f
             Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = closeLabel, onClick = onDismiss)
                 .semantics { contentDescription = closeLabel })
-            // On the page's color, so that the cards in it are seen.
-            CompositionLocalProvider(LocalOneUiInk provides c.onPage, LocalOneUiFill provides c.page) {
+            // On the page's color, so that the cards in it are seen. No cover shines through it.
+            CompositionLocalProvider(LocalOneUiInk provides c.onPage, LocalOneUiFill provides c.page, LocalOneUiSeed provides null) {
                 Column(Modifier.padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 16.dp).widthIn(max = maxWidth).fillMaxWidth().heightIn(max = most)
                     .onSizeChanged { pull.height = it.height.toFloat().coerceAtLeast(1f) }.graphicsLayer { translationY = pull.distance }
                     .clip(CardShape).background(c.page)

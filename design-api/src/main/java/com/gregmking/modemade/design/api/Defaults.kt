@@ -50,7 +50,7 @@ internal fun DefaultPlayerActions(actions: List<PlayerAction>, modifier: Modifie
 }
 
 @Composable
-internal fun DefaultFormDialog(title: String, confirm: LabeledAction, dismiss: LabeledAction, content: @Composable ColumnScope.() -> Unit) = Dialog(dismiss.onClick) {
+internal fun DefaultFormDialog(title: String, confirm: LabeledAction, dismiss: LabeledAction, content: @Composable ColumnScope.() -> Unit) = Dialog({ if (dismiss.enabled) dismiss.onClick() }) {
     AppSurface(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             AppText(title, Modifier.semantics { heading() }, TextRole.Headline)

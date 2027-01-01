@@ -11,10 +11,13 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -49,17 +52,21 @@ internal fun OneUiMediaRow(title: String, modifier: Modifier, subtitle: String?,
     // What is played stands on the page itself, also in its album, where it has no cover; the rest is in cards.
     // On a page lit by a cover the accent could be any color's neighbor, so there what plays is told by the page.
     val seed = LocalOneUiSeed.current
-    val card = artwork == null && swipeStart == null || LocalOneUiGroup.current
+    val card = artwork == null && swipeStart == null && swipeEnd == null || LocalOneUiGroup.current
     val top = if (position.index == 0) tokens.shapes.groupOuter else tokens.shapes.groupInner
     val bottom = if (position.index == position.count - 1) tokens.shapes.groupOuter else tokens.shapes.groupInner
     val shape = if (card) RoundedCornerShape(top, top, bottom, bottom) else RoundedCornerShape(0.dp)
     val swipe = rememberRowSwipe(swipeStart, swipeEnd, enabled, interactionKey, tokens.motion.componentSpec)
-    val fill = if (selected == true) c.selected else if (card) c.surface else if (seed != null && swipe.action == null) Color.Transparent else c.page
+    val fill = if (selected == true) c.selected else if (card) c.surface else if (seed != null) Color.Transparent else c.page
     val ink = if (selected == true) c.onSelected else if (card) c.onSurface else c.onPage
     Box(modifier.fillMaxWidth().clip(shape).then(swipe.modifier)) {
         swipe.action?.let { action ->
             val under = if (action.removes) c.error else c.accent
-            Box(Modifier.matchParentSize().background(under).padding(horizontal = 24.dp),
+            // Only where the row has moved away: on a lit page it has no ground of its own to cover the rest with.
+            Box(Modifier.matchParentSize().drawWithContent {
+                val moved = swipe.offset(size.width)
+                clipRect(left = if (moved < 0) size.width + moved else 0f, right = if (moved < 0) size.width else moved) { this@drawWithContent.drawContent() }
+            }.background(under).padding(horizontal = 24.dp),
                 if (swipe.side > 0) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight) {
                 CompositionLocalProvider(LocalOneUiInk provides readable(c.onAccent, under), LocalOneUiFill provides under) {
                     action.icon?.invoke() ?: OneUiText(action.label, role = TextRole.Label)
@@ -84,7 +91,7 @@ internal fun OneUiMediaRow(title: String, modifier: Modifier, subtitle: String?,
                     subtitle?.let { OneUiText(it, role = TextRole.Supporting, tone = TextTone.Secondary, maxLines = lines, matchRanges = subtitleMatchRanges) }
                     supportingContent?.invoke()
                 }
-                if (liked) OneUiSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp), tint = c.accent)
+                if (liked) OneUiSymbol(UiSymbol.LikeFilled, modifier = Modifier.size(18.dp), tint = if (seed == null) c.accent else ink)
                 trailingText?.let { OneUiText(it, role = TextRole.Numeric, tone = if (current && seed == null) TextTone.Accent else TextTone.Secondary) }
                 trailing?.invoke()
             }
@@ -99,7 +106,7 @@ internal fun OneUiMediaRow(title: String, modifier: Modifier, subtitle: String?,
     }
 }
 
-/** The words start at the edge of the cover, where a round corner would cut them. */
+/** The words start close to the edge of the cover, where a round corner would cut them. */
 private val TileShape = RoundedCornerShape(18.dp, 18.dp, 4.dp, 4.dp)
 
 @Composable
@@ -159,7 +166,7 @@ internal fun OneUiMiniPlayer(title: String, subtitle: String?, artwork: UiSlot, 
         BoxWithConstraints(modifier.fillMaxWidth().shadow(8.dp, CircleShape, ambientColor = Color(0x59141428), spotColor = Color(0x59141428)).clip(CircleShape).background(fill).holdsTouches()) {
             // The cover and the name come first; what doesn't fit beside them is a swipe away.
             val room = maxWidth >= 320.dp
-            val ample = maxWidth >= 350.dp
+            val ample = maxWidth >= 350.dp && LocalDensity.current.fontScale < 1.3f
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 9.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OneUiClickable(onOpen, Modifier.weight(1f).then(gestures.modifier).semantics {
                     if (swipes.isNotEmpty()) customActions = swipes.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }

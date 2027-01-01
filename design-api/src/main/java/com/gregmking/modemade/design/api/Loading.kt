@@ -76,7 +76,7 @@ fun AppLoadingPage(
     bottom: Dp = LocalDockPadding.current,
 ) = Box(modifier.fillMaxSize().padding(top = top, bottom = bottom),
     // How far something is is a picture in every skin.
-    contentAlignment = if (progress == null && Modemade.decisions.loadsAsRows) Alignment.TopCenter else Alignment.Center) {
+    contentAlignment = if (progress == null && scene == EmptyScene.Library && Modemade.decisions.loadsAsRows) Alignment.TopCenter else Alignment.Center) {
     // Only very large text on a very short screen needs to scroll.
     Box(Modifier.verticalScroll(rememberScrollState())) { AppLoading(title, Modifier, detail, progress, scene, wait) }
 }

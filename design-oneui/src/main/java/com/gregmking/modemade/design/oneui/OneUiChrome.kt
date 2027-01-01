@@ -243,6 +243,7 @@ internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Mod
         val open = first + if (words == null) 0 else words.height + gap
         val height = lerp(open, first, away)
         page?.folded = open - height
+        page?.floating = height
         layout(constraints.maxWidth, height) {
             name.placeRelative(inset, (first - name.height) / 2)
             signs.placeRelative(constraints.maxWidth - edge - signs.width, (first - signs.height) / 2)

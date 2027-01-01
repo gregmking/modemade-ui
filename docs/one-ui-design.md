@@ -11,7 +11,7 @@
 - **Type.** Figtree stands in for Samsung's font, which can't be shipped. Names of pages are large and bold, rows medium. The icons are drawn for Modemade.
 - **Player.** Plain signs with a larger play sign and no circle behind it. The progress bar is a thin line with a round handle, cut where chapters start. A slider for a value is a thick track with a white handle.
 - **Menus.** What the three dots or a sort open is a card of plain words over that button (`OneUiMenu`). Holding a song still opens a panel, with signs.
-- **Lit by a cover.** The player and the year's story stand on two soft lights in the cover's color (`oneUiGlow`, `OneUiStoryPage`). There the blue steps back: what is chosen or played is told by the page's own ink.
+- **Lit from below.** The player stands on two soft lights in the cover's color (`oneUiGlow`), no stronger than quieter words can be read on. A page of the year's story has one of six skies (`OneUiStoryPage`). On the player the blue steps back: what is chosen or played is told by the page's own ink.
 - **Asking.** A capsule at the bottom, which glows while it listens. What was asked is a message of one's own, the answer stands in a panel with the field at its foot, and sources are small numbered squares.
 - **Motion.** 300 ms, fast at first and slow to settle, as Samsung's guidelines ask. Haptics are the shared patterns, with a lighter tap for pause than for play.
 - **Loading.** A library waits as the rows it will have. Everything else is a ring and its words.

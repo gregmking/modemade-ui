@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,6 +71,7 @@ import com.gregmking.modemade.design.api.AppFormDialog
 import com.gregmking.modemade.design.api.AppIconButton
 import com.gregmking.modemade.design.api.AppLikeButton
 import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppLoadingPage
 import com.gregmking.modemade.design.api.AppMadeUpCover
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppPage
@@ -123,6 +125,39 @@ class OneUiRenderTest {
         // Playing fixtures have real time-based visual animation; no unbounded auto-advance.
         rule.mainClock.advanceTimeBy(450L)
         rule.waitForIdle()
+    }
+
+    @Test
+    fun onlyTheLibraryWaitsAsRowsAndTheRestInTheMiddle() {
+        var scene by mutableStateOf(EmptyScene.Library)
+        rule.setContent { ModemadeTheme(OneUiSkin, ThemeMode.Light) { AppLoadingPage("Opening", scene = scene, wait = false) } }
+        val rows = rule.onNodeWithText("Opening").fetchSemanticsNode().boundsInRoot
+        scene = EmptyScene.Queue
+        rule.waitForIdle()
+        val page = rule.onRoot().fetchSemanticsNode().size.height
+        assertTrue("$rows", rows.top < page / 4)
+        assertTrue(rule.onNodeWithText("Opening").fetchSemanticsNode().boundsInRoot.top > page / 4)
+    }
+
+    /** What a header says under its tabs, such as an error, isn't over what scrolls. */
+    @Test
+    fun aHeaderKeepsItsGroundUnderWhatFloats() {
+        val list = LazyListState()
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light) {
+                AppScaffold("Music", listOf(NavDestination("Songs", icon = {}), NavDestination("Albums", icon = {})), 0, {}, edgeToEdge = true, showHeader = false) {
+                    AppPageTop(header = { Column { AppSearchField(rememberAppSearchState(), "Search"); Box(Modifier.fillMaxWidth().height(60.dp).testTag("under")) } }) {
+                        AppPageScroll(list)
+                        LazyColumn(state = list, modifier = Modifier.fillMaxSize()) { items(40) { Box(Modifier.fillMaxWidth().height(80.dp).background(Color.Red)) } }
+                    }
+                }
+            }
+        }
+        rule.onNode(hasScrollToIndexAction()).performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        val under = rule.onNodeWithTag("under").captureToImage().toPixelMap()
+        val page = Color(0xFFF3F3F5)
+        for (y in listOf(4, under.height / 2, under.height - 4)) assertEquals("$y", page, under[under.width / 2, y])
     }
 
     @Test

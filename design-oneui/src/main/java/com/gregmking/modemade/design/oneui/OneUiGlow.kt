@@ -14,8 +14,8 @@ import com.gregmking.modemade.design.api.Modemade
 @Composable
 fun Modifier.oneUiGlow(seed: Color? = LocalOneUiSeed.current): Modifier {
     val page = Modemade.tokens.colors.page
-    val near = lerp(page, seed ?: page, 0.42f)
-    val far = lerp(page, seed ?: page, 0.28f)
+    val near = if (seed == null) page else glowNear(page, Modemade.tokens.colors.onPage, seed)
+    val far = lerp(page, near, 0.67f)
     return background(page).drawBehind {
         drawRect(Brush.radialGradient(listOf(near, near.copy(alpha = 0f)), Offset(size.width * 0.15f, size.height), size.height * 0.5f))
         drawRect(Brush.radialGradient(listOf(far, far.copy(alpha = 0f)), Offset(size.width * 0.95f, size.height * 0.78f), size.height * 0.5f))
