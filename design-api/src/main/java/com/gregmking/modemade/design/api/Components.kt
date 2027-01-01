@@ -57,7 +57,9 @@ fun AppButton(
     modifier: Modifier = Modifier,
     kind: ButtonKind = ButtonKind.Primary,
     enabled: Boolean = true,
-) = Modemade.skin.Button(label, onClick, modifier, kind, enabled)
+    /** Before the label. A skin whose buttons are only words leaves it out. */
+    icon: UiSlot? = null,
+) = Modemade.skin.Button(label, onClick, modifier, kind, enabled, icon)
 
 @Composable
 fun AppToggle(

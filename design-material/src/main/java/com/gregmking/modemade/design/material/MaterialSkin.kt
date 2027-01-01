@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -312,11 +313,15 @@ object MaterialSkin : UiSkin {
     }
 
     @Composable
-    override fun Button(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean) {
+    override fun Button(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean, icon: UiSlot?) {
+        val content: @Composable RowScope.() -> Unit = {
+            icon?.let { Box(Modifier.padding(end = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize), Alignment.Center) { it() } }
+            M3Text(label)
+        }
         when (kind) {
-            ButtonKind.Primary -> M3Button(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled) { M3Text(label) }
-            ButtonKind.Secondary -> FilledTonalButton(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled) { M3Text(label) }
-            ButtonKind.Text -> TextButton(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled) { M3Text(label) }
+            ButtonKind.Primary -> M3Button(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled, content = content)
+            ButtonKind.Secondary -> FilledTonalButton(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled, content = content)
+            ButtonKind.Text -> TextButton(onClick, ButtonDefaults.shapes(), modifier, enabled = enabled, content = content)
         }
     }
 

@@ -136,6 +136,7 @@ interface UiSkin {
         modifier: Modifier,
         kind: ButtonKind,
         enabled: Boolean,
+        icon: UiSlot? = null,
     )
 
     @Composable
