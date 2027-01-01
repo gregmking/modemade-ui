@@ -90,7 +90,8 @@ val LocalPageGlass = staticCompositionLocalOf { false }
  */
 @Composable
 fun AppPageTop(modifier: Modifier = Modifier, header: UiSlot? = null, fade: Boolean = true, content: UiSlot) {
-    val page = Modemade.tokens.colors.page
+    // An article may have a page of its own color.
+    val page = readingColors.page
     val bar = Modemade.decisions.titleInBar
     val shade by animateFloatAsState(if (fade) 1f else 0f, Modemade.tokens.motion.fadeSpec, label = "page-top")
     val backdrop = if (LocalPageGlass.current) rememberGraphicsLayer().let { remember(it) { Backdrop(it) } } else null
