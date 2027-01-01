@@ -68,15 +68,19 @@ internal val readingColors: ReadingColors
         ReadingColors(it.page, it.onPage, it.secondaryText, it.accent, it.surface, it.line, it.accent.copy(alpha = 0.24f))
     }
 
-/** A page to read on, in the colors chosen for it. Put the article and all that floats over it inside. */
+/**
+ * A page to read on, in the colors chosen for it. Put the article and all that floats over it inside.
+ * [isCard] sets it off from the page it lies on, beside a list on a wide screen.
+ */
 @Composable
-fun AppReadingPage(page: ReadingPage, modifier: Modifier = Modifier, content: UiSlot) {
+fun AppReadingPage(page: ReadingPage, modifier: Modifier = Modifier, isCard: Boolean = false, content: UiSlot) {
     val mode = when (page) { ReadingPage.Automatic -> LocalThemeMode.current; ReadingPage.Dark -> ThemeMode.Dark; else -> ThemeMode.Light }
     val sepia = Sepia.takeIf { page == ReadingPage.Sepia }
     // Always the same tree, so that an article keeps its place when its colors change.
     ModemadeTheme(Modemade.skin, mode, LocalDynamicColor.current) {
-        CompositionLocalProvider(LocalReadingColors provides sepia) {
-            AppSurface(modifier, SurfaceTone.Page) { Box(Modifier.fillMaxSize().background(sepia?.page ?: Color.Transparent)) { content() } }
+        val own = sepia ?: if (isCard) Modemade.tokens.colors.let { ReadingColors(it.row, it.onSurface, it.secondaryText, it.accent, it.raised, it.line, it.accent.copy(alpha = 0.24f)) } else null
+        CompositionLocalProvider(LocalReadingColors provides own) {
+            AppSurface(modifier, SurfaceTone.Page) { Box(Modifier.fillMaxSize().background(own?.page ?: Color.Transparent)) { content() } }
         }
     }
 }

@@ -101,9 +101,11 @@ fun AppArticleRow(
     interactionKey: Any? = null,
     showSite: Boolean = true,
     titleMatchRanges: List<IntRange> = emptyList(),
+    /** It is open beside the list. Null where nothing is. */
+    selected: Boolean? = null,
 ) = AppListRow(
     article.title, modifier, onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, groupPosition = groupPosition,
-    stateDescription = article.state, swipeStart = swipeStart, swipeEnd = swipeEnd, interactionKey = interactionKey, titleMatchRanges = titleMatchRanges,
+    stateDescription = article.state, swipeStart = swipeStart, swipeEnd = swipeEnd, interactionKey = interactionKey, titleMatchRanges = titleMatchRanges, selected = selected,
     trailing = article.picture?.let { { Picture(it, Modifier.size(80.dp)) } },
     supportingContent = { Detail(article) },
     words = RowWords(if (showSite) ({ SiteLine(article) }) else null, article.isRead),
