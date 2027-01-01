@@ -20,6 +20,19 @@ class OneUiContrastTest {
         }
     }
 
+    @Test fun wordsCanBeReadWhereACoverShinesMost() {
+        for (dark in listOf(false, true)) for (seed in seeds.filterNotNull() + listOf(Color.Red, Color(0xFF000080), Color.Yellow)) {
+            val c = oneUiTokens(dark, seed).colors
+            for (ink in listOf(c.onPage, c.secondaryText)) assertTrue("$ink lit by $seed", contrast(ink, glowNear(c.page, c.onPage, seed)) >= 4.5f)
+        }
+    }
+
+    /** The words of a Recap are large, which 3 to 1 is enough for. */
+    @Test fun whiteCanBeReadOnEverySky() {
+        for (sky in OneUiSky.entries) for (dark in listOf(false, true)) for ((i, color) in sky.colors(dark).withIndex())
+            assertTrue("$sky $i", contrast(Color.White, color) >= if (i < 2) 4.5f else 3f)
+    }
+
     /** A black or a white cover behind the tabs, as light or dark as the blur can get. */
     @Test fun wordsCanBeReadOnGlass() {
         for (dark in listOf(false, true)) for (behind in listOf(Color.Black, Color.White)) {

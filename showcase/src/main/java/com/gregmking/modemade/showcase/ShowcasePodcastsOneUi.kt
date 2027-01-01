@@ -99,7 +99,7 @@ private fun OneUiEpisode(state: PodcastFixtureState, id: Int, showName: Boolean,
     val left = ((episode.duration - state.position(id)) / 60f).roundToInt()
     val time = if (state.played[id] == true) stringResource(R.string.podcast_played)
         else if (state.position(id) > 0) stringResource(R.string.podcast_minutes_left, left) else stringResource(R.string.podcast_minutes, left)
-    AppListRow(stringResource(episode.title), subtitle = if (showName) stringResource(show.title) + " · " + time else stringResource(episode.date) + " · " + time,
+    AppListRow(stringResource(episode.title), Modifier.padding(horizontal = 12.dp), subtitle = if (showName) stringResource(show.title) + " · " + time else stringResource(episode.date) + " · " + time,
         artwork = { PodcastArtwork(show.art) }, artworkSize = 56.dp, current = current, playing = current && state.playing, interactionKey = id,
         onClick = { onOpen(); state.openEpisode(id) },
         swipeStart = LabeledAction(stringResource(if (state.played[id] == true) R.string.podcast_mark_unplayed else R.string.podcast_mark_played), { state.togglePlayed(id) }, icon = { AppSymbol(UiSymbol.Check) }),

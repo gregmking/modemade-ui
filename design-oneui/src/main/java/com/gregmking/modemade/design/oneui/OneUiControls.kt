@@ -109,7 +109,7 @@ internal fun OneUiButton(label: String, onClick: () -> Unit, modifier: Modifier,
     val main = kind == ButtonKind.Primary
     OneUiClickable(onClick, modifier, enabled,
         fill = if (main && enabled) c.accent else if (main) c.raised else if (kind == ButtonKind.Secondary) c.surface else Color.Transparent,
-        ink = if (main && enabled) c.onAccent else if (kind == ButtonKind.Text) c.accent else c.onSurface,
+        ink = if (main && enabled) c.onAccent else if (kind == ButtonKind.Text) (if (LocalOneUiSeed.current == null) c.accent else LocalOneUiInk.current) else c.onSurface,
         edge = c.buttonEdge.takeIf { kind == ButtonKind.Secondary }) {
         Row(Modifier.padding(horizontal = if (kind == ButtonKind.Text) 20.dp else 24.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             icon?.let { Box(Modifier.size(20.dp), Alignment.Center) { it() } }
@@ -233,12 +233,15 @@ internal fun OneUiStatus(kind: StatusKind, title: String, modifier: Modifier, de
 internal fun OneUiIconButton(symbol: UiSymbol, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean, selected: Boolean?, symbolModifier: Modifier) {
     val c = Modemade.tokens.colors
     val haptic = rememberUiHaptics()
-    val ink = if (selected == true) c.onSelected else LocalOneUiInk.current
+    // On a page lit by a cover it is a shade of that.
+    val lit = LocalOneUiSeed.current != null
+    val ink = if (selected == true && !lit) c.onSelected else LocalOneUiInk.current
+    val on = if (lit) ink.copy(alpha = 0.18f) else c.selected
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val pressed by source.collectIsPressedAsState()
     val act = { haptic(UiHaptic.Select); onClick() }
-    Box(modifier.size(48.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape).background(if (selected == true) c.selected else Color.Transparent)
+    Box(modifier.size(48.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape).background(if (selected == true) on else Color.Transparent)
         .then(if (pressed) Modifier.background(ink.copy(alpha = 0.1f)) else Modifier)
         .then(if (focused) Modifier.border(BorderStroke(2.dp, ink), CircleShape) else Modifier)
         .semantics { contentDescription = label }

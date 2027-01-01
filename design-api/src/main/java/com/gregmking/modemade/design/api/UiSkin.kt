@@ -187,6 +187,10 @@ interface UiSkin {
     )
 
     @Composable
+    fun FormDialog(title: String, confirm: LabeledAction, dismiss: LabeledAction, content: @Composable ColumnScope.() -> Unit) =
+        DefaultFormDialog(title, confirm, dismiss, content)
+
+    @Composable
     fun Slider(
         value: Float,
         label: String,
@@ -194,6 +198,12 @@ interface UiSkin {
         modifier: Modifier,
         enabled: Boolean,
     )
+
+    /** Drawn as the bar that seeks through audio, unless a skin tells the two apart. */
+    @Composable
+    fun ValueBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier, enabled: Boolean,
+        positionLabel: ((Float) -> String?)?, onPreviewChange: ((Float?) -> Unit)?) =
+        SeekBar(position, label, onCommit, modifier, enabled, positionLabel, emptyList(), emptyList(), null, onPreviewChange, false, null, null, emptyList())
 
     @Composable
     fun SeekBar(

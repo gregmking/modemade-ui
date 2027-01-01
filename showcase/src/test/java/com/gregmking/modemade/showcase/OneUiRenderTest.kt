@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +37,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
@@ -63,9 +67,11 @@ import com.gregmking.modemade.design.api.AppActionPair
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppDialog
 import com.gregmking.modemade.design.api.AppEmptyPage
+import com.gregmking.modemade.design.api.AppFormDialog
 import com.gregmking.modemade.design.api.AppIconButton
 import com.gregmking.modemade.design.api.AppLikeButton
 import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppLoadingPage
 import com.gregmking.modemade.design.api.AppMadeUpCover
 import com.gregmking.modemade.design.api.AppMiniPlayer
 import com.gregmking.modemade.design.api.AppPage
@@ -81,6 +87,7 @@ import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.AppTextField
 import com.gregmking.modemade.design.api.AppTransport
+import com.gregmking.modemade.design.api.AppValueBar
 import com.gregmking.modemade.design.api.ChartLabel
 import com.gregmking.modemade.design.api.EmptyScene
 import com.gregmking.modemade.design.api.LabeledAction
@@ -94,6 +101,8 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.api.decisions
 import com.gregmking.modemade.design.api.rememberAppSearchState
+import com.gregmking.modemade.design.oneui.OneUiMenu
+import com.gregmking.modemade.design.oneui.OneUiMenuItem
 import com.gregmking.modemade.design.oneui.OneUiSkin
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -116,6 +125,103 @@ class OneUiRenderTest {
         // Playing fixtures have real time-based visual animation; no unbounded auto-advance.
         rule.mainClock.advanceTimeBy(450L)
         rule.waitForIdle()
+    }
+
+    @Test
+    fun onlyTheLibraryWaitsAsRowsAndTheRestInTheMiddle() {
+        var scene by mutableStateOf(EmptyScene.Library)
+        rule.setContent { ModemadeTheme(OneUiSkin, ThemeMode.Light) { AppLoadingPage("Opening", scene = scene, wait = false) } }
+        val rows = rule.onNodeWithText("Opening").fetchSemanticsNode().boundsInRoot
+        scene = EmptyScene.Queue
+        rule.waitForIdle()
+        val page = rule.onRoot().fetchSemanticsNode().size.height
+        assertTrue("$rows", rows.top < page / 4)
+        assertTrue(rule.onNodeWithText("Opening").fetchSemanticsNode().boundsInRoot.top > page / 4)
+    }
+
+    /** What a header says under its tabs, such as an error, isn't over what scrolls. */
+    @Test
+    fun aHeaderKeepsItsGroundUnderWhatFloats() {
+        val list = LazyListState()
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light) {
+                AppScaffold("Music", listOf(NavDestination("Songs", icon = {}), NavDestination("Albums", icon = {})), 0, {}, edgeToEdge = true, showHeader = false) {
+                    AppPageTop(header = { Column { AppSearchField(rememberAppSearchState(), "Search"); Box(Modifier.fillMaxWidth().height(60.dp).testTag("under")) } }) {
+                        AppPageScroll(list)
+                        LazyColumn(state = list, modifier = Modifier.fillMaxSize()) { items(40) { Box(Modifier.fillMaxWidth().height(80.dp).background(Color.Red)) } }
+                    }
+                }
+            }
+        }
+        rule.onNode(hasScrollToIndexAction()).performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        val under = rule.onNodeWithTag("under").captureToImage().toPixelMap()
+        val page = Color(0xFFF3F3F5)
+        for (y in listOf(4, under.height / 2, under.height - 4)) assertEquals("$y", page, under[under.width / 2, y])
+    }
+
+    @Test
+    fun aMenuOpensOverItsButtonAndTellsWhatIsChosen() {
+        var chosen by mutableStateOf("Name")
+        var open by mutableStateOf(true)
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light) {
+                Box(Modifier.size(300.dp)) {
+                    if (open) OneUiMenu(listOf(
+                        listOf("Name", "Artist").map { OneUiMenuItem(it, { chosen = it }, selected = chosen == it) },
+                        listOf(OneUiMenuItem("Delete", { open = false }, removes = true), OneUiMenuItem("Share", {}, enabled = false)),
+                    ), { open = false })
+                }
+            }
+        }
+        rule.onNodeWithText("Name").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithText("Artist").assertIsNotSelected().performClick()
+        rule.onNodeWithText("Artist").assertIsSelected()
+        rule.onNodeWithText("Share").assertIsNotEnabled()
+        rule.onNodeWithText("Delete").performClick()
+        rule.onAllNodesWithText("Name").assertCountEquals(0)
+    }
+
+    @Test
+    fun aDialogCanHoldAFieldInEverySkin() {
+        var skin by mutableStateOf(ShowcaseSkin.entries.first())
+        val said = mutableListOf<String>()
+        rule.setContent {
+            ModemadeTheme(skin.skin, ThemeMode.Light) {
+                val name = TextFieldState("Road trip")
+                AppFormDialog("Rename playlist", LabeledAction("Rename", { said += "rename" }), LabeledAction("Cancel", { said += "cancel" })) {
+                    AppTextField(name, "Name")
+                }
+            }
+        }
+        for (each in ShowcaseSkin.entries) {
+            skin = each
+            said.clear()
+            rule.onNodeWithText("Rename playlist").assertIsDisplayed()
+            rule.onNodeWithText("Road trip").assertIsDisplayed()
+            rule.onNodeWithText("Rename").performClick()
+            rule.onNodeWithText("Cancel").performClick()
+            assertEquals("$each", listOf("rename", "cancel"), said)
+        }
+    }
+
+    @Test
+    fun aValueBarAppliesOnceItIsLetGoOf() {
+        val set = mutableListOf<Float>()
+        val seen = mutableListOf<Float?>()
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light) {
+                AppValueBar({ 0f }, "Crossfade", { set += it }, Modifier.width(300.dp), onPreviewChange = { seen += it })
+            }
+        }
+        rule.onNodeWithContentDescription("Crossfade").assertHeightIsAtLeast(48.dp).performTouchInput { down(centerLeft); moveTo(center); advanceEventTime(50) }
+        rule.waitForIdle()
+        assertEquals(emptyList<Float>(), set)
+        rule.onNodeWithContentDescription("Crossfade").performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals(1, set.size)
+        assertEquals(0.5f, set.single(), 0.1f)
+        assertTrue("$seen", seen.any { it != null } && seen.last() == null)
     }
 
     @Test

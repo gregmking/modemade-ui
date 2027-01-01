@@ -1,7 +1,6 @@
 package com.gregmking.modemade.design.api
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
@@ -13,6 +12,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.Layout
@@ -156,10 +156,17 @@ fun AppStatsChart(
 
 /** The app's launcher icon, cut the way a launcher cuts it: [foreground] is drawn half as large again as the space, which shows its middle. */
 @Composable
-fun AppIconMark(foreground: Painter, background: Color, modifier: Modifier = Modifier) =
-    Canvas(modifier.fillMaxSize().clipToBounds().background(background)) {
+fun AppIconMark(foreground: Painter, background: Color, modifier: Modifier = Modifier) = AppIconMark(foreground, ColorPainter(background), modifier)
+
+/** The same, for an icon whose [background] is a drawing. */
+@Composable
+fun AppIconMark(foreground: Painter, background: Painter, modifier: Modifier = Modifier) =
+    Canvas(modifier.fillMaxSize().clipToBounds()) {
         val whole = Size(size.width * 1.5f, size.height * 1.5f)
-        translate((size.width - whole.width) / 2, (size.height - whole.height) / 2) { with(foreground) { draw(whole) } }
+        translate((size.width - whole.width) / 2, (size.height - whole.height) / 2) {
+            with(background) { draw(whole) }
+            with(foreground) { draw(whole) }
+        }
     }
 
 /** The words under a chart of [count] columns, each centered on its own column and kept inside the chart. One that would touch the word before it is left out. For skins to draw [AppStatsChart] with. */

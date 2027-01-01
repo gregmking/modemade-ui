@@ -75,13 +75,25 @@ internal fun readable(preferred: Color, background: Color, least: Float = 4.5f):
 private val Ease = CubicBezierEasing(0.22f, 0.25f, 0f, 1f)
 internal fun <T> eased(millis: Int = 300): FiniteAnimationSpec<T> = tween(millis, easing = Ease)
 
+/** Where the cover's light on a player's page is strongest: as much of its color as leaves room for quieter words. */
+internal fun glowNear(page: Color, ink: Color, seed: Color): Color {
+    for (step in 0..20) lerp(page, seed, 0.42f - step * 0.02f).let { if (contrast(ink, it) >= 6.5f) return it }
+    return page
+}
+
+/** [preferred], as far toward [ink] as it takes to be read both on the page and where the light is strongest. */
+private fun quieterOnGlow(preferred: Color, ink: Color, page: Color, near: Color): Color {
+    for (step in 0..19) lerp(preferred, ink, step / 20f).let { if (contrast(it, page) >= 5.5f && contrast(it, near) >= 4.5f) return it }
+    return ink
+}
+
 internal fun oneUiTokens(dark: Boolean, seed: Color? = null): UiTokens {
     val ink = if (dark) Color(0xFFF6F6F8) else Color(0xFF17171A)
     val plain = if (dark) Color.Black else Color(0xFFF3F3F5)
     // Around a cover the page and its quieter words lean toward it.
     val page = if (seed == null) plain else lerp(if (dark) plain else Color(0xFFFDFDFF), seed, if (dark) 0.10f else 0.05f)
     val quiet = if (dark) Color(0xFFA2A2A9) else Color(0xFF65656B)
-    val secondary = if (seed == null) quiet else readable(lerp(quiet, seed, 0.25f), page, 5.5f)
+    val secondary = if (seed == null) quiet else quieterOnGlow(lerp(quiet, seed, 0.25f), ink, page, glowNear(page, ink, seed))
     val card = if (dark) Color(0xFF1B1B1E) else Color(0xFFFDFDFF)
     val selected = if (dark) Color(0xFF3A3A40) else Color(0xFFE0E0E4)
     val accent = if (dark) Color(0xFF8AB0FF) else Color(0xFF2A6AEE)

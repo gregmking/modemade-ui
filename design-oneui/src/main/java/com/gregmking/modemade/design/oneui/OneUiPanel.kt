@@ -50,39 +50,48 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.gregmking.modemade.design.api.*
+import com.gregmking.modemade.design.api.LabeledAction
 import kotlinx.coroutines.delay
 
 private val CardShape = RoundedCornerShape(30.dp)
 
+@Composable
+internal fun OneUiDialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean) =
+    DialogCard(title, LabeledAction(confirmLabel, onConfirm), LabeledAction(dismissLabel, onDismiss), if (destructive) Modemade.tokens.colors.error else Modemade.tokens.colors.accent) {
+        OneUiText(message)
+    }
+
+@Composable
+internal fun OneUiFormDialog(title: String, confirm: LabeledAction, dismiss: LabeledAction, content: @Composable ColumnScope.() -> Unit) =
+    DialogCard(title, confirm, dismiss, Modemade.tokens.colors.accent) { Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), content = content) }
+
 /** A card floating over the bottom of the screen, where a thumb reaches it. */
 @Composable
-internal fun OneUiDialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean) {
-    val latestDismiss by rememberUpdatedState(onDismiss)
-    val confirm = if (destructive) Modemade.tokens.colors.error else Modemade.tokens.colors.accent
+private fun DialogCard(title: String, confirm: LabeledAction, dismiss: LabeledAction, color: Color, content: @Composable ColumnScope.() -> Unit) {
+    val latestDismiss by rememberUpdatedState({ if (dismiss.enabled) dismiss.onClick() })
     val c = Modemade.tokens.colors
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = { latestDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.BottomCenter) {
             // Back and the words say the same to a screen reader.
             Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { latestDismiss() } })
-            CompositionLocalProvider(LocalOneUiInk provides c.onSurface, LocalOneUiFill provides c.surface) {
+            CompositionLocalProvider(LocalOneUiInk provides c.onSurface, LocalOneUiFill provides c.surface, LocalOneUiSeed provides null) {
                 Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 16.dp).widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight * 0.9f).clip(CardShape).background(c.surface)
                     .holdsTouches().padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 14.dp)) {
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                        OneUiText(title, Modifier.semantics { heading() }, TextRole.Headline)
-                        OneUiText(message, Modifier.padding(top = 10.dp, bottom = 18.dp))
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) {
+                        OneUiText(title, Modifier.padding(bottom = 10.dp).semantics { heading() }, TextRole.Headline)
+                        content()
                     }
-                    val stacked = LocalDensity.current.fontScale >= 1.5f
                     val word = Modemade.tokens.typography.label.copy(fontSize = 17.sp, lineHeight = 23.sp)
-                    @Composable fun Word(label: String, onClick: () -> Unit, ink: Color, place: Modifier) = OneUiClickable(onClick, place, ink = ink) {
-                        AppStyledText(label, word, Modifier.padding(horizontal = 8.dp, vertical = 12.dp), LocalOneUiInk.current, align = TextAlign.Center)
+                    @Composable fun Word(action: LabeledAction, ink: Color, place: Modifier) = OneUiClickable(action.onClick, place, action.enabled, ink = ink) {
+                        AppStyledText(action.label, word, Modifier.padding(horizontal = 8.dp, vertical = 12.dp), LocalOneUiInk.current, align = TextAlign.Center)
                     }
-                    if (stacked) {
-                        Word(confirmLabel, onConfirm, confirm, Modifier.fillMaxWidth())
-                        Word(dismissLabel, onDismiss, c.onSurface, Modifier.fillMaxWidth())
+                    if (LocalDensity.current.fontScale >= 1.5f) {
+                        Word(confirm, color, Modifier.fillMaxWidth())
+                        Word(dismiss, c.onSurface, Modifier.fillMaxWidth())
                     } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Word(dismissLabel, onDismiss, c.onSurface, Modifier.weight(1f))
+                        Word(dismiss, c.onSurface, Modifier.weight(1f))
                         Box(Modifier.size(1.dp, 18.dp).background(c.buttonEdge))
-                        Word(confirmLabel, onConfirm, confirm, Modifier.weight(1f))
+                        Word(confirm, color, Modifier.weight(1f))
                     }
                 }
             }
@@ -109,8 +118,8 @@ internal fun OneUiPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp,
             val most = maxHeight * 0.92f
             Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = closeLabel, onClick = onDismiss)
                 .semantics { contentDescription = closeLabel })
-            // On the page's color, so that the cards in it are seen.
-            CompositionLocalProvider(LocalOneUiInk provides c.onPage, LocalOneUiFill provides c.page) {
+            // On the page's color, so that the cards in it are seen. No cover shines through it.
+            CompositionLocalProvider(LocalOneUiInk provides c.onPage, LocalOneUiFill provides c.page, LocalOneUiSeed provides null) {
                 Column(Modifier.padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 16.dp).widthIn(max = maxWidth).fillMaxWidth().heightIn(max = most)
                     .onSizeChanged { pull.height = it.height.toFloat().coerceAtLeast(1f) }.graphicsLayer { translationY = pull.distance }
                     .clip(CardShape).background(c.page)
