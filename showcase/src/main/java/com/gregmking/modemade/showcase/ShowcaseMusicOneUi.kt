@@ -2,10 +2,13 @@ package com.gregmking.modemade.showcase
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +48,7 @@ internal fun OneUiMusicRenderer(state: MusicState, search: AppSearchState, onExi
     val back = { state.back(onExit) }
     if (state.player) return OneUiMusicPlayer(state)
     if (state.route == MusicRoute.Settings) return OneUiMusicSettings(state, back, onExit)
+    val tabs = rememberSaveableStateHolder()
     val labels = listOf(R.string.music_artists, R.string.music_albums, R.string.music_songs, R.string.music_library)
     val symbols = listOf(UiSymbol.Artists, UiSymbol.Albums, UiSymbol.Songs, UiSymbol.Playlists)
     AppScaffold(
@@ -59,7 +64,7 @@ internal fun OneUiMusicRenderer(state: MusicState, search: AppSearchState, onExi
                     AppSearchField(search, stringResource(R.string.music_search_hint), actions = {
                         AppIconButton(UiSymbol.Settings, stringResource(R.string.music_settings), { state.open(MusicRoute.Settings) })
                     })
-                }) { key(state.tab) { OneUiMusicLibrary(state) } }
+                }) { tabs.SaveableStateProvider(state.tab) { OneUiMusicLibrary(state) } }
             }
             val detail: @Composable (Modifier) -> Unit = { modifier ->
                 AppPageTop(modifier, header = {
@@ -97,7 +102,7 @@ private fun pagePadding() = PaddingValues(top = LocalPageTop.current + 8.dp, bot
 private fun OneUiMusicLibrary(state: MusicState) {
     val songs = sortedSongs(state.sort)
     when (state.tab) {
-        0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
+        0 -> LazyColumn(Modifier.fillMaxSize(), reported(rememberLazyListState()), contentPadding = pagePadding()) {
             val artists = musicFixtureAlbums.map { it.artist }.distinct().sorted()
             items(artists.size, { artists[it] }) { i ->
                 val albums = musicFixtureAlbums.filter { it.artist == artists[i] }
@@ -111,7 +116,7 @@ private fun OneUiMusicLibrary(state: MusicState) {
             val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else ((maxWidth - grid.edge * 2 + grid.gap) / (grid.minimum + grid.gap)).toInt().coerceAtLeast(1)
             val albums = sortedAlbums(state.sort)
             val around = pagePadding()
-            LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(),
+            LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(), reported(rememberLazyGridState()),
                 contentPadding = PaddingValues(grid.edge, around.calculateTopPadding(), grid.edge, around.calculateBottomPadding()),
                 horizontalArrangement = Arrangement.spacedBy(grid.gap), verticalArrangement = Arrangement.spacedBy(grid.rowGap)) {
                 items(albums.size, { albums[it] }) { i ->
@@ -120,8 +125,8 @@ private fun OneUiMusicLibrary(state: MusicState) {
                 }
             }
         }
-        2 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) { items(songs.size, { songs[it] }) { OneUiSong(songs[it], state, songs) } }
-        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(pagePadding()).padding(horizontal = 12.dp)) {
+        2 -> LazyColumn(Modifier.fillMaxSize(), reported(rememberLazyListState()), contentPadding = pagePadding()) { items(songs.size, { songs[it] }) { OneUiSong(songs[it], state, songs) } }
+        else -> Column(Modifier.fillMaxSize().verticalScroll(reported(rememberScrollState())).padding(pagePadding()).padding(horizontal = 12.dp)) {
             AppListGroup {
                 AppListRow(stringResource(R.string.music_liked_tracks), subtitle = pluralStringResource(R.plurals.music_track_count, state.liked.size, state.liked.size),
                     leading = { AppSymbol(UiSymbol.LikeFilled) }, groupPosition = GroupPosition(0, 2), onClick = { state.open(MusicRoute.Liked) })
@@ -305,3 +310,7 @@ private fun OneUiMusicSettings(state: MusicState, onBack: () -> Unit, onExit: ()
     }
     AppListGroup { AppListRow(stringResource(R.string.music_exit), leading = { AppSymbol(UiSymbol.Back) }, onClick = onExit) }
 }
+
+/** What scrolls in a page, once the header over it knows. */
+@Composable
+internal fun <T : ScrollableState> reported(list: T): T = list.also { AppPageScroll(it) }

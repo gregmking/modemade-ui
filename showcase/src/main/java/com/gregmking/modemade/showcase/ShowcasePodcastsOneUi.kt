@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +33,7 @@ internal fun OneUiPodcastsFixture(state: PodcastFixtureState, onExit: () -> Unit
     if (state.playerOpen) OneUiPodcastPlayer(state)
     else if (state.page?.kind == PodcastFixturePageKind.Settings) OneUiPodcastSettings(state, back, onExit)
     else {
+        val tabs = rememberSaveableStateHolder()
         val labels = listOf(R.string.podcast_new, R.string.podcast_shows, R.string.podcast_history)
         val symbols = listOf(UiSymbol.New, UiSymbol.Shows, UiSymbol.History)
         AppScaffold(
@@ -44,7 +48,7 @@ internal fun OneUiPodcastsFixture(state: PodcastFixtureState, onExit: () -> Unit
                 })
             }) {
                 if (page != null) key(page) { OneUiPodcastPage(state, page) }
-                else key(state.tab) {
+                else tabs.SaveableStateProvider(state.tab) {
                     when (state.tab) {
                         0 -> OneUiEpisodes(state, state.newEpisodes(), R.string.podcast_no_new)
                         1 -> OneUiShows(state)
@@ -79,7 +83,7 @@ private fun aroundPage() = PaddingValues(top = LocalPageTop.current + 8.dp, bott
 
 @Composable
 private fun OneUiEpisodes(state: PodcastFixtureState, ids: List<Int>, empty: Int, onOpen: () -> Unit = {}) =
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = aroundPage()) {
+    LazyColumn(Modifier.fillMaxSize(), reported(rememberLazyListState()), contentPadding = aroundPage()) {
         if (ids.isEmpty()) item { AppStatus(StatusKind.Empty, stringResource(empty)) }
         for ((date, group) in ids.groupBy { podcastEpisodes[it].date }) {
             item(date) { AppSection(stringResource(date), Modifier.padding(horizontal = 12.dp).padding(top = 10.dp, bottom = 6.dp)) }
@@ -111,7 +115,7 @@ private fun OneUiShows(state: PodcastFixtureState) = BoxWithConstraints {
     val grid = Modemade.decisions.coverGrid
     val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else ((maxWidth - grid.edge * 2 + grid.gap) / (grid.minimum + grid.gap)).toInt().coerceAtLeast(1)
     val around = aroundPage()
-    LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(), contentPadding = PaddingValues(grid.edge, around.calculateTopPadding(), grid.edge, around.calculateBottomPadding()),
+    LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(), reported(rememberLazyGridState()), contentPadding = PaddingValues(grid.edge, around.calculateTopPadding(), grid.edge, around.calculateBottomPadding()),
         horizontalArrangement = Arrangement.spacedBy(grid.gap), verticalArrangement = Arrangement.spacedBy(grid.rowGap)) {
         val shown = podcastShows.indices.filter { state.followed[it] == true }
         items(shown.size, { shown[it] }) { i ->
@@ -127,7 +131,7 @@ private fun OneUiPodcastPage(state: PodcastFixtureState, page: PodcastFixturePag
     val isShow = page.kind == PodcastFixturePageKind.Show
     val show = podcastShows[if (isShow) page.index else podcastEpisodes[page.index].show]
     val episodes = podcastEpisodes.indices.filter { podcastEpisodes[it].show == page.index }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = aroundPage()) {
+    LazyColumn(Modifier.fillMaxSize(), reported(rememberLazyListState()), contentPadding = aroundPage()) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                 Box(Modifier.padding(bottom = 10.dp).size(168.dp).clip(RoundedCornerShape(24.dp))) { PodcastArtwork(show.art) }

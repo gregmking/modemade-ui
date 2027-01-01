@@ -10,6 +10,6 @@ Geist Sans variable (`f63f0afc6390323715972b6645115485f37cc9f4`), Geist Mono var
 
 ## One UI-inspired renderer
 
-Figtree variable (`design-oneui/src/main/res/font/figtree.ttf`) is redistributed byte-for-byte from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/figtree), copyright 2022 The Figtree Project Authors, SIL OFL 1.1; see [licenses/Figtree-OFL.txt](licenses/Figtree-OFL.txt). The text is packaged as a raw resource and exposed by `OneUiNotices`. The `modemade_s_*` icons are original Modemade drawings under this project's MIT License. Samsung's fonts, icons, artwork, logos and components are not distributed.
+Figtree variable (`design-oneui/src/main/res/font/figtree.ttf`) (`579e2ab5f30beb21cd0b618dd0796b0fce0eff8e`) is redistributed byte-for-byte from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/figtree), copyright 2022 The Figtree Project Authors, SIL OFL 1.1; see [licenses/Figtree-OFL.txt](licenses/Figtree-OFL.txt). The text is packaged as a raw resource and exposed by `OneUiNotices`. The `modemade_s_*` icons are original Modemade drawings under this project's MIT License. Samsung's fonts, icons, artwork, logos and components are not distributed.
 
 When source or assets are introduced, record upstream version/commit, copyright holder, license and any required notices here or in a linked license inventory. Check font, icon, media and code licenses separately. Do not redistribute OEM assets unless redistribution rights are explicitly verified.

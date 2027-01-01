@@ -50,7 +50,7 @@ private fun chip(onClick: () -> Unit): AnswerChip {
 }
 
 @Composable
-internal fun OneUiAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?) = Column(Modifier.fillMaxWidth()) {
+internal fun OneUiAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) = Column(Modifier.fillMaxWidth()) {
     val c = Modemade.tokens.colors
     val type = Modemade.tokens.typography
     if (title != null) {
@@ -62,7 +62,7 @@ internal fun OneUiAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>,
     val strong = SpanStyle(fontWeight = FontWeight.Bold)
     val code = SpanStyle(fontFamily = FontFamily.Monospace, background = askColors.chip)
     val body = type.body.copy(lineHeight = 24.sp)
-    @Composable fun Words(text: List<AnswerSpan>, style: TextStyle, modifier: Modifier = Modifier) = AnswerWords(text, style, c.onPage, chip, modifier, strong, code)
+    @Composable fun Words(text: List<AnswerSpan>, style: TextStyle, modifier: Modifier = Modifier) = AnswerWords(text, style, c.onPage, chip, modifier, strong, code, arrive = if (arriving) eased(250) else null)
     blocks.forEachIndexed { i, block ->
         val above = Modifier.padding(top = if (i == 0 && sourceCount > 0) 4.dp else 13.dp)
         when (block) {

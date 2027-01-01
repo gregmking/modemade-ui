@@ -128,7 +128,7 @@ internal fun OneUiTransport(playing: Boolean, label: String, onToggle: () -> Uni
         @Composable fun Skip(action: LabeledAction, symbol: UiSymbol) = OneUiClickable(action.onClick, Modifier.size(if (narrow) 48.dp else 56.dp), enabled && action.enabled,
             description = action.label, event = UiHaptic.Press) { action.icon?.invoke() ?: OneUiSymbol(symbol, modifier = Modifier.size(32.dp)) }
         @Composable fun Edge(action: LabeledAction?, symbol: UiSymbol) = if (action == null) Spacer(Modifier.size(if (narrow) 0.dp else 52.dp))
-            else OneUiAction(action, symbol, Modifier.size(if (narrow) 48.dp else 52.dp), enabled)
+            else OneUiAction(action, symbol, Modifier.sizeIn(if (narrow) 48.dp else 52.dp, if (narrow) 48.dp else 52.dp), enabled)
         Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), if (leading == null && trailing == null) Arrangement.SpaceEvenly else Arrangement.SpaceBetween, Alignment.CenterVertically) {
             if (leading != null || trailing != null) Edge(leading, UiSymbol.Shuffle)
             before?.let { Skip(it, UiSymbol.Previous) }

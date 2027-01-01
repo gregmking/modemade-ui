@@ -102,6 +102,8 @@ internal fun oneUiTokens(dark: Boolean, seed: Color? = null): UiTokens {
 
 /** The part of a switch or a slider that is off. */
 internal val UiColors.track: Color get() = if (page.luminance() < 0.5f) Color(0xFF45454C) else Color(0xFFD2D2D8)
+/** Over the blur of what floats: enough for the quieter words on it to be read, whatever is behind. */
+internal val UiColors.glass: Color get() = surface.copy(alpha = 0.9f)
 /** The edge of a button that isn't the main one. */
 internal val UiColors.buttonEdge: Color get() = if (page.luminance() < 0.5f) Color(0xFF4A4A51) else Color(0xFFD4D4D9)
 /** What one of a few is chosen in. */

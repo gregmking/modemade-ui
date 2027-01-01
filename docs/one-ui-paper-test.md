@@ -23,7 +23,7 @@ Would a third skin fit without new branches in shared code? This walks the plann
 | Moment | One UI's version | Fits? |
 | --- | --- | --- |
 | Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | Yes. In Music and Podcasts the header is shared code, `AppPageTop` around `AppSearchField`: the skin's `Scaffold` leaves the name and tabs for its own `SearchField`. Search and Voice take theirs from `Page` |
-| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | Yes, the same way. The skin's `Scaffold` listens to the scroll |
+| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | Yes, the same way. A page says what scrolls in it with `AppPageScroll` |
 | Rows | White groups with 26 dp corners on gray, and thin inset lines between. Songs and albums lie straight on the page | Yes, `ListGroup` and `RowStack` |
 | Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel`. Some dialogs don't go through the skin yet: Music's for names, and three in Podcasts, two with text fields and the one that shares a quote |
 | Mini player | A full-round capsule in the cover's color, with a round cover | Yes, `MiniPlayer` |
@@ -42,7 +42,7 @@ Voice's settings in two panes, and a player beside the page in Podcasts on a tab
 
 ## Result
 
-No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: dialogs with content of their own, and Up next inside the player. It already has: `UiShapes.groupLine`, the line between rows. Settled:
+No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: dialogs with content of their own, and Up next inside the player. It already has: `UiShapes.groupLine`, the line between rows, and `AppPageScroll`, which the apps' pages need for the header. Settled:
 
 - One UI's build may not use Material 3, so it goes in `modemade.foundationOnlySkins`.
 - The font is Figtree (SIL OFL 1.1). Samsung's own font and icons can't be shipped, so the icons are openly licensed or drawn here.

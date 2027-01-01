@@ -3,6 +3,7 @@ package com.gregmking.modemade.design.oneui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
@@ -31,10 +32,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
@@ -53,12 +54,13 @@ private val CardShape = RoundedCornerShape(30.dp)
 /** A card floating over the bottom of the screen, where a thumb reaches it. */
 @Composable
 internal fun OneUiDialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean) {
+    val latestDismiss by rememberUpdatedState(onDismiss)
     val confirm = if (destructive) Modemade.tokens.colors.error else Modemade.tokens.colors.accent
     val c = Modemade.tokens.colors
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.BottomCenter) {
-            Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = dismissLabel, onClick = onDismiss)
-                .clearAndSetSemantics {})
+            // Back and the words say the same to a screen reader.
+            Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { latestDismiss() } })
             CompositionLocalProvider(LocalOneUiInk provides c.onSurface, LocalOneUiFill provides c.surface) {
                 Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 16.dp).widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight * 0.9f).clip(CardShape).background(c.surface)
                     .holdsTouches().padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 14.dp)) {

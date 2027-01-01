@@ -257,8 +257,8 @@ private fun Stop(label: String, onClick: () -> Unit) = OneUiClickable(onClick, M
 @Composable
 private fun Send(label: String, enabled: Boolean, onClick: () -> Unit) {
     val c = Modemade.tokens.colors
-    OneUiClickable(onClick, Modifier.size(48.dp).padding(3.dp), enabled, fill = if (enabled) c.accent else askColors.chip, ink = c.onAccent, description = label) {
-        OneUiSymbol(UiSymbol.Send, null, Modifier.size(21.dp))
+    OneUiClickable(onClick, Modifier.size(48.dp), enabled, ink = c.onAccent, description = label) {
+        Box(Modifier.size(42.dp).background(if (enabled) c.accent else askColors.chip, CircleShape), Alignment.Center) { OneUiSymbol(UiSymbol.Send, null, Modifier.size(21.dp)) }
     }
 }
 

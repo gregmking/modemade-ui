@@ -1,6 +1,6 @@
 package com.gregmking.modemade.design.oneui
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -18,39 +18,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -58,36 +53,18 @@ import androidx.compose.ui.util.lerp
 import com.gregmking.modemade.design.api.*
 
 /** What the top of a page says about the app it is in: its name, and the tabs across it where they belong there. */
-internal class OneUiTop(val title: String, val tabs: UiSlot?, val collapsed: Boolean, val headers: MutableIntState? = null)
+internal class OneUiTop(val title: String, val tabs: UiSlot?)
 internal val LocalOneUiTop = compositionLocalOf<OneUiTop?> { null }
 
 /** The tabs and the signs at the top while the page moves behind them. */
 @Composable
 internal fun Modifier.oneUiGlass(shape: Shape): Modifier {
     val c = Modemade.tokens.colors
-    return backdropGlass(shape, page = c.page, tint = c.surface.copy(alpha = 0.84f), solid = c.surface, edge = c.onSurface.copy(alpha = 0.08f))
+    return backdropGlass(shape, page = c.page, tint = c.glass, solid = c.surface, edge = c.onSurface.copy(alpha = 0.08f))
 }
 
-/** Which tabs are scrolled away from their top, as far as the finger says. Only a page with the tabs on it counts, and not one opened from it. */
-private class ScrolledTabs(private val collapseAt: Float) : NestedScrollConnection {
-    private val moved = HashMap<Int, Float>()
-    private val scrolled = mutableStateSetOf<Int>()
-    var tab = 0
-    /** How many headers with tabs are on screen. */
-    val headers = mutableIntStateOf(0)
-
-    fun isScrolled(tab: Int) = tab in scrolled
-    fun toTop(tab: Int) { moved[tab] = 0f; scrolled -= tab }
-
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (headers.intValue == 0) return Offset.Zero
-        if (available.y > 0f) { toTop(tab); return Offset.Zero }
-        val at = ((moved[tab] ?: 0f) + consumed.y).coerceAtMost(0f)
-        moved[tab] = at
-        if (at <= -collapseAt) scrolled += tab else if (at > -1f) scrolled -= tab
-        return Offset.Zero
-    }
-}
+/** The tabs there were last. An app that opens a page over them has none, and the page that is leaving still shows them. */
+private class LastTabs(var tabs: List<NavDestination> = emptyList())
 
 @Composable
 internal fun OneUiScaffold(title: String, destinations: List<NavDestination>, selectedIndex: Int, onNavigate: (Int) -> Unit, modifier: Modifier,
@@ -96,16 +73,14 @@ internal fun OneUiScaffold(title: String, destinations: List<NavDestination>, se
     val c = Modemade.tokens.colors
     val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     BoxWithConstraints(modifier.fillMaxSize().background(c.page).windowInsetsPadding(if (edgeToEdge) bars.only(WindowInsetsSides.Horizontal) else bars)) {
-        val rail = destinations.isNotEmpty() && (navigationLayout == NavigationLayout.Rail || navigationLayout == NavigationLayout.Auto && maxWidth >= 600.dp)
-        val collapseAt = with(LocalDensity.current) { 8.dp.toPx() }
-        val scrolled = remember(collapseAt) { ScrolledTabs(collapseAt) }
-        scrolled.tab = selectedIndex
-        val latestNavigate by rememberUpdatedState(onNavigate)
-        // Tapping the tab you are on goes to its top, which no finger reports.
-        val navigate = { i: Int -> if (i == selectedIndex) scrolled.toTop(i); latestNavigate(i) }
-        val tabs: UiSlot? = if (destinations.isEmpty() || rail) null else ({ OneUiTabs(destinations, selectedIndex, navigate) })
+        val beside = navigationLayout == NavigationLayout.Rail || navigationLayout == NavigationLayout.Auto && maxWidth >= 600.dp
+        val rail = beside && destinations.isNotEmpty()
+        val last = remember { LastTabs() }
+        if (destinations.isNotEmpty() || !edgeToEdge) last.tabs = destinations
+        val known = last.tabs
+        val tabs: UiSlot? = if (known.isEmpty() || beside) null else ({ OneUiTabs(known, selectedIndex, onNavigate) })
         Column(Modifier.fillMaxSize()) {
-            if (!edgeToEdge) CompositionLocalProvider(LocalOneUiTop provides OneUiTop(title, null, false)) {
+            if (!edgeToEdge) CompositionLocalProvider(LocalOneUiTop provides OneUiTop(title, null)) {
                 if (showHeader && header != null) Box(Modifier.fillMaxWidth()) { header() }
                 else if (showHeader) OneUiTitleRow(title, Modifier, actions)
                 // The page draws them itself where it runs under the status bar.
@@ -113,19 +88,17 @@ internal fun OneUiScaffold(title: String, destinations: List<NavDestination>, se
             }
             val under = contentBehindDock || edgeToEdge
             val frosted = rememberFrosted()
-            val layer = rememberGraphicsLayer()
-            val backdrop = remember(layer) { Backdrop(layer) }.takeIf { edgeToEdge && frosted }
             var dockHeight by remember { mutableIntStateOf(0) }
             val dockPadding = if (under) with(LocalDensity.current) { dockHeight.toDp() } else 0.dp
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Row(Modifier.fillMaxSize()) {
-                    if (rail) OneUiRail(destinations, selectedIndex, navigate)
+                    if (rail) OneUiRail(destinations, selectedIndex, onNavigate)
                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                        Box(Modifier.fillMaxSize().nestedScroll(scrolled)) { CompositionLocalProvider(
+                        CompositionLocalProvider(
                             LocalDockPadding provides dockPadding,
-                            LocalOneUiTop provides if (edgeToEdge) OneUiTop(title, tabs, tabs != null && scrolled.isScrolled(selectedIndex), scrolled.headers) else null,
-                            LocalBackdrop provides backdrop, content = content,
-                        ) }
+                            LocalOneUiTop provides if (edgeToEdge) OneUiTop(title, tabs) else null,
+                            LocalPageGlass provides (edgeToEdge && frosted), content = content,
+                        )
                         if (under) Dock(Modifier.align(Alignment.BottomCenter).onSizeChanged { dockHeight = it.height }
                             .then(if (edgeToEdge) Modifier.navigationBarsPadding() else Modifier), c.page) { accessory?.invoke() }
                     }
@@ -167,6 +140,7 @@ private fun OneUiTabs(destinations: List<NavDestination>, selectedIndex: Int, on
     val c = Modemade.tokens.colors
     val haptic = rememberUiHaptics()
     val scroll = rememberScrollState()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var from by remember { mutableIntStateOf(0) }
     var to by remember { mutableIntStateOf(0) }
     // The one you are on stays in sight, also when there is less room for them.
@@ -180,11 +154,16 @@ private fun OneUiTabs(destinations: List<NavDestination>, selectedIndex: Int, on
             val source = remember { MutableInteractionSource() }
             val focused by source.collectIsFocusedAsState()
             val pressed by source.collectIsPressedAsState()
-            Box((if (selected) Modifier.onPlaced { from = it.positionInParent().x.toInt(); to = from + it.size.width } else Modifier)
-                .heightIn(min = 48.dp).padding(vertical = 3.dp).clip(CircleShape).background(if (selected) c.selected else Color.Transparent)
+            Box((if (selected) Modifier.onPlaced {
+                // Scrolling counts from the side the words start at.
+                val left = it.positionInParent().x.toInt()
+                from = if (rtl) (it.parentLayoutCoordinates?.size?.width ?: 0) - left - it.size.width else left
+                to = from + it.size.width
+            } else Modifier).heightIn(min = 48.dp)
+                .selectable(selected, source, null, role = Role.Tab) { if (!selected) haptic(UiHaptic.Select); onNavigate(i) }
+                .padding(vertical = 3.dp).clip(CircleShape).background(if (selected) c.selected else Color.Transparent)
                 .then(if (focused) Modifier.border(2.dp, c.onPage, CircleShape) else Modifier)
                 .then(if (pressed) Modifier.background(c.onPage.copy(alpha = 0.1f)) else Modifier)
-                .selectable(selected, source, null, role = Role.Tab) { if (!selected) haptic(UiHaptic.Select); onNavigate(i) }
                 .heightIn(min = 42.dp).padding(horizontal = 15.dp, vertical = 8.dp), Alignment.Center) {
                 AppStyledText(destination.label, Modemade.tokens.typography.label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
                     color = if (selected) c.onSelected else c.secondaryText, maxLines = 1)
@@ -230,14 +209,20 @@ private fun OneUiRail(destinations: List<NavDestination>, selectedIndex: Int, on
 internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Modifier, actions: UiSlot?) {
     val top = LocalOneUiTop.current
     val tabs = top?.tabs
-    val headers = top?.headers
-    if (tabs != null && headers != null) DisposableEffect(headers) {
-        headers.intValue++
-        onDispose { headers.intValue-- }
+    val page = LocalPageHeader.current
+    if (page != null) DisposableEffect(page) { onDispose { page.folded = 0 } }
+    val goal = if (tabs != null && page?.isScrolled == true) 1f else 0f
+    val fold = remember { Animatable(goal) }
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(goal, page?.isKnown) {
+        // A page that comes back already scrolled has its header folded from the start.
+        if (settled) fold.animateTo(goal, eased()) else fold.snapTo(goal)
+        if (page?.isKnown != false) settled = true
     }
-    val away by animateFloatAsState(if (top?.collapsed == true) 1f else 0f, eased(), label = "top")
+    val away = fold.value
     Layout({
-        OneUiText(top?.title.orEmpty(), Modifier.graphicsLayer { alpha = 1 - away }.semantics { heading() }, TextRole.Display, maxLines = 1)
+        if (top == null || top.title.isEmpty()) Spacer(Modifier)
+        else OneUiText(top.title, Modifier.graphicsLayer { alpha = 1 - away }.semantics { heading() }, TextRole.Display, maxLines = 1)
         Floating({ away }) {
             OneUiIconButton(UiSymbol.Search, hint, state::open, Modifier, true, null, Modifier)
             actions?.invoke()
@@ -253,7 +238,10 @@ internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Mod
         val beside = (constraints.maxWidth - 2 * edge - gap - signs.width).coerceAtLeast(0)
         val words = parts.getOrNull(2)?.measure(loose.copy(maxWidth = lerp(constraints.maxWidth - 2 * edge, beside, away)))
         val first = maxOf(56.dp.roundToPx(), name.height, signs.height)
-        layout(constraints.maxWidth, lerp(first + if (words == null) 0 else words.height + gap, first, away)) {
+        val open = first + if (words == null) 0 else words.height + gap
+        val height = lerp(open, first, away)
+        page?.folded = open - height
+        layout(constraints.maxWidth, height) {
             name.placeRelative(inset, (first - name.height) / 2)
             signs.placeRelative(constraints.maxWidth - edge - signs.width, (first - signs.height) / 2)
             words?.placeRelative(edge, lerp(first, (first - words.height) / 2, away))
