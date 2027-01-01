@@ -155,6 +155,6 @@ internal fun MaterialStatsChart(values: List<Long>, highlight: Int?, labels: Lis
                     Offset(at * pitch + (pitch - bar) / 2, size.height - tall), Size(bar, tall), CornerRadius(minOf(bar, tall) / 2))
             }
         }
-        ChartLabels(labels, values.size) { Text(it, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1) }
+        ChartLabels(labels, values.size) { Text(it.text, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1) }
     }
 }

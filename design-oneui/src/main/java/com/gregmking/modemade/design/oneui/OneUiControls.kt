@@ -222,7 +222,7 @@ internal fun OneUiActionPair(primary: LabeledAction, secondary: LabeledAction?, 
 internal fun OneUiStatus(kind: StatusKind, title: String, modifier: Modifier, detail: String?, action: LabeledAction?) {
     if (kind == StatusKind.Loading) return OneUiLoading(title, modifier.fillMaxWidth().padding(vertical = 24.dp), detail, null, EmptyScene.Shows)
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-        OneUiText(title, role = TextRole.Title, tone = if (kind == StatusKind.Error) TextTone.Content else TextTone.Secondary, align = TextAlign.Center)
+        OneUiText(title, role = if (kind == StatusKind.Error) TextRole.Title else TextRole.RowTitle, tone = if (kind == StatusKind.Error) TextTone.Content else TextTone.Secondary, align = TextAlign.Center)
         detail?.let { OneUiText(it, role = TextRole.Supporting, tone = TextTone.Secondary, align = TextAlign.Center) }
         action?.let { OneUiButton(it.label, it.onClick, Modifier.padding(top = 14.dp), ButtonKind.Secondary, it.enabled, it.icon) }
     }

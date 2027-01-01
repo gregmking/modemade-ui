@@ -11,6 +11,8 @@ import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.compose.ui.graphics.Color as Ink
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +28,7 @@ import com.gregmking.modemade.design.api.widgetCoverFile
 import com.gregmking.modemade.design.api.widgetInk
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -113,6 +116,37 @@ class WidgetLookTest {
         views().apply { WidgetPaint(this, MaterialSkin, null).text(android.R.id.text1, WidgetRole.Title) }.reapply(context, view)
         assertEquals(context.getColor(MaterialSkin.widgetColors.title), text.currentTextColor)
         assertNotEquals(fromCover, text.currentTextColor)
+    }
+
+    @Test fun `One UI's card takes the cover's color and its words can be read`() {
+        fun palette(vararg colors: Int) = requireNotNull(OneUiSkin.widgetPalette(createBitmap(100, 100).apply {
+            for (x in 0 until 100) for (y in 0 until 100) setPixel(x, y, colors[x * colors.size / 100])
+        }, dark = false))
+        val blue = palette(Color.WHITE, Color.rgb(40, 90, 200), Color.BLACK).container
+        assertTrue("$blue", blue.blue > blue.red && blue.blue > blue.green)
+        // Mostly red, around where the circle of hues starts again.
+        val red = palette(Color.rgb(200, 30, 40), Color.rgb(200, 40, 30), Color.rgb(40, 90, 200)).container
+        assertTrue("$red", red.red > red.blue && red.red > red.green)
+        fun apart(a: Ink, b: Ink) = (maxOf(a.luminance(), b.luminance()) + 0.05f) / (minOf(a.luminance(), b.luminance()) + 0.05f)
+        for (color in listOf(Color.WHITE, Color.BLACK, Color.YELLOW, Color.CYAN, Color.rgb(200, 0, 45), Color.rgb(24, 86, 104))) palette(color).let {
+            for ((words, ground) in listOf(it.title to it.container, it.text to it.container, it.onAccent to it.accent, it.onQuiet to it.quiet))
+                assertTrue("$color", apart(words, ground) >= 4.5f)
+        }
+    }
+
+    /** Shuffle that is on swaps the two colors of its button. */
+    @Test fun `in One UI only a button that is on has a circle`() {
+        for (look in listOf(null, requireNotNull(WidgetLooks(OneUiSkin, WidgetCover.Song).load(context, cover(300))))) {
+            fun shown(on: Boolean) = RemoteViews(context.packageName, android.R.layout.activity_list_item).apply {
+                setInt(android.R.id.icon, "setBackgroundResource", com.gregmking.modemade.design.oneui.R.drawable.modemade_widget_quiet)
+                WidgetPaint(this, OneUiSkin, look).button(android.R.id.icon, if (on) WidgetRole.OnQuiet else WidgetRole.Quiet, if (on) WidgetRole.Quiet else WidgetRole.OnQuiet)
+            }.apply(context, FrameLayout(context)).findViewById<ImageView>(android.R.id.icon).let { view ->
+                createBitmap(80, 80).also { view.background.setBounds(0, 0, 80, 80); view.background.draw(android.graphics.Canvas(it)) }.getPixel(40, 40)
+            }
+            val card = look?.light?.container?.toArgb() ?: context.getColor(OneUiSkin.widgetColors.quiet)
+            assertEquals(card, shown(on = false))
+            assertNotEquals(card, shown(on = true))
+        }
     }
 
     private fun draw(set: RemoteViews.() -> Unit) = RemoteViews(context.packageName, android.R.layout.activity_list_item).apply(set)

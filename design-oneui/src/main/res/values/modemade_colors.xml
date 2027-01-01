@@ -12,12 +12,13 @@
     <color name="modemade_now">#2A6AEE</color>
     <color name="modemade_selected">#E0E0E4</color>
     <color name="modemade_on_selected">#17171A</color>
+    <!-- The buttons beside play are the card's own color, so that only one that is on has a circle. -->
     <color name="modemade_widget_bg">#FDFDFF</color>
     <color name="modemade_widget_title">#17171A</color>
     <color name="modemade_widget_subtitle">#65656B</color>
     <color name="modemade_widget_play_bg">#2A6AEE</color>
     <color name="modemade_widget_play_fg">#FFFFFF</color>
-    <color name="modemade_widget_skip_bg">#E9E9ED</color>
+    <color name="modemade_widget_skip_bg">#FDFDFF</color>
     <color name="modemade_widget_icon">#17171A</color>
     <color name="modemade_widget_rest">#85858D</color>
     <color name="modemade_widget_accent">#2A6AEE</color>

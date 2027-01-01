@@ -36,10 +36,10 @@ enum class WidgetCover { Song, Episode, Row, Listed, First, Second, Third }
 /** [played] and [rest] of the progress, and [now], the place between them. */
 class WidgetInk(val played: Color, val rest: Color, val now: Color)
 
-/** A widget's colors, taken from a cover. [accent] is under the play button, [quiet] under the others. */
+/** A widget's colors, taken from a cover. [accent] is under the play button, [quiet] under the others, and [rest] is the progress still to come. */
 class WidgetPalette(val container: Color, val title: Color, val text: Color, val accent: Color, val onAccent: Color,
-    val quiet: Color, val onQuiet: Color) {
-    val ink get() = WidgetInk(accent, quiet, accent)
+    val quiet: Color, val onQuiet: Color, val rest: Color = quiet) {
+    val ink get() = WidgetInk(accent, rest, accent)
 }
 
 /** Draws into a new picture of [width] by [height] pixels. */

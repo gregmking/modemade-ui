@@ -45,7 +45,7 @@ object NothingSkin:UiSkin {
         NothingEmptyPage(title,detail,action,modifier,scene)
     /** Settings are words alone here. */
     @Composable override fun SettingBadge(tone:SettingTone,modifier:Modifier,content:UiSlot)=Unit
-    @Composable override fun StatsChart(values:List<Long>,highlight:Int?,labels:List<ChartLabel>,description:String,modifier:Modifier,height:Dp)=
+    @Composable override fun StatsChart(values:List<Long>,highlight:Int?,labels:List<ChartLabel>,description:String,modifier:Modifier,height:Dp,color:Color)=
         NothingStatsChart(values,highlight,labels,description,modifier,height)
     @Composable override fun LevelMeter(level:()->Float,active:Boolean,modifier:Modifier,height:Dp,color:Color)=NothingLevelMeter(level,active,modifier,height,color)
     @Composable override fun ScrollIndex(section:String,letters:List<String>,fraction:()->Float,dragging:Boolean,modifier:Modifier)=

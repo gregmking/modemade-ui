@@ -115,6 +115,6 @@ internal fun DefaultStatsChart(values: List<Long>, highlight: Int?, labels: List
                     Offset(at * pitch + (pitch - bar) / 2, size.height - tall), Size(bar, tall), CornerRadius(minOf(bar, tall) / 2))
             }
         }
-        ChartLabels(labels, values.size) { AppText(it, role = TextRole.Caption, tone = TextTone.Secondary, maxLines = 1) }
+        ChartLabels(labels, values.size) { AppText(it.text, role = TextRole.Caption, tone = TextTone.Secondary, maxLines = 1) }
     }
 }

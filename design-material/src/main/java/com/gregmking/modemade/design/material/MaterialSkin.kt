@@ -191,7 +191,7 @@ object MaterialSkin : UiSkin {
         MaterialThemePreview(mode, onMode, labels, modifier)
 
     @Composable
-    override fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp) =
+    override fun StatsChart(values: List<Long>, highlight: Int?, labels: List<ChartLabel>, description: String, modifier: Modifier, height: Dp, color: Color) =
         MaterialStatsChart(values, highlight, labels, description, modifier, height)
 
     @Composable

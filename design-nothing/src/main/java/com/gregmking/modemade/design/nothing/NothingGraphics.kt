@@ -47,7 +47,7 @@ internal fun NothingStatsChart(values: List<Long>, highlight: Int?, labels: List
             }
         }
         ChartLabels(labels, values.size) {
-            AppStyledText(it, Modemade.tokens.typography.numeric.copy(fontSize = 11.sp), color = c.secondaryText, maxLines = 1)
+            AppStyledText(it.text, Modemade.tokens.typography.numeric.copy(fontSize = 11.sp), color = c.secondaryText, maxLines = 1)
         }
     }
 }

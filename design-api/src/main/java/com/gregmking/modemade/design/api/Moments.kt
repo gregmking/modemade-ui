@@ -142,7 +142,7 @@ fun AppThemePreview(
     modifier: Modifier = Modifier,
 ) = Modemade.skin.ThemePreview(mode, onMode, labels, modifier)
 
-/** A chart with one column per value. [highlight] is the column to point out. TalkBack hears [description] instead of the picture and its [labels]. */
+/** A chart with one column per value. [highlight] is the column to point out. [color] is the app's own, for a skin that draws in it. TalkBack hears [description] instead of the picture and its [labels]. */
 @Composable
 fun AppStatsChart(
     values: List<Long>,
@@ -151,7 +151,8 @@ fun AppStatsChart(
     description: String,
     modifier: Modifier = Modifier,
     height: Dp = 110.dp,
-) = Modemade.skin.StatsChart(values, highlight, labels, description, modifier, height)
+    color: Color = Color.Unspecified,
+) = Modemade.skin.StatsChart(values, highlight, labels, description, modifier, height, color)
 
 /** The app's launcher icon, cut the way a launcher cuts it: [foreground] is drawn half as large again as the space, which shows its middle. */
 @Composable
@@ -163,8 +164,8 @@ fun AppIconMark(foreground: Painter, background: Color, modifier: Modifier = Mod
 
 /** The words under a chart of [count] columns, each centered on its own column and kept inside the chart. One that would touch the word before it is left out. For skins to draw [AppStatsChart] with. */
 @Composable
-fun ChartLabels(labels: List<ChartLabel>, count: Int, modifier: Modifier = Modifier, text: @Composable (String) -> Unit) =
-    Layout({ labels.forEach { text(it.text) } }, modifier.fillMaxWidth()) { words, constraints ->
+fun ChartLabels(labels: List<ChartLabel>, count: Int, modifier: Modifier = Modifier, text: @Composable (ChartLabel) -> Unit) =
+    Layout({ labels.forEach { text(it) } }, modifier.fillMaxWidth()) { words, constraints ->
         val placed = words.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
         layout(constraints.maxWidth, placed.maxOfOrNull { it.height } ?: 0) {
             var taken = 0
