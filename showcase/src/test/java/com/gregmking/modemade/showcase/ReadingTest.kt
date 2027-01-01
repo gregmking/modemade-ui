@@ -2,6 +2,13 @@ package com.gregmking.modemade.showcase
 
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -104,6 +111,12 @@ open class ReadingTest {
             rule.runOnIdle { page = next }
             rule.onNodeWithText("Start 1").assertExists()
         }
+    }
+
+    @Test fun theTopOfThePageHasItsColorToo() {
+        show { AppReadingPage(ReadingPage.Sepia, Modifier.testTag("page")) { AppPageTop(header = { Box(Modifier.fillMaxWidth().height(56.dp)) }) { } } }
+        val drawn = rule.onNodeWithTag("page").captureToImage().toPixelMap()
+        assertEquals(drawn[drawn.width / 2, drawn.height - 8].toArgb(), drawn[drawn.width / 2, 8].toArgb())
     }
 
     @Test fun listeningTakesThePlaceOfTheToolbar() {
