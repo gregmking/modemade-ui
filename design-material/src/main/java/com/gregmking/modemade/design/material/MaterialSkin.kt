@@ -449,6 +449,12 @@ object MaterialSkin : UiSkin {
     override fun ProgressLine(progress: (() -> Float)?, modifier: Modifier) = MaterialProgressLine(progress, modifier)
 
     @Composable
+    override fun Floating(modifier: Modifier, corner: Dp, content: UiSlot) = MaterialFloating(modifier, corner, content)
+
+    @Composable
+    override fun ArticleToolbar(listen: PlayerAction?, actions: List<PlayerAction>, modifier: Modifier) = MaterialArticleToolbar(listen, actions, modifier)
+
+    @Composable
     override fun ReadingProgress(progress: () -> Float, modifier: Modifier, small: Boolean) = MaterialReadingProgress(progress, modifier)
 
     @Composable

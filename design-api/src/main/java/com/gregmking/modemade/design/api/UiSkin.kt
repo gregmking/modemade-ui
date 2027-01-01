@@ -7,15 +7,22 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.animation.ContentTransform
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 typealias UiSlot = @Composable () -> Unit
 
@@ -350,6 +357,19 @@ interface UiSkin {
     /** One of a few numbered steps. The caller describes it aloud. */
     @Composable
     fun Steps(step: Int, count: Int, modifier: Modifier)
+
+    /** The fonts an article can be read in, besides the skin's own. The phone's, unless the skin has some. */
+    val readingFonts: ReadingFonts get() = ReadingFonts(FontFamily.Serif, FontFamily.Monospace)
+
+    /** A piece that floats over a page, such as [AppReadingPlayer]. */
+    @Composable
+    fun Floating(modifier: Modifier, corner: Dp, content: UiSlot) =
+        Surface(modifier.shadow(8.dp, RoundedCornerShape(corner)).clip(RoundedCornerShape(corner)), SurfaceTone.Raised, content)
+
+    /** See [AppArticleToolbar]. */
+    @Composable
+    fun ArticleToolbar(listen: PlayerAction?, actions: List<PlayerAction>, modifier: Modifier) =
+        Floating(modifier, 28.dp) { Row(Modifier.padding(4.dp)) { for (it in listOfNotNull(listen) + actions) AppIconButton(it.symbol, it.label, it.onClick, enabled = it.enabled, selected = it.checked) } }
 
     /** Lets the grouped rows of a lazy list respond to each other's swipes. Draws nothing. */
     @Composable

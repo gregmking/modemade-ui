@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.*
 
 /** A made-up picture: a sky of one color with a hill in another. */
-private fun scene(sky: Long, hill: Long): UiSlot = {
+internal fun scene(sky: Long, hill: Long): UiSlot = {
     Canvas(Modifier.fillMaxSize()) {
         drawRect(Color(sky))
         drawCircle(Color.White.copy(alpha = 0.7f), size.minDimension * 0.1f, Offset(size.width * 0.74f, size.height * 0.26f))
@@ -49,6 +49,8 @@ private val saved = listOf(
 @Composable
 internal fun ArticleExample(onExit: () -> Unit, modifier: Modifier = Modifier) {
     var kept by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
+    if (reading) return ReadingExample({ reading = false })
     val look = Modemade.decisions.articles
     AppSurface(Modifier.fillMaxSize(), SurfaceTone.Page) {
         Column(modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = Modemade.tokens.spacing.page), Arrangement.spacedBy(12.dp)) {
@@ -58,7 +60,7 @@ internal fun ArticleExample(onExit: () -> Unit, modifier: Modifier = Modifier) {
             }
             AppSection(stringResource(R.string.articles_new))
             val keep = PlayerAction(stringResource(R.string.articles_save), if (kept) UiSymbol.BookmarkFilled else UiSymbol.Bookmark, { kept = !kept }, checked = kept)
-            val first: GroupRow = { AppArticleLead(lead, {}, groupPosition = it, action = keep) }
+            val first: GroupRow = { AppArticleLead(lead, { reading = true }, groupPosition = it, action = keep) }
             val rows = unread.map<ArticleSummary, GroupRow> { article -> { AppArticleRow(article, {}, groupPosition = it) } }
             if (look.leadApart) {
                 AppRowGroup(first)

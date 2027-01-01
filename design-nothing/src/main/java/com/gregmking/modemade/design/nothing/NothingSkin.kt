@@ -32,7 +32,7 @@ object NothingSkin:UiSkin {
         lineTimes=true,
         fullBleedCover=false,
         aboutCard=false,
-        articles=ArticleLook(wall=true,pictureCorner=8.dp,heroHeadlines=true),
+        articles=ArticleLook(wall=true,pictureCorner=8.dp,heroHeadlines=true,header=ArticleHeader.Ledger,quote=QuoteLook.Lines,spoken=SpokenLook.Ink,edge=20.dp,groupedSettings=false),
     )
     override val ink:Color @Composable @ReadOnlyComposable get()=LocalNothingInk.current
     override fun haptics(event:UiHaptic)=nothingHaptics(event)
@@ -111,6 +111,9 @@ object NothingSkin:UiSkin {
         NothingLoading(title,modifier,detail,progress,scene)
     @Composable override fun BusyMark(modifier:Modifier,label:String?,progress:(()->Float)?,size:Dp,color:Color)=
         NothingBusyMark(modifier,label,progress,size,color)
+    override val readingFonts get()=ReadingFonts(typography.hero.fontFamily!!,mono)
+    @Composable override fun Floating(modifier:Modifier,corner:Dp,content:UiSlot)=NothingFloating(modifier,corner,content)
+    @Composable override fun ArticleToolbar(listen:PlayerAction?,actions:List<PlayerAction>,modifier:Modifier)=NothingArticleToolbar(listen,actions,modifier)
     @Composable override fun ProgressLine(progress:(()->Float)?,modifier:Modifier)=NothingProgressLine(progress,modifier)
     @Composable override fun ReadingProgress(progress:()->Float,modifier:Modifier,small:Boolean)=if(small)NothingProgressLine(progress,modifier) else NothingReadingProgress(progress,modifier)
     @Composable override fun Symbol(symbol:UiSymbol,description:String?,modifier:Modifier,tint:Color)=

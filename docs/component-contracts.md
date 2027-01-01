@@ -24,6 +24,11 @@ Use `ModemadeTheme(skin, mode, dynamicColor) { ... }`. `UiSkin.Theme` provides t
 | RowWords | On an AppListRow whose title is a sentence: something over the title, and a quieter one for what has been dealt with. |
 | AppSiteMark | A site's own icon if the app has it, otherwise its first letter on a color that stays the same for that name. |
 | AppReadingProgress | How much of an article was read, across the article or `small` in a list. Silent without a `label`. |
+| AppReadingPage | A page in the colors someone reads in (`ReadingPage`): the theme's, or always light, sepia or dark. Put the article and what floats over it inside. What is inside keeps its state when the color changes. |
+| AppArticleHeader / AppArticleBlock | The start of an article and each piece of it (`ArticleBlock`), in a `ReadingLook`. Give them the full width; they keep the text to one column. Each block is an item of a lazy list. `spoken` counts in the block's `words`, and may end after them. Links go to `onLink` and are never opened by the component. |
+| AppReadingLook | Font, size, spacing and page color, applied at once. Goes in an `AppPanel`. Sizes are steps on top of the phone's own text size. |
+| AppArticleToolbar | Floats over an article. `listen` is the main action, and each skin puts it where its own does. One UI also shows `PlayerAction.name`, so keep names to one word. |
+| AppReadingPlayer | Takes the toolbar's place while an article is read aloud. Its times are estimates from the app. |
 | AppDialog / AppStatus | Caller-supplied strings and actions; `destructive` says that confirming takes something away, which One UI shows in red; empty/loading/error are explicit kinds. |
 | AppFormDialog | A dialog with something to fill in, such as an AppTextField. It stays open until the caller takes it away, and scrolls when the keyboard leaves too little room. |
 | AppValueBar | A setting along a line that is applied when it is let go of, such as a crossfade. Drawn as the seek bar unless the skin tells the two apart. |
