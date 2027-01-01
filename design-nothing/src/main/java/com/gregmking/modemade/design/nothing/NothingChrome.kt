@@ -51,7 +51,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
             val under=contentBehindDock&&(!rail||edgeToEdge)
             val frosted=rememberFrosted()
             val layer=rememberGraphicsLayer()
-            val backdrop=remember(layer){NothingBackdrop(layer)}.takeIf{under&&frosted}
+            val backdrop=remember(layer){Backdrop(layer)}.takeIf{under&&frosted}
             var dockHeight by remember { mutableIntStateOf(0) }
             val dockPadding=if(under)with(LocalDensity.current){dockHeight.toDp()} else 0.dp
             val tabs:UiSlot={
@@ -77,7 +77,7 @@ internal fun NothingScaffold(title:String,destinations:List<NavDestination>,sele
                         CompositionLocalProvider(LocalDockPadding provides dockPadding,content=content)
                     }
                 }
-                if(under)CompositionLocalProvider(LocalNothingBackdrop provides backdrop) {
+                if(under)CompositionLocalProvider(LocalBackdrop provides backdrop) {
                     DockColumn(Modifier.align(Alignment.BottomCenter).onSizeChanged{dockHeight=it.height}.then(if(edgeToEdge)Modifier.navigationBarsPadding() else Modifier)) {accessory?.invoke();tabs()}
                 }
             }

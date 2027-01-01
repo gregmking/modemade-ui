@@ -128,11 +128,14 @@ import com.gregmking.modemade.design.api.rememberAppSearchState
  */
 /** Interactive, in-memory Earnest-style fixture. No podcast audio, downloads, network or backend. */
 @Composable
-internal fun PodcastsFixture(onExit: () -> Unit) = PodcastsFixture(onExit, nothing = false)
+internal fun PodcastsFixture(onExit: () -> Unit) = PodcastsFixture(onExit, ShowcaseSkin.Pixel)
 
 @Composable
-internal fun PodcastsFixture(onExit: () -> Unit, nothing: Boolean, state: PodcastFixtureState = remember { PodcastFixtureState() }) {
-    if (nothing) NothingPodcastsFixture(state, onExit) else MaterialPodcastsFixture(state, onExit)
+internal fun PodcastsFixture(onExit: () -> Unit, look: ShowcaseSkin, state: PodcastFixtureState = remember { PodcastFixtureState() }) {
+    when (look) {
+        ShowcaseSkin.Pixel -> MaterialPodcastsFixture(state, onExit)
+        ShowcaseSkin.Nothing -> NothingPodcastsFixture(state, onExit)
+    }
 }
 
 @Composable

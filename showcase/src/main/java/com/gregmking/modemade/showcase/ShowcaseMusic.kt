@@ -54,10 +54,10 @@ import kotlin.coroutines.coroutineContext
 
 // Keep the original trailing-lambda entry point used by existing Material render tests.
 @Composable
-internal fun MusicFixture(onExit: () -> Unit) = MusicFixture(onExit, nothing = false)
+internal fun MusicFixture(onExit: () -> Unit) = MusicFixture(onExit, ShowcaseSkin.Pixel)
 
 @Composable
-internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: MusicState = remember { MusicState() }) {
+internal fun MusicFixture(onExit: () -> Unit, look: ShowcaseSkin, state: MusicState = remember { MusicState() }) {
     val search = rememberAppSearchState()
     BackHandler { state.back(onExit) }
     LaunchedEffect(state.current, state.playing) {
@@ -70,10 +70,14 @@ internal fun MusicFixture(onExit: () -> Unit, nothing: Boolean = false, state: M
             }
         }
     }
-    if (nothing) {
-        NothingMusicRenderer(state, search, onExit)
-        return
+    when (look) {
+        ShowcaseSkin.Pixel -> MaterialMusicRenderer(state, search, onExit)
+        ShowcaseSkin.Nothing -> NothingMusicRenderer(state, search, onExit)
     }
+}
+
+@Composable
+private fun MaterialMusicRenderer(state: MusicState, search: AppSearchState, onExit: () -> Unit) {
     if (state.player) {
         MusicPlayer(state, onClose = { state.player = false; state.lyrics = false })
         return

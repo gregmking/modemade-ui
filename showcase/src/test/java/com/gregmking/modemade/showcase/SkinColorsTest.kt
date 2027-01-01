@@ -8,6 +8,7 @@ import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.ModemadeTheme
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiColors
+import com.gregmking.modemade.design.api.UiSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -23,15 +24,15 @@ import java.io.File
 class SkinColorsTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test @Config(qualifiers = "notnight") fun nothingLight() = same(ThemeMode.Light)
-    @Test @Config(qualifiers = "night") fun nothingDark() = same(ThemeMode.Dark)
+    @Test @Config(qualifiers = "notnight") fun nothingLight() = same(NothingSkin, "nothing", ThemeMode.Light)
+    @Test @Config(qualifiers = "night") fun nothingDark() = same(NothingSkin, "nothing", ThemeMode.Dark)
 
-    private fun same(mode: ThemeMode) {
+    private fun same(skin: UiSkin, module: String, mode: ThemeMode) {
         lateinit var colors: UiColors
-        compose.setContent { ModemadeTheme(NothingSkin, mode, false) { val now = Modemade.tokens.colors; SideEffect { colors = now } } }
+        compose.setContent { ModemadeTheme(skin, mode, false) { val now = Modemade.tokens.colors; SideEffect { colors = now } } }
         compose.waitForIdle()
-        // Read from the skin's own file: this app holds both skins, and they share the names of their colors.
-        val file = File("../design-nothing/src/main/res/${if (mode == ThemeMode.Dark) "values-night" else "values"}/modemade_colors.xml").readText()
+        // Read from the skin's own file: this app holds every skin, and they share the names of their colors.
+        val file = File("../design-$module/src/main/res/${if (mode == ThemeMode.Dark) "values-night" else "values"}/modemade_colors.xml").readText()
         for ((name, color) in listOf(
             "modemade_page" to colors.page, "modemade_surface" to colors.surface, "modemade_raised" to colors.raised,
             "modemade_on_surface" to colors.onSurface, "modemade_secondary_text" to colors.secondaryText,
@@ -48,8 +49,12 @@ class SkinColorsTest {
         fun names(skin: String, folder: String) = File("../design-$skin/src/main/res/$folder").walk().filter { it.isFile }.flatMap { file ->
             Regex("name=\"(modemade_widget_\\w+)\"").findAll(file.readText()).map { it.groupValues[1] }
         }.toSet()
-        for (folder in listOf("values", "values-night")) assertEquals(folder, names("material", folder), names("nothing", folder))
         fun fonts(skin: String) = File("../design-$skin/src/main/res/font").list().orEmpty().filter { it.startsWith("modemade_widget_") }.toSet()
-        assertEquals(fonts("material"), fonts("nothing"))
+        val skins = File("..").list().orEmpty().filter { it.startsWith("design-") && it != "design-api" }.map { it.removePrefix("design-") }
+        assertEquals(skins.toString(), ShowcaseSkin.entries.size, skins.size)
+        for (skin in skins) {
+            for (folder in listOf("values", "values-night")) assertEquals("$skin $folder", names("material", folder), names(skin, folder))
+            assertEquals(skin, fonts("material"), fonts(skin))
+        }
     }
 }

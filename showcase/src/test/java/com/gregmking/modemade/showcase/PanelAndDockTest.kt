@@ -60,6 +60,10 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
 open class PanelAndDockTest {
     protected open val skin: UiSkin = MaterialSkin
+    /** Pages run behind the dock, rather than ending above it. */
+    protected open val behindDock = false
+    /** The panel's handle is a button named by the caller. Pixel's sheet names its own. */
+    protected open val namedHandle = false
     @get:Rule val rule = createComposeRule()
 
     private val tabs = listOf("Library", "Songs").map { NavDestination(it, icon = { AppSymbol(UiSymbol.Grid) }) }
@@ -84,8 +88,8 @@ open class PanelAndDockTest {
             }
         }
         rule.waitForIdle()
-        // Nothing's pages run behind the dock; Pixel's end above it, and need no padding.
-        assertEquals(skin == NothingSkin, padding > 100.dp)
+        // Pages that end above the dock need no padding.
+        assertEquals(behindDock, padding > 100.dp)
         val row = rule.onNodeWithTag("row59").getUnclippedBoundsInRoot()
         assertTrue(row.bottom <= rule.onNodeWithContentDescription("Play").getUnclippedBoundsInRoot().top)
         // With a rail there is no dock to scroll clear of.
@@ -103,8 +107,7 @@ open class PanelAndDockTest {
             }
         }
         rule.onNodeWithText("Choices").assertIsDisplayed()
-        // Pixel's sheet names its own handle.
-        if (skin == NothingSkin) rule.onAllNodes(hasClickLabel("Close panel"))[0].performSemanticsAction(SemanticsActions.OnClick)
+        if (namedHandle) rule.onAllNodes(hasClickLabel("Close panel"))[0].performSemanticsAction(SemanticsActions.OnClick)
         else rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))[0].performSemanticsAction(SemanticsActions.Dismiss)
         rule.waitUntil(5_000) { !open }
     }
@@ -151,4 +154,6 @@ open class PanelAndDockTest {
 
 class NothingPanelAndDockTest : PanelAndDockTest() {
     override val skin: UiSkin = NothingSkin
+    override val behindDock = true
+    override val namedHandle = true
 }

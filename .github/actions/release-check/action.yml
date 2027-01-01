@@ -24,11 +24,9 @@ runs:
 
     - name: Lint and build the release apps and bundles, unsigned
       shell: bash
-      run: >-
-        ./gradlew :app:lintMaterialRelease :app:lintNothingRelease
-        :app:assembleMaterialDebug :app:assembleNothingDebug
-        :app:assembleMaterialRelease :app:assembleNothingRelease
-        :app:bundleMaterialRelease :app:bundleNothingRelease --console=plain
+      run: |
+        tasks=$(modemade-ui/scripts/skin-tasks.sh :app:lint%Release :app:assemble%Debug :app:assemble%Release :app:bundle%Release)
+        ./gradlew $tasks --console=plain
 
     - name: Check IDs, versions, licenses and permissions
       shell: bash

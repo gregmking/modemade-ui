@@ -1,4 +1,4 @@
-"""Check an app's four built APKs (each skin, debug and release) before a release.
+"""Check an app's built APKs (each of its skins, debug and release) before a release.
 
 Run it from the app's folder:
 
@@ -6,14 +6,14 @@ Run it from the app's folder:
 
 It checks what is actually inside the APKs:
 
-- the application ID, version and Android versions, and that both releases have the same version
-- the exact license texts of the skin, and none from the other skin
+- the application ID, version and Android versions, and that all releases have the same version
+- the exact license texts of the skin, and none that only another skin has
 - the permissions each release asks for, against tools/permissions.txt, plus tools/permissions-<skin>.txt for
   one skin's own. A library update can add one without any change in the app. If one is meant to be added or
   removed, change the list in the same change.
 
-An app names the rest it ships: --notice for a license text in every skin (material:<file> or nothing:<file> for
-one skin), and --same <source>=<path in the APK> for a file that must arrive unchanged.
+The app's skins are the ones in modemade.skins, in its gradle.properties. It names the rest it ships: --notice for a license text in every skin (<skin>:<file> for one
+skin), and --same <source>=<path in the APK> for a file that must arrive unchanged.
 """
 import argparse
 import json
@@ -28,8 +28,19 @@ OWN = {
     "material": ("GoogleSansFlex-OFL.txt",),
     "nothing": ("Geist-OFL.txt", "Geist-Legacy-OFL.txt", "Lucide-ISC-MIT.txt"),
 }
-# Libraries can carry these texts too, so they are never counted as the other skin's.
+# Libraries can carry these texts too, so they are never counted as another skin's.
 SHARED = {"material": ("Apache-2.0.txt", "MaterialKolor-MIT.txt"), "nothing": ()}
+
+
+def app_skins() -> list[str]:
+    found = re.search(r"^modemade\.skins\s*=(.*)$", Path("gradle.properties").read_text(encoding="utf-8"), re.M)
+    skins = [name.strip() for name in found.group(1).split(",") if name.strip()] if found else []
+    if not skins:
+        raise SystemExit("gradle.properties: no modemade.skins")
+    for skin in skins:
+        if skin not in OWN:
+            raise SystemExit(f"{skin}: add its license texts to check_release.py")
+    return skins
 
 
 def aapt2() -> str:
@@ -59,8 +70,8 @@ def main() -> None:
     args = parser.parse_args()
     tool = aapt2()
     versions = set()
-    for skin in OWN:
-        other = next(s for s in OWN if s != skin)
+    for skin in app_skins():
+        others = {name: other for other in OWN if other != skin for name in OWN[other] if name not in OWN[skin] + SHARED[skin]}
         required = [LICENSES / name for name in OWN[skin] + SHARED[skin]]
         for notice in args.notice:
             only, _, name = notice.rpartition(":")
@@ -91,7 +102,7 @@ def main() -> None:
                 for notice in required:
                     if notice.read_bytes() not in small:
                         raise SystemExit(f"{apk}: missing exact notice {notice.name}")
-                for name in OWN[other]:
+                for name, other in others.items():
                     if (LICENSES / name).read_bytes() in small:
                         raise SystemExit(f"{apk}: has the {other} skin's notice {name}")
                 for pair in args.same:
@@ -107,7 +118,7 @@ def main() -> None:
                     raise SystemExit(f"{apk}: permissions added {sorted(actual - wanted)}, removed {sorted(wanted - actual)}")
             print(f"{skin} {build_type}: {expected} {package.group(3)} ({package.group(2)}), {len(required)} notices")
     if len(versions) != 1:
-        raise SystemExit(f"The two releases have different versions: {versions}")
+        raise SystemExit(f"The releases have different versions: {versions}")
 
 
 if __name__ == "__main__":

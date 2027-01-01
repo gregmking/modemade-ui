@@ -408,7 +408,7 @@ open class AskTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
-                ModemadeTheme(skin, mode, dynamicColor = false) { AskExample({}, skin == NothingSkin, stage, sources, added, moves = false) }
+                ModemadeTheme(skin, mode, dynamicColor = false) { AskExample({}, ShowcaseSkin.entries.single { it.skin == skin }, stage, sources, added, moves = false) }
             }
         }
         rule.mainClock.advanceTimeBy(1200)

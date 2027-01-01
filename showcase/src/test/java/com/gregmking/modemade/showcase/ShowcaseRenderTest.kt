@@ -47,7 +47,7 @@ class ShowcaseRenderTest {
     @Test
     fun compactLightMusicFromActualHost() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false) }
+        rule.setContent { ShowcaseHost(music = { exit, look -> MusicFixture(exit, look) }, podcasts = { exit, look -> PodcastsFixture(exit, look) }, initialDynamicColor = false) }
         settle()
         capture("pixel-fixture-selector-light")
         rule.onNodeWithText("Modemade Music").performClick()
@@ -71,7 +71,7 @@ class ShowcaseRenderTest {
     @Test
     fun compactDarkPodcastsFromActualHost() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false) }
+        rule.setContent { ShowcaseHost(music = { exit, look -> MusicFixture(exit, look) }, podcasts = { exit, look -> PodcastsFixture(exit, look) }, initialDynamicColor = false) }
         settle()
         rule.onNodeWithText("Dark").performClick()
         settle()
@@ -157,7 +157,7 @@ class ShowcaseRenderTest {
         val fold = mutableStateOf<IntRect?>(null)
         rule.setContent {
             ModemadeTheme(MaterialSkin, ThemeMode.Light, dynamicColor = false) {
-                PaneWindow(fold.value) { MusicFixture({}, nothing = false) }
+                PaneWindow(fold.value) { MusicFixture({}, ShowcaseSkin.Pixel) }
             }
         }
         settle()
