@@ -238,7 +238,7 @@ internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Mod
         val signs = parts[1].measure(loose.offset(-2 * edge))
         val name = parts[0].measure(loose.copy(maxWidth = (constraints.maxWidth - inset - gap - signs.width - edge).coerceAtLeast(0)))
         val beside = (constraints.maxWidth - 2 * edge - gap - signs.width).coerceAtLeast(0)
-        val words = parts.getOrNull(2)?.measure(loose.copy(maxWidth = lerp(constraints.maxWidth - 2 * edge, beside, away)))
+        val words = parts.getOrNull(2)?.measure(loose.copy(maxWidth = lerp((constraints.maxWidth - 2 * edge).coerceAtLeast(0), beside, away)))
         val first = maxOf(56.dp.roundToPx(), name.height, signs.height)
         val open = first + if (words == null) 0 else words.height + gap
         val height = lerp(open, first, away)
