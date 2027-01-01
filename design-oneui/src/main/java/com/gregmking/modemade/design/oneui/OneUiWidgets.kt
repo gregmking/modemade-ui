@@ -15,9 +15,9 @@ import com.gregmking.modemade.design.api.cutWidgetCover
 /** A card in the cover's own color, deep enough for white words, the same in light and dark. A gray cover has a gray one. */
 internal fun oneUiWidgetPalette(cover: Bitmap): WidgetPalette {
     val card = readable(coverColor(cover) ?: Color(0xFF55555C), Color.White, 6f)
-    // The buttons beside play have nothing behind them, so what is quiet is only the rest of the progress.
-    return WidgetPalette(card, title = Color.White, text = Color.White.copy(alpha = 0.84f).compositeOver(card), accent = Color.White, onAccent = Color(0xFF17171A),
-        quiet = Color.White.copy(alpha = 0.28f), onQuiet = Color.White)
+    // The buttons beside play are the card's own color, so that only one that is on has a circle.
+    return WidgetPalette(card, title = Color.White, text = Color.White.copy(alpha = 0.86f).compositeOver(card), accent = Color.White, onAccent = Color(0xFF17171A),
+        quiet = card, onQuiet = Color.White, rest = Color.White.copy(alpha = 0.28f))
 }
 
 private const val SIDE = 48

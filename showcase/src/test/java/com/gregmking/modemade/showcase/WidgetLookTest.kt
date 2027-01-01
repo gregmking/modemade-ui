@@ -12,6 +12,7 @@ import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.compose.ui.graphics.Color as Ink
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
@@ -126,8 +127,25 @@ class WidgetLookTest {
         // Mostly red, around where the circle of hues starts again.
         val red = palette(Color.rgb(200, 30, 40), Color.rgb(200, 40, 30), Color.rgb(40, 90, 200)).container
         assertTrue("$red", red.red > red.blue && red.red > red.green)
-        for (color in listOf(Color.WHITE, Color.BLACK, Color.YELLOW, Color.CYAN, Color.rgb(24, 86, 104))) palette(color).let {
-            for (words in listOf(it.title, it.text)) assertTrue("$color", 1.05f / (it.container.luminance() + 0.05f) * (words.luminance() + 0.05f) / 1.05f >= 4.5f)
+        fun apart(a: Ink, b: Ink) = (maxOf(a.luminance(), b.luminance()) + 0.05f) / (minOf(a.luminance(), b.luminance()) + 0.05f)
+        for (color in listOf(Color.WHITE, Color.BLACK, Color.YELLOW, Color.CYAN, Color.rgb(200, 0, 45), Color.rgb(24, 86, 104))) palette(color).let {
+            for ((words, ground) in listOf(it.title to it.container, it.text to it.container, it.onAccent to it.accent, it.onQuiet to it.quiet))
+                assertTrue("$color", apart(words, ground) >= 4.5f)
+        }
+    }
+
+    /** Shuffle that is on swaps the two colors of its button. */
+    @Test fun `in One UI only a button that is on has a circle`() {
+        for (look in listOf(null, requireNotNull(WidgetLooks(OneUiSkin, WidgetCover.Song).load(context, cover(300))))) {
+            fun shown(on: Boolean) = RemoteViews(context.packageName, android.R.layout.activity_list_item).apply {
+                setInt(android.R.id.icon, "setBackgroundResource", com.gregmking.modemade.design.oneui.R.drawable.modemade_widget_quiet)
+                WidgetPaint(this, OneUiSkin, look).button(android.R.id.icon, if (on) WidgetRole.OnQuiet else WidgetRole.Quiet, if (on) WidgetRole.Quiet else WidgetRole.OnQuiet)
+            }.apply(context, FrameLayout(context)).findViewById<ImageView>(android.R.id.icon).let { view ->
+                createBitmap(80, 80).also { view.background.setBounds(0, 0, 80, 80); view.background.draw(android.graphics.Canvas(it)) }.getPixel(40, 40)
+            }
+            val card = look?.light?.container?.toArgb() ?: context.getColor(OneUiSkin.widgetColors.quiet)
+            assertEquals(card, shown(on = false))
+            assertNotEquals(card, shown(on = true))
         }
     }
 
