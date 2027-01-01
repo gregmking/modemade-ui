@@ -161,11 +161,12 @@ internal fun OneUiMiniPlayer(title: String, subtitle: String?, artwork: UiSlot, 
     val fill = if (seed == null) c.surface else readable(seed, Color.White, 6f)
     val ink = if (seed == null) c.onSurface else Color.White
     val quiet = if (seed == null) c.secondaryText else lerp(Color.White, seed, 0.15f)
-    val gestures = rememberMiniGestures(previous, next, onOpen, interactionKey, Modemade.tokens.motion.componentSpec, shown = title)
+    // A swipe brings in what plays next. An action with a sign of its own, such as a skip by seconds, stays within what's on.
+    val gestures = rememberMiniGestures(previous?.takeIf { it.icon == null }, next?.takeIf { it.icon == null }, onOpen, interactionKey, Modemade.tokens.motion.componentSpec, shown = title)
     val swipes = listOfNotNull(previous, next).filter { it.enabled }
     CompositionLocalProvider(LocalOneUiInk provides ink, LocalOneUiFill provides fill) {
         BoxWithConstraints(modifier.fillMaxWidth().shadow(8.dp, CircleShape, ambientColor = Color(0x59141428), spotColor = Color(0x59141428)).clip(CircleShape).background(fill).holdsTouches()) {
-            // The cover and the name come first; what doesn't fit beside them is a swipe away.
+            // The cover and the name come first; what doesn't fit beside them is a swipe or a screen reader's action away.
             val room = maxWidth >= 320.dp
             val ample = maxWidth >= 350.dp && LocalDensity.current.fontScale < 1.3f
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 9.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {

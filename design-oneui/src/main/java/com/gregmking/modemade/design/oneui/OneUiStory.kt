@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.LabeledAction
@@ -52,9 +53,9 @@ enum class OneUiSky(private val deep: Color, private val middle: Color, private 
     }
 }
 
-/** A page of a Recap, in white on its sky, to the edges of the screen. Above it is how far along you are, and the way out. */
+/** A page of a Recap, in white on its sky, to the edges of the screen. Above it is how far along you are, which [place] says in words, and the way out. */
 @Composable
-fun OneUiStoryPage(sky: OneUiSky, index: Int, count: Int, closeLabel: String, close: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+fun OneUiStoryPage(sky: OneUiSky, index: Int, count: Int, closeLabel: String, close: () -> Unit, place: String? = null, content: @Composable BoxScope.() -> Unit) {
     // The pages beside this one are loaded too, but only the one you see sets the icons.
     var seen by remember { mutableStateOf(false) }
     if (seen) ThemeSystemBarIcons(dark = true)
@@ -67,7 +68,7 @@ fun OneUiStoryPage(sky: OneUiSky, index: Int, count: Int, closeLabel: String, cl
             val part = minOf(maxHeight / 780.dp, maxWidth / 390.dp).coerceIn(0.6f, 1f)
             CompositionLocalProvider(LocalDensity provides Density(density.density * part, density.fontScale / part)) { content() }
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp)) {
-                Row(Modifier.fillMaxWidth().padding(end = 8.dp).clearAndSetSemantics {}, Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth().padding(end = 8.dp).clearAndSetSemantics { place?.let { contentDescription = it } }, Arrangement.spacedBy(5.dp)) {
                     repeat(count) { Box(Modifier.weight(1f).height(3.dp).background(Color.White.copy(alpha = if (it <= index) 0.95f else 0.35f), CircleShape)) }
                 }
                 OneUiIconButton(UiSymbol.Close, closeLabel, close, Modifier.align(Alignment.End), true, null, Modifier)

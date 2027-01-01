@@ -65,9 +65,12 @@ enum class UiSymbol {
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
 data class NavDestination(val label: String, val icon: UiSlot, val selectedIcon: UiSlot? = null)
-/** [removes]: as a row swipe, takes the row out of its list, so the row leaves before the action runs. */
+/**
+ * [removes]: as a row swipe, takes the row out of its list, so the row leaves before the action runs. [hint] is what a tap does,
+ * for a screen reader, where [label] says something else, such as how long is left. One UI's buttons say it.
+ */
 data class LabeledAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true, val icon: UiSlot? = null,
-    val removes: Boolean = false)
+    val removes: Boolean = false, val hint: String? = null)
 data class Choice(val label: String, val icon: UiSlot? = null, val iconOnly: Boolean = false)
 
 data class SeekRange(val start: Float, val end: Float)

@@ -104,13 +104,13 @@ internal fun OneUiAction(action: LabeledAction, fallback: UiSymbol? = null, modi
     }
 
 @Composable
-internal fun OneUiButton(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean, icon: UiSlot? = null) {
+internal fun OneUiButton(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean, icon: UiSlot? = null, hint: String? = null) {
     val c = Modemade.tokens.colors
     val main = kind == ButtonKind.Primary
     OneUiClickable(onClick, modifier, enabled,
         fill = if (main && enabled) c.accent else if (main) c.raised else if (kind == ButtonKind.Secondary) c.surface else Color.Transparent,
         ink = if (main && enabled) c.onAccent else if (kind == ButtonKind.Text) (if (LocalOneUiSeed.current == null) c.accent else LocalOneUiInk.current) else c.onSurface,
-        edge = c.buttonEdge.takeIf { kind == ButtonKind.Secondary }) {
+        edge = c.buttonEdge.takeIf { kind == ButtonKind.Secondary }, clickLabel = hint) {
         Row(Modifier.padding(horizontal = if (kind == ButtonKind.Text) 20.dp else 24.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             icon?.let { Box(Modifier.size(20.dp), Alignment.Center) { it() } }
             OneUiText(label, Modifier.weight(1f, fill = false), TextRole.Label, align = TextAlign.Center)
@@ -207,7 +207,7 @@ internal fun OneUiChoice(options: List<Choice>, selectedIndex: Int, onSelect: (I
 @Composable
 internal fun OneUiActionPair(primary: LabeledAction, secondary: LabeledAction?, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth()) {
     @Composable fun Action(action: LabeledAction, main: Boolean, place: Modifier) =
-        OneUiButton(action.label, action.onClick, place, if (main) ButtonKind.Primary else ButtonKind.Secondary, action.enabled, action.icon)
+        OneUiButton(action.label, action.onClick, place, if (main) ButtonKind.Primary else ButtonKind.Secondary, action.enabled, action.icon, action.hint)
     if (secondary == null) Action(primary, true, Modifier.fillMaxWidth())
     else if (maxWidth < 300.dp || LocalDensity.current.fontScale >= 1.5f) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Action(primary, true, Modifier.fillMaxWidth())

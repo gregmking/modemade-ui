@@ -39,6 +39,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
@@ -57,6 +58,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -542,6 +544,37 @@ class OneUiRenderTest {
         rule.runOnIdle { assertEquals(0, behind) }
         rule.onRoot().performTouchInput { click(bottomCenter - Offset(0f, 5f)) }
         rule.runOnIdle { assertEquals(1, behind) }
+    }
+
+    /** A swipe is for another song. Skips by seconds have signs of their own, and stay within this one. */
+    @Test
+    fun onlyAnotherSongIsASwipeAway() {
+        var skipped = 0
+        var signed by mutableStateOf(true)
+        rule.setContent {
+            val next = LabeledAction("Next", { skipped++ }, icon = if (signed) ({ AppText("30") }) else null)
+            ModemadeTheme(OneUiSkin, ThemeMode.Light, dynamicColor = false) {
+                AppMiniPlayer("Song", null, {}, false, "Play", "Open", {}, {}, next = next)
+            }
+        }
+        for ((sign, skips) in listOf(true to 0, false to 1)) {
+            rule.runOnIdle { signed = sign }
+            rule.onNodeWithText("Song").performTouchInput { swipeLeft() }
+            rule.runOnIdle { assertEquals(skips, skipped) }
+        }
+    }
+
+    /** What is on or off by itself is a checkbox, and what is one of a few is not. */
+    @Test
+    fun aMenuSaysWhatIsOnByItself() {
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light, dynamicColor = false) {
+                OneUiMenu(listOf(listOf(OneUiMenuItem("Oldest first", {}, selected = true, toggles = true)), listOf(OneUiMenuItem("All", {}, selected = true), OneUiMenuItem("Started", {}, selected = false))), {})
+            }
+        }
+        rule.onNodeWithText("Oldest first").assertIsOn()
+        rule.onNodeWithText("All").assertIsSelected()
+        rule.onNodeWithText("Started").assertIsNotSelected()
     }
 
     /** Each page keeps a picture of itself for its own header, and is not drawn in place of the other. */
