@@ -55,8 +55,8 @@ internal fun coverColor(cover: Bitmap): Color? {
 internal fun oneUiWidgetCover(source: Bitmap, size: Int, place: WidgetCover, density: Float): Bitmap = cutWidgetCover(source, size, density) {
     val corner = when (place) {
         WidgetCover.Row -> 0.5f
-        WidgetCover.Song, WidgetCover.Episode -> 0.15f
-        WidgetCover.Listed -> 0.3f
+        // A widget two cells across shows its cover small, above the words.
+        WidgetCover.Song, WidgetCover.Episode, WidgetCover.Listed -> 0.3f
         WidgetCover.First, WidgetCover.Second, WidgetCover.Third -> 0.24f
     }
     Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, this@cutWidgetCover.size), CornerRadius(this@cutWidgetCover.size.width * corner))) }

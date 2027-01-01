@@ -32,6 +32,10 @@ data class SkinDecisions(
     val recentStrip: Boolean = true,
     /** Search shows its best match, faces and covers. Otherwise every result is a line under a count. */
     val searchGallery: Boolean = true,
+    /** Without a gallery, how much a result holds is a figure at its end. Otherwise it says so in words, under its name and beside its picture. */
+    val resultFigures: Boolean = true,
+    /** What is playing stays in sight while searching. */
+    val playerInSearch: Boolean = false,
     /** Pages about one album or show take that cover's colors. */
     val coverColors: Boolean = true,
     /** Song and episode numbers are written 01, 02, 03. */
@@ -50,6 +54,10 @@ data class SkinDecisions(
     val centeredIntro: Boolean = false,
     /** What can be done about a setting, at the end of its row. */
     val rowAction: ButtonKind = ButtonKind.Secondary,
+    /** Up next and chapters open inside the player, as lyrics do. Otherwise they come in a panel over it. */
+    val listsInPlayer: Boolean = false,
+    /** A page that is opening shows the shapes of its rows, from the top down. Otherwise a picture in its middle. */
+    val loadsAsRows: Boolean = false,
 )
 
 val Modemade.decisions: SkinDecisions

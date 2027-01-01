@@ -128,6 +128,11 @@ fun AppDialog(
     destructive: Boolean = false,
 ) = Modemade.skin.Dialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss, destructive)
 
+/** A dialog with something to fill in, such as an [AppTextField]. It stays open until the caller takes it away. */
+@Composable
+fun AppFormDialog(title: String, confirm: LabeledAction, dismiss: LabeledAction, content: @Composable ColumnScope.() -> Unit) =
+    Modemade.skin.FormDialog(title, confirm, dismiss, content)
+
 /**
  * Continuous normalized 0..1 setting; consumer owns value. [onValueChange] is never called for a
  * touch that turns into a vertical scroll, so it may apply its value at once (volume, speed).
@@ -161,6 +166,18 @@ fun AppSeekBar(
     /** Two or more turn the bar into one made of chapters. */
     chapters: List<SeekChapter> = emptyList(),
 ) = Modemade.skin.SeekBar(position, label, onCommit, modifier, enabled, positionLabel, marks, highlights, interactionKey, onPreviewChange, playing, onTouchChange, levels, chapters)
+
+/** A setting with a value along a line, such as how long a fade is. [onCommit] comes once, when it is let go of; [onPreviewChange] says where it is until then, and null after. [positionLabel] is read out. */
+@Composable
+fun AppValueBar(
+    position: () -> Float?,
+    label: String,
+    onCommit: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    positionLabel: ((Float) -> String?)? = null,
+    onPreviewChange: ((Float?) -> Unit)? = null,
+) = Modemade.skin.ValueBar(position, label, onCommit, modifier, enabled, positionLabel, onPreviewChange)
 
 @Composable
 fun AppSegmented(

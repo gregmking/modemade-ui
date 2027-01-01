@@ -61,12 +61,24 @@ internal fun OneUiSeekBar(position: () -> Float?, label: String, onCommit: (Floa
 /** A thick track, with a white handle ringed in the accent. */
 @Composable
 internal fun OneUiSlider(value: Float, label: String, onValueChange: (Float) -> Unit, modifier: Modifier, enabled: Boolean) {
+    OneUiThickTrack(rememberSeekInteraction({ value }, label, onValueChange, enabled, trackInset = ThickInset, onContinuousChange = onValueChange), modifier)
+}
+
+/** The same for a value that is only kept once it is let go of. */
+@Composable
+internal fun OneUiValueBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier, enabled: Boolean,
+    positionLabel: ((Float) -> String?)?, onPreviewChange: ((Float?) -> Unit)?) =
+    OneUiThickTrack(rememberSeekInteraction(position, label, onCommit, enabled, positionLabel, ThickInset, onPreviewChange = onPreviewChange), modifier)
+
+private val ThickInset = 13.dp
+
+@Composable
+private fun OneUiThickTrack(interaction: SeekInteraction, modifier: Modifier) {
     val c = Modemade.tokens.colors
-    val interaction = rememberSeekInteraction({ value }, label, onValueChange, enabled, trackInset = 13.dp, onContinuousChange = onValueChange)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Canvas(modifier.fillMaxWidth().widthIn(min = 48.dp).height(48.dp).then(interaction.modifier)) {
             val thick = 14.dp.toPx()
-            val inset = 13.dp.toPx().coerceAtMost(size.width / 2)
+            val inset = ThickInset.toPx().coerceAtMost(size.width / 2)
             val y = size.height / 2
             val at = inset + (size.width - 2 * inset) * interaction.fraction()
             val ink = if (interaction.enabled) c.accent else c.outline

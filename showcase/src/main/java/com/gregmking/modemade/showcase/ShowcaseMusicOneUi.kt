@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.*
+import com.gregmking.modemade.design.oneui.oneUiGlow
 import kotlin.math.roundToInt
 
 /** Samsung Music's shape: the app's name over a row of tabs, and the player in a capsule of the cover's color. */
@@ -96,7 +97,7 @@ private fun OneUiMusicMini(state: MusicState) = AppArtworkTheme(state.track.albu
 }
 
 @Composable
-private fun pagePadding() = PaddingValues(top = LocalPageTop.current + 8.dp, bottom = 24.dp + LocalDockPadding.current)
+private fun pagePadding() = PaddingValues(12.dp, LocalPageTop.current + 8.dp, 12.dp, 24.dp + LocalDockPadding.current)
 
 @Composable
 private fun OneUiMusicLibrary(state: MusicState) {
@@ -126,7 +127,7 @@ private fun OneUiMusicLibrary(state: MusicState) {
             }
         }
         2 -> LazyColumn(Modifier.fillMaxSize(), reported(rememberLazyListState()), contentPadding = pagePadding()) { items(songs.size, { songs[it] }) { OneUiSong(songs[it], state, songs) } }
-        else -> Column(Modifier.fillMaxSize().verticalScroll(reported(rememberScrollState())).padding(pagePadding()).padding(horizontal = 12.dp)) {
+        else -> Column(Modifier.fillMaxSize().verticalScroll(reported(rememberScrollState())).padding(pagePadding())) {
             AppListGroup {
                 AppListRow(stringResource(R.string.music_liked_tracks), subtitle = pluralStringResource(R.plurals.music_track_count, state.liked.size, state.liked.size),
                     leading = { AppSymbol(UiSymbol.LikeFilled) }, groupPosition = GroupPosition(0, 2), onClick = { state.open(MusicRoute.Liked) })
@@ -167,7 +168,7 @@ private fun OneUiMusicDetail(route: MusicRoute, state: MusicState) {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 16.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
                 if (album != null) MusicFixtureArtwork(album, Modifier.padding(bottom = 12.dp).size(200.dp).clip(RoundedCornerShape(if (route is MusicRoute.Artist) 100.dp else 24.dp)))
                 AppStyledText(title, Modemade.tokens.typography.display, Modifier.semantics { heading() }, align = TextAlign.Center)
                 if (route is MusicRoute.Album && album != null) AppButton(album.artist, { state.open(MusicRoute.Artist(album.artist)) }, kind = ButtonKind.Text)
@@ -187,27 +188,15 @@ private fun OneUiMusicResults(state: MusicState, query: String, close: () -> Uni
     val albums = musicFixtureAlbums.indices.filter { musicFixtureAlbums[it].title.contains(query, true) }
     val songs = musicFixtureTracks.indices.filter { musicFixtureTracks[it].title.contains(query, true) || musicFixtureTracks[it].album.artist.contains(query, true) }
     if (albums.isEmpty() && songs.isEmpty()) return AppStatus(StatusKind.Empty, stringResource(R.string.music_no_matches))
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 16.dp, bottom = LocalDockPadding.current)) {
-        if (albums.isNotEmpty()) item { AppSection(stringResource(R.string.music_albums), Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp, 16.dp, 12.dp, LocalDockPadding.current)) {
+        if (albums.isNotEmpty()) item { AppSection(stringResource(R.string.music_albums), Modifier.padding(vertical = 8.dp)) }
         items(albums.size) { i ->
             val album = musicFixtureAlbums[albums[i]]
             AppListRow(album.title, subtitle = album.artist, artwork = { MusicFixtureArtwork(album, Modifier.fillMaxSize()) }, artworkSize = 48.dp,
                 onClick = { close(); state.open(MusicRoute.Album(albums[i])) })
         }
-        if (songs.isNotEmpty()) item { AppSection(stringResource(R.string.music_songs), Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
+        if (songs.isNotEmpty()) item { AppSection(stringResource(R.string.music_songs), Modifier.padding(vertical = 8.dp)) }
         items(songs.size) { OneUiSong(songs[it], state, songs, close) }
-    }
-}
-
-/** A page lit from below by two colors of the cover. */
-@Composable
-internal fun Modifier.oneUiGlow(seed: Color?): Modifier {
-    val page = Modemade.tokens.colors.page
-    val near = lerp(page, seed ?: page, 0.42f)
-    val far = lerp(page, seed ?: page, 0.28f)
-    return background(page).drawBehind {
-        drawRect(Brush.radialGradient(listOf(near, near.copy(alpha = 0f)), Offset(size.width * 0.15f, size.height), size.height * 0.5f))
-        drawRect(Brush.radialGradient(listOf(far, far.copy(alpha = 0f)), Offset(size.width * 0.95f, size.height * 0.78f), size.height * 0.5f))
     }
 }
 
@@ -269,7 +258,7 @@ private fun OneUiMusicPlayer(state: MusicState) {
     }
     if (queue) AppPanel({ queue = false }, stringResource(R.string.music_close_panel)) {
         AppSection(stringResource(R.string.music_up_next), Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp))
-        LazyColumn(Modifier.weight(1f, fill = false)) { items(state.queue.size, { state.queue[it] }) { i ->
+        LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(horizontal = 12.dp)) { items(state.queue.size, { state.queue[it] }) { i ->
             val next = musicFixtureTracks[state.queue[i]]
             AppListRow(next.title, subtitle = next.album.artist, artwork = { MusicFixtureArtwork(next.album, Modifier.fillMaxSize()) }, artworkSize = 48.dp,
                 onClick = { state.chooseQueued(state.queue[i]); queue = false })

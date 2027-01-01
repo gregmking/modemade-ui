@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -210,7 +211,7 @@ internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Mod
     val top = LocalOneUiTop.current
     val tabs = top?.tabs
     val page = LocalPageHeader.current
-    if (page != null) DisposableEffect(page) { onDispose { page.folded = 0 } }
+    if (page != null) DisposableEffect(page) { onDispose { page.folded = 0; page.floats = false } }
     val goal = if (tabs != null && page?.isScrolled == true) 1f else 0f
     val fold = remember { Animatable(goal) }
     var settled by remember { mutableStateOf(false) }
@@ -220,6 +221,7 @@ internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Mod
         if (page?.isKnown != false) settled = true
     }
     val away = fold.value
+    if (page != null) SideEffect { page.floats = away > 0f }
     Layout({
         if (top == null || top.title.isEmpty()) Spacer(Modifier)
         else OneUiText(top.title, Modifier.graphicsLayer { alpha = 1 - away }.semantics { heading() }, TextRole.Display, maxLines = 1)
