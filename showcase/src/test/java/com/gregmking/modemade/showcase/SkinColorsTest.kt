@@ -50,7 +50,10 @@ class SkinColorsTest {
             Regex("name=\"(modemade_widget_\\w+)\"").findAll(file.readText()).map { it.groupValues[1] }
         }.toSet()
         fun fonts(skin: String) = File("../design-$skin/src/main/res/font").list().orEmpty().filter { it.startsWith("modemade_widget_") }.toSet()
-        val skins = File("..").list().orEmpty().filter { it.startsWith("design-") && it != "design-api" }.map { it.removePrefix("design-") }
+        val skins = File("..").listFiles().orEmpty()
+            // Not what a build of another branch left behind.
+            .filter { it.name.startsWith("design-") && it.name != "design-api" && File(it, "build.gradle.kts").isFile }
+            .map { it.name.removePrefix("design-") }
         assertEquals(skins.toString(), ShowcaseSkin.entries.size, skins.size)
         for (skin in skins) {
             for (folder in listOf("values", "values-night")) assertEquals("$skin $folder", names("material", folder), names(skin, folder))

@@ -25,7 +25,7 @@ Would a third skin fit without new branches in shared code? This walks the plann
 | Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | To settle. Search and Voice take theirs from `Page`. In Music and Podcasts the header is shared code, `AppPageTop` around `AppSearchField`, and a skin is not told the app's name there |
 | Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | To settle. `Scaffold` has the tabs, but the header above them belongs to the page (see the row above), and a skin has to listen for the scroll itself |
 | Rows | White groups with 26 dp corners on gray, and thin inset lines between. Songs and albums lie straight on the page | Yes, `ListGroup` and `RowStack` |
-| Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel`. Dialogs with a text field don't go through the skin yet: Music's for names, and three in Podcasts |
+| Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel`. Some dialogs don't go through the skin yet: Music's for names, and three in Podcasts, two with text fields and the one that shares a quote |
 | Mini player | A full-round capsule in the cover's color, with a round cover | Yes, `MiniPlayer` |
 | Progress bar | A thin line with a round handle, cut where chapters begin | Yes, `SeekBar` |
 | Up next and chapters | Shown inside the player, as lyrics are, and not in a panel | Needs a new decision, off by default |
@@ -42,7 +42,7 @@ Voice's settings in two panes, and a player beside the page in Podcasts on a tab
 
 ## Result
 
-No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: the header with tabs, dialogs with a text field, and Up next inside the player. Settled:
+No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: the header with tabs, dialogs with content of their own, and Up next inside the player. Settled:
 
 - One UI's build may not use Material 3, so it goes in `modemade.foundationOnlySkins`.
 - The font is Figtree (SIL OFL 1.1). Samsung's own font and icons can't be shipped, so the icons are openly licensed or drawn here.
