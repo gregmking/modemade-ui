@@ -51,8 +51,8 @@ object OneUiSkin : UiSkin {
         contentBehindDock: Boolean, search: LabeledAction?, edgeToEdge: Boolean, content: UiSlot) =
         OneUiScaffold(title, destinations, selectedIndex, onNavigate, modifier, navigationLayout, actions, accessory, showHeader, header, contentBehindDock, edgeToEdge, content)
     @Composable override fun Text(text: String, modifier: Modifier, role: TextRole, tone: TextTone, maxLines: Int) = OneUiText(text, modifier, role, tone, maxLines)
-    @Composable override fun Button(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean) =
-        OneUiButton(label, onClick, modifier, kind, enabled)
+    @Composable override fun Button(label: String, onClick: () -> Unit, modifier: Modifier, kind: ButtonKind, enabled: Boolean, icon: UiSlot?) =
+        OneUiButton(label, onClick, modifier, kind, enabled, icon)
     @Composable override fun Toggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier, detail: String?,
         enabled: Boolean, leading: UiSlot?, inGroup: Boolean) =
         OneUiToggle(label, checked, onCheckedChange, modifier, detail, enabled, leading, inGroup)

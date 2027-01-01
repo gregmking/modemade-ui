@@ -29,6 +29,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.AppSymbol
+import com.gregmking.modemade.design.api.ButtonKind
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppIconButton
 import com.gregmking.modemade.design.api.AppMessageBar
@@ -108,6 +110,16 @@ open class PagePiecesTest {
         rule.onNode(hasText("Smart") and hasClickAction()).assertIsSelected()
         rule.onNode(hasText("Exact") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
         rule.onNode(hasText("Exact") and hasClickAction()).assertIsSelected()
+    }
+
+    @Test
+    fun aButtonWithAnIconSaysOnlyItsLabel() {
+        var taps = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) { AppButton("Following", { taps++ }, kind = ButtonKind.Secondary, icon = { AppSymbol(UiSymbol.Check) }) }
+        }
+        rule.onNode(hasText("Following") and hasClickAction()).assertHeightIsAtLeast(36.dp).performClick()
+        rule.runOnIdle { assertTrue(taps == 1) }
     }
 
     @Test

@@ -67,7 +67,7 @@ object NothingSkin:UiSkin {
         }
     }
     @Composable override fun Text(text:String,modifier:Modifier,role:TextRole,tone:TextTone,maxLines:Int)=NothingText(text,modifier,role,tone,maxLines)
-    @Composable override fun Button(label:String,onClick:()->Unit,modifier:Modifier,kind:ButtonKind,enabled:Boolean)=NothingButton(label,onClick,modifier,kind,enabled)
+    @Composable override fun Button(label:String,onClick:()->Unit,modifier:Modifier,kind:ButtonKind,enabled:Boolean,icon:UiSlot?)=NothingButton(label,onClick,modifier,kind,enabled)
     @Composable override fun Toggle(label:String,checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier,detail:String?,enabled:Boolean,leading:UiSlot?,inGroup:Boolean)=
         NothingToggle(label,checked,onCheckedChange,modifier,detail,enabled,leading,inGroup)
     @Composable override fun ListRow(title:String,modifier:Modifier,subtitle:String?,leading:UiSlot?,trailing:UiSlot?,selected:Boolean?,
