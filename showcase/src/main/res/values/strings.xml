@@ -72,6 +72,12 @@
     <string name="loading_songs">Finding your music…</string>
     <string name="loading_songs_count">1,240 of 2,000 songs</string>
     <string name="loading_covers">Adding covers, 62 of 100</string>
+    <string name="fixture_articles">Articles</string>
+    <string name="fixture_articles_detail">New and saved articles from made-up sites</string>
+    <string name="articles_new">Today</string>
+    <string name="articles_saved">Saved</string>
+    <string name="articles_save">Save</string>
+    <string name="articles_read">Read so far</string>
     <string name="fixture_ask">Search panel</string>
     <string name="fixture_ask_detail">A question over another app, with a made-up answer</string>
     <string name="ask_behind">The app behind</string>

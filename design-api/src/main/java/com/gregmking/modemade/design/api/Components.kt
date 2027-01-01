@@ -101,7 +101,8 @@ fun AppListRow(
     titleMatchRanges: List<IntRange> = emptyList(),
     subtitleMatchRanges: List<IntRange> = emptyList(),
     onLongClickLabel: String? = null,
-) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel)
+    words: RowWords? = null,
+) = Modemade.skin.ListRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape, overline, trailingText, current, playing, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel, words)
 
 @Composable
 fun AppMediaTile(

@@ -32,6 +32,7 @@ object NothingSkin:UiSkin {
         lineTimes=true,
         fullBleedCover=false,
         aboutCard=false,
+        articles=ArticleLook(wall=true,pictureCorner=8.dp,heroHeadlines=true),
     )
     override val ink:Color @Composable @ReadOnlyComposable get()=LocalNothingInk.current
     override fun haptics(event:UiHaptic)=nothingHaptics(event)
@@ -73,9 +74,9 @@ object NothingSkin:UiSkin {
         stateDescription:String?,enabled:Boolean,onClick:(()->Unit)?,onLongClick:(()->Unit)?,groupPosition:GroupPosition,artwork:UiSlot?,
         artworkSize:Dp,artworkShape:ArtworkShape,overline:String?,trailingText:String?,current:Boolean,playing:Boolean,liked:Boolean,
         swipeStart:LabeledAction?,swipeEnd:LabeledAction?,supportingContent:UiSlot?,interactionKey:Any?,titleMatchRanges:List<IntRange>,subtitleMatchRanges:List<IntRange>,
-        onLongClickLabel:String?)=
+        onLongClickLabel:String?,words:RowWords?)=
         NothingMediaRow(title,modifier,subtitle,leading,trailing,selected,stateDescription,enabled,onClick,onLongClick,groupPosition,artwork,
-            artworkSize,artworkShape,overline,trailingText,current,playing,liked,swipeStart,swipeEnd,supportingContent,interactionKey,titleMatchRanges,subtitleMatchRanges,onLongClickLabel)
+            artworkSize,artworkShape,overline,trailingText,current,playing,liked,swipeStart,swipeEnd,supportingContent,interactionKey,titleMatchRanges,subtitleMatchRanges,onLongClickLabel,words)
 
     @Composable override fun MediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?,titles:Boolean)=
         NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick,titles)
@@ -111,6 +112,7 @@ object NothingSkin:UiSkin {
     @Composable override fun BusyMark(modifier:Modifier,label:String?,progress:(()->Float)?,size:Dp,color:Color)=
         NothingBusyMark(modifier,label,progress,size,color)
     @Composable override fun ProgressLine(progress:(()->Float)?,modifier:Modifier)=NothingProgressLine(progress,modifier)
+    @Composable override fun ReadingProgress(progress:()->Float,modifier:Modifier,small:Boolean)=if(small)NothingProgressLine(progress,modifier) else NothingReadingProgress(progress,modifier)
     @Composable override fun Symbol(symbol:UiSymbol,description:String?,modifier:Modifier,tint:Color)=
         NothingSymbol(symbol,description,modifier,tint.takeOrElse{LocalNothingInk.current})
     @Composable override fun ActionPair(primary:LabeledAction,secondary:LabeledAction?,modifier:Modifier)=NothingActionPair(primary,secondary,modifier)

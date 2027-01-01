@@ -46,7 +46,7 @@ internal fun OneUiGroup(modifier: Modifier, content: UiSlot) {
 internal fun OneUiMediaRow(title: String, modifier: Modifier, subtitle: String?, leading: UiSlot?, trailing: UiSlot?, selected: Boolean?, description: String?,
     enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?, position: GroupPosition, artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape,
     overline: String?, trailingText: String?, current: Boolean, liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?,
-    supportingContent: UiSlot?, interactionKey: Any?, titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?) {
+    supportingContent: UiSlot?, interactionKey: Any?, titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?, words: RowWords?) {
     val tokens = Modemade.tokens
     val c = tokens.colors
     // What is played stands on the page itself, also in its album, where it has no cover; the rest is in cards.
@@ -81,13 +81,14 @@ internal fun OneUiMediaRow(title: String, modifier: Modifier, subtitle: String?,
         val side = if (card) tokens.spacing.rowInset else tokens.spacing.textInset
         val row: UiSlot = {
             Row(Modifier.fillMaxWidth().heightIn(min = if (artwork != null) 68.dp else if (card) 54.dp else 58.dp).padding(horizontal = side, vertical = if (artwork != null) 8.dp else 15.dp),
-                Arrangement.spacedBy(tokens.spacing.iconGap), if (supportingContent == null) Alignment.CenterVertically else Alignment.Top) {
+                Arrangement.spacedBy(tokens.spacing.iconGap), if (supportingContent == null || words != null) Alignment.CenterVertically else Alignment.Top) {
                 leading?.invoke()
                 artwork?.let { Box(Modifier.size(artworkSize).clip(if (artworkShape == ArtworkShape.Circle) CircleShape else RoundedCornerShape(12.dp))) { it() } }
-                Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
-                    val lines = rowLines(artwork != null)
+                Column(Modifier.weight(1f), Arrangement.spacedBy(if (words != null) 5.dp else 3.dp)) {
+                    val lines = if (words != null) sentenceLines() else rowLines(artwork != null)
+                    words?.above?.invoke()
                     overline?.let { OneUiText(it, role = TextRole.Caption, tone = TextTone.Secondary) }
-                    OneUiText(title, role = TextRole.RowTitle, tone = if (!enabled) TextTone.Secondary else if (current && seed == null) TextTone.Accent else TextTone.Content, maxLines = lines, matchRanges = titleMatchRanges)
+                    OneUiText(title, role = TextRole.RowTitle, tone = if (!enabled || words?.quiet == true) TextTone.Secondary else if (current && seed == null) TextTone.Accent else TextTone.Content, maxLines = lines, matchRanges = titleMatchRanges)
                     subtitle?.let { OneUiText(it, role = TextRole.Supporting, tone = TextTone.Secondary, maxLines = lines, matchRanges = subtitleMatchRanges) }
                     supportingContent?.invoke()
                 }

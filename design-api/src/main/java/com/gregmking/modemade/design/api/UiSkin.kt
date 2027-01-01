@@ -37,6 +37,13 @@ data class GroupPosition(val index: Int, val count: Int) {
 @Composable
 fun rowLines(hasCover: Boolean): Int = if (!hasCover && LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2
 
+/** A row whose title is a sentence and not a name, such as a headline. [above] goes over it, and a [quiet] one has been dealt with. */
+class RowWords(val above: UiSlot? = null, val quiet: Boolean = false)
+
+/** For a skin: how many lines the title of a row with [RowWords] may take. */
+@Composable
+fun sentenceLines(): Int = if (LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 3
+
 /** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
 enum class UiSymbol {
     Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
@@ -46,6 +53,7 @@ enum class UiSymbol {
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
     Copy, Key, Keyboard, Shield, Undo, Edit, Link, Send, Mic, Photo, File, Screen,
+    Sites, Archive, MarkAllRead, TextSettings, Notify,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
@@ -161,6 +169,7 @@ interface UiSkin {
         titleMatchRanges: List<IntRange> = emptyList(),
         subtitleMatchRanges: List<IntRange> = emptyList(),
         onLongClickLabel: String? = null,
+        words: RowWords? = null,
     )
 
     @Composable
@@ -285,6 +294,10 @@ interface UiSkin {
     /** See [AppProgressLine]. */
     @Composable
     fun ProgressLine(progress: (() -> Float)?, modifier: Modifier)
+
+    /** See [AppReadingProgress]. */
+    @Composable
+    fun ReadingProgress(progress: () -> Float, modifier: Modifier, small: Boolean) = ProgressLine(progress, modifier)
 
     @Composable
     fun Symbol(
