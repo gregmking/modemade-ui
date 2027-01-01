@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,7 +42,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -53,7 +58,7 @@ import androidx.compose.ui.util.lerp
 import com.gregmking.modemade.design.api.*
 
 /** What the top of a page says about the app it is in: its name, and the tabs across it where they belong there. */
-internal class OneUiTop(val title: String, val tabs: UiSlot?, val collapsed: Boolean)
+internal class OneUiTop(val title: String, val tabs: UiSlot?, val collapsed: Boolean, val headers: MutableIntState? = null)
 internal val LocalOneUiTop = compositionLocalOf<OneUiTop?> { null }
 
 /** The tabs and the signs at the top while the page moves behind them. */
@@ -63,16 +68,19 @@ internal fun Modifier.oneUiGlass(shape: Shape): Modifier {
     return backdropGlass(shape, page = c.page, tint = c.surface.copy(alpha = 0.84f), solid = c.surface, edge = c.onSurface.copy(alpha = 0.08f))
 }
 
-/** Which tabs are scrolled away from their top, as far as the finger says. */
+/** Which tabs are scrolled away from their top, as far as the finger says. Only a page with the tabs on it counts, and not one opened from it. */
 private class ScrolledTabs(private val collapseAt: Float) : NestedScrollConnection {
     private val moved = HashMap<Int, Float>()
     private val scrolled = mutableStateSetOf<Int>()
     var tab = 0
+    /** How many headers with tabs are on screen. */
+    val headers = mutableIntStateOf(0)
 
     fun isScrolled(tab: Int) = tab in scrolled
     fun toTop(tab: Int) { moved[tab] = 0f; scrolled -= tab }
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (headers.intValue == 0) return Offset.Zero
         if (available.y > 0f) { toTop(tab); return Offset.Zero }
         val at = ((moved[tab] ?: 0f) + consumed.y).coerceAtMost(0f)
         moved[tab] = at
@@ -112,16 +120,16 @@ internal fun OneUiScaffold(title: String, destinations: List<NavDestination>, se
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Row(Modifier.fillMaxSize()) {
                     if (rail) OneUiRail(destinations, selectedIndex, navigate)
-                    Box(Modifier.weight(1f).fillMaxHeight().nestedScroll(scrolled)) {
-                        CompositionLocalProvider(
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        Box(Modifier.fillMaxSize().nestedScroll(scrolled)) { CompositionLocalProvider(
                             LocalDockPadding provides dockPadding,
-                            LocalOneUiTop provides if (edgeToEdge) OneUiTop(title, tabs, tabs != null && scrolled.isScrolled(selectedIndex)) else null,
+                            LocalOneUiTop provides if (edgeToEdge) OneUiTop(title, tabs, tabs != null && scrolled.isScrolled(selectedIndex), scrolled.headers) else null,
                             LocalBackdrop provides backdrop, content = content,
-                        )
+                        ) }
+                        if (under) Dock(Modifier.align(Alignment.BottomCenter).onSizeChanged { dockHeight = it.height }
+                            .then(if (edgeToEdge) Modifier.navigationBarsPadding() else Modifier), c.page) { accessory?.invoke() }
                     }
                 }
-                if (under) Dock(Modifier.align(Alignment.BottomCenter).onSizeChanged { dockHeight = it.height }
-                    .then(if (edgeToEdge) Modifier.navigationBarsPadding() else Modifier), c.page) { accessory?.invoke() }
             }
             if (!under) Dock(Modifier.align(Alignment.CenterHorizontally), null) { accessory?.invoke() }
         }
@@ -158,13 +166,22 @@ internal fun OneUiTitleRow(title: String, modifier: Modifier, actions: UiSlot?) 
 private fun OneUiTabs(destinations: List<NavDestination>, selectedIndex: Int, onNavigate: (Int) -> Unit) {
     val c = Modemade.tokens.colors
     val haptic = rememberUiHaptics()
-    Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup(), Arrangement.spacedBy(2.dp)) {
+    val scroll = rememberScrollState()
+    var from by remember { mutableIntStateOf(0) }
+    var to by remember { mutableIntStateOf(0) }
+    // The one you are on stays in sight, also when there is less room for them.
+    LaunchedEffect(selectedIndex, scroll.viewportSize, from, to) {
+        if (from < scroll.value) scroll.scrollTo(from)
+        else if (to > scroll.value + scroll.viewportSize) scroll.scrollTo(to - scroll.viewportSize)
+    }
+    Row(Modifier.horizontalScroll(scroll).selectableGroup(), Arrangement.spacedBy(2.dp)) {
         destinations.forEachIndexed { i, destination ->
             val selected = i == selectedIndex
             val source = remember { MutableInteractionSource() }
             val focused by source.collectIsFocusedAsState()
             val pressed by source.collectIsPressedAsState()
-            Box(Modifier.heightIn(min = 48.dp).padding(vertical = 3.dp).clip(CircleShape).background(if (selected) c.selected else Color.Transparent)
+            Box((if (selected) Modifier.onPlaced { from = it.positionInParent().x.toInt(); to = from + it.size.width } else Modifier)
+                .heightIn(min = 48.dp).padding(vertical = 3.dp).clip(CircleShape).background(if (selected) c.selected else Color.Transparent)
                 .then(if (focused) Modifier.border(2.dp, c.onPage, CircleShape) else Modifier)
                 .then(if (pressed) Modifier.background(c.onPage.copy(alpha = 0.1f)) else Modifier)
                 .selectable(selected, source, null, role = Role.Tab) { if (!selected) haptic(UiHaptic.Select); onNavigate(i) }
@@ -213,6 +230,11 @@ private fun OneUiRail(destinations: List<NavDestination>, selectedIndex: Int, on
 internal fun OneUiSearchField(state: AppSearchState, hint: String, modifier: Modifier, actions: UiSlot?) {
     val top = LocalOneUiTop.current
     val tabs = top?.tabs
+    val headers = top?.headers
+    if (tabs != null && headers != null) DisposableEffect(headers) {
+        headers.intValue++
+        onDispose { headers.intValue-- }
+    }
     val away by animateFloatAsState(if (top?.collapsed == true) 1f else 0f, eased(), label = "top")
     Layout({
         OneUiText(top?.title.orEmpty(), Modifier.graphicsLayer { alpha = 1 - away }.semantics { heading() }, TextRole.Display, maxLines = 1)
@@ -246,9 +268,9 @@ private fun Floating(amount: () -> Float, content: UiSlot) = Box {
     Row(Modifier.clip(CircleShape)) { content() }
 }
 
-/** A solid capsule floating over a page that has no picture of itself to blur. */
+/** A solid capsule floating over a page that has no picture of itself to blur. A tap between two of its buttons stays in it. */
 @Composable
 internal fun Modifier.oneUiFloating(shape: Shape): Modifier {
     val c = Modemade.tokens.colors
-    return shadow(8.dp, shape, ambientColor = Color(0x59141428), spotColor = Color(0x59141428)).clip(shape).background(c.surface).border(1.dp, c.onSurface.copy(alpha = 0.06f), shape)
+    return shadow(8.dp, shape, ambientColor = Color(0x59141428), spotColor = Color(0x59141428)).clip(shape).background(c.surface).border(1.dp, c.onSurface.copy(alpha = 0.06f), shape).holdsTouches()
 }

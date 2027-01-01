@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.QuietIndication
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.ThemeSystemBarIcons
 import com.gregmking.modemade.design.api.UiColors
@@ -94,7 +95,7 @@ internal fun oneUiTokens(dark: Boolean, seed: Color? = null): UiTokens {
         typography,
         // Rows in a group are only cut by a line, so they have no corners of their own.
         UiShapes(RoundedCornerShape(26.dp), CircleShape, RoundedCornerShape(18.dp), groupOuter = 26.dp, groupInner = 0.dp, groupLine = true),
-        UiSpacing(8.dp, 12.dp, 20.dp, 12.dp, 48.dp, 1.dp, textInset = 12.dp, rowInset = 20.dp, textButtonInset = 20.dp, iconGap = 16.dp),
+        UiSpacing(8.dp, 12.dp, 20.dp, 12.dp, 48.dp, 0.dp, textInset = 12.dp, rowInset = 20.dp, textButtonInset = 20.dp, iconGap = 16.dp),
         UiMotion(150.milliseconds, 300.milliseconds, 400.milliseconds, eased(400), eased(), eased(150), eased()),
     )
 }
@@ -109,7 +110,7 @@ internal val UiColors.trough: Color get() = if (page.luminance() < 0.5f) Color(0
 @Composable
 private fun Inks(tokens: UiTokens, seed: Color?, content: @Composable (UiTokens) -> Unit) = CompositionLocalProvider(
     LocalOneUiInk provides tokens.colors.onPage, LocalOneUiFill provides tokens.colors.page, LocalOneUiSeed provides seed,
-    LocalIndication provides remember(tokens) { OneUiIndication(tokens.colors.onPage) },
+    LocalIndication provides remember(tokens) { QuietIndication(tokens.colors.onPage) },
 ) { content(tokens) }
 
 @Composable

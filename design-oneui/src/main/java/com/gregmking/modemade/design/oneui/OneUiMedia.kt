@@ -158,7 +158,7 @@ internal fun OneUiMiniPlayer(title: String, subtitle: String?, artwork: UiSlot, 
     val gestures = rememberMiniGestures(previous, next, onOpen, interactionKey, Modemade.tokens.motion.componentSpec, shown = title)
     val swipes = listOfNotNull(previous, next).filter { it.enabled }
     CompositionLocalProvider(LocalOneUiInk provides ink, LocalOneUiFill provides fill) {
-        BoxWithConstraints(modifier.fillMaxWidth().shadow(8.dp, CircleShape, ambientColor = Color(0x59141428), spotColor = Color(0x59141428)).clip(CircleShape).background(fill)) {
+        BoxWithConstraints(modifier.fillMaxWidth().shadow(8.dp, CircleShape, ambientColor = Color(0x59141428), spotColor = Color(0x59141428)).clip(CircleShape).background(fill).holdsTouches()) {
             // The cover and the name come first; what doesn't fit beside them is a swipe away.
             val room = maxWidth >= 320.dp
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 9.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {

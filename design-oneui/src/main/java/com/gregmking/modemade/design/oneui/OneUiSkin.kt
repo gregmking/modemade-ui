@@ -60,8 +60,8 @@ object OneUiSkin : UiSkin {
     @Composable override fun MediaTile(title: String, artwork: UiSlot, onClick: () -> Unit, modifier: Modifier, subtitle: String?, enabled: Boolean,
         onLongClick: (() -> Unit)?, titles: Boolean) =
         OneUiMediaTile(title, artwork, onClick, modifier, subtitle, enabled, onLongClick, titles)
-    @Composable override fun Dialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) =
-        OneUiDialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss)
+    @Composable override fun Dialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean) =
+        OneUiDialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss, destructive)
     @Composable override fun Slider(value: Float, label: String, onValueChange: (Float) -> Unit, modifier: Modifier, enabled: Boolean) =
         OneUiSlider(value, label, onValueChange, modifier, enabled)
     @Composable override fun SeekBar(position: () -> Float?, label: String, onCommit: (Float) -> Unit, modifier: Modifier, enabled: Boolean,
@@ -127,6 +127,7 @@ object OneUiSkin : UiSkin {
     @Composable override fun LevelMeter(level: () -> Float, active: Boolean, modifier: Modifier, height: Dp, color: Color) = OneUiLevelMeter(level, active, modifier, height, color)
     @Composable override fun PlayButton(playing: Boolean, label: String, onToggle: () -> Unit, modifier: Modifier, enabled: Boolean, icon: Dp) =
         OneUiPlay(playing, label, onToggle, modifier, enabled, icon)
+    @Composable override fun IconGroup(actions: List<PlayerAction>, modifier: Modifier, tinted: Boolean) = OneUiIconGroup(actions, modifier)
     /** A pause is a lighter tap than a start. */
     override fun haptics(event: UiHaptic): List<HapticBeat> =
         if (event == UiHaptic.Pause) listOf(HapticBeat(HapticFeedbackType.KeyboardTap)) else defaultHaptics(event)

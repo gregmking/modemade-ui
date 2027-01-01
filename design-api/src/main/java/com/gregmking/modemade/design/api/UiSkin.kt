@@ -183,6 +183,7 @@ interface UiSkin {
         dismissLabel: String,
         onConfirm: () -> Unit,
         onDismiss: () -> Unit,
+        destructive: Boolean,
     )
 
     @Composable

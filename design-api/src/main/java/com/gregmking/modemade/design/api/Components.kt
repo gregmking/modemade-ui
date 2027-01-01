@@ -116,6 +116,7 @@ fun AppMediaTile(
     titles: Boolean = true,
 ) = Modemade.skin.MediaTile(title, artwork, onClick, modifier, subtitle, enabled, onLongClick, titles)
 
+/** A question with two answers. [destructive] says that confirming takes something away, which a skin may show. */
 @Composable
 fun AppDialog(
     title: String,
@@ -124,7 +125,8 @@ fun AppDialog(
     dismissLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-) = Modemade.skin.Dialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss)
+    destructive: Boolean = false,
+) = Modemade.skin.Dialog(title, message, confirmLabel, dismissLabel, onConfirm, onDismiss, destructive)
 
 /**
  * Continuous normalized 0..1 setting; consumer owns value. [onValueChange] is never called for a

@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -69,8 +68,7 @@ internal fun OneUiText(text: String, modifier: Modifier = Modifier, role: TextRo
     }, fill)
     val resolved = style.copy(color = color, textAlign = align ?: style.textAlign)
     if (matchRanges.isEmpty()) BasicText(text, modifier, resolved, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-    // What was searched for is only colored. In words that are blue already, it is the part that isn't.
-    else BasicText(highlightedMatches(text, matchRanges, SpanStyle(color = if (tone == TextTone.Accent) LocalOneUiInk.current else readable(c.accent, fill))), modifier, resolved, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    else BasicText(highlightedMatches(text, matchRanges, matchStyle(c.accent).let { it.copy(color = readable(c.accent, it.background.compositeOver(fill))) }), modifier, resolved, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** A quiet tint while pressed, and a ring for the keyboard. */
@@ -248,6 +246,12 @@ internal fun OneUiIconButton(symbol: UiSymbol, label: String, onClick: () -> Uni
             else Modifier.clickable(source, null, enabled, role = Role.Button, onClick = act)), Alignment.Center) {
         OneUiSymbol(symbol, null, symbolModifier.size(24.dp), ink)
     }
+}
+
+/** Signs side by side at the top of a page, as wide as they are. */
+@Composable
+internal fun OneUiIconGroup(actions: List<PlayerAction>, modifier: Modifier) = Row(modifier) {
+    for (action in actions) OneUiIconButton(action.symbol, action.label, action.onClick, Modifier, action.enabled, action.checked, Modifier)
 }
 
 /** A short bar for every step, filled up to this one. */

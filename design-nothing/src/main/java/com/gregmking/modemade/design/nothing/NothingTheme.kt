@@ -102,7 +102,7 @@ internal fun NothingTheme(mode: ThemeMode, dynamicColor: Boolean, content: @Comp
     ThemeSystemBarIcons(dark)
     CompositionLocalProvider(LocalNothingBase provides tokens,LocalNothingDynamic provides dynamicColor,
         LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page,
-        LocalIndication provides remember(tokens){NothingIndication(tokens.colors.onPage)}){ content(tokens) }
+        LocalIndication provides remember(tokens){QuietIndication(tokens.colors.onPage)}){ content(tokens) }
 }
 
 /** Ignore artwork seed by design: art remains full color, surrounding chrome remains quiet. */
@@ -114,5 +114,5 @@ internal fun NothingArtworkTheme(dark: Boolean?, content: @Composable (UiTokens)
     val tokens = remember(useDark,accent){ nothingTokens(useDark,accent) }
     // No global system bar writes from nested player or art scopes.
     CompositionLocalProvider(LocalNothingInk provides tokens.colors.onPage, LocalNothingFill provides tokens.colors.page,
-        LocalIndication provides remember(tokens){NothingIndication(tokens.colors.onPage)}){ content(tokens) }
+        LocalIndication provides remember(tokens){QuietIndication(tokens.colors.onPage)}){ content(tokens) }
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -200,14 +201,15 @@ private fun Listening(state: AppAskState, parts: AskParts, listening: AskListeni
     }
     Box(Modifier.padding(bottom = 6.dp)) {
         val lit = Brush.linearGradient(*Glow)
-        Box(Modifier.matchParentSize().layout { measurable, constraints ->
+        // Battery saver asks for less work than a blur.
+        if (rememberFrosted()) Box(Modifier.matchParentSize().layout { measurable, constraints ->
             val out = 7.dp.roundToPx()
             val placed = measurable.measure(Constraints.fixed(constraints.maxWidth + 2 * out, constraints.maxHeight + 2 * out))
             layout(constraints.maxWidth, constraints.maxHeight) { placed.place(-out, -out) }
         }.graphicsLayer { alpha = if (listening.isOn && !listening.isEnding) 0.45f + 0.35f * listening.level().coerceIn(0f, 1f) else 0.3f }
             .blur(13.dp, BlurredEdgeTreatment.Unbounded).background(lit, RoundedCornerShape(37.dp)))
         Inked(a.field) {
-            Column(Modifier.fillMaxWidth().background(lit, RoundedCornerShape(30.dp)).padding(2.dp).clip(RoundedCornerShape(28.dp)).background(a.field).holdsTouches()) {
+            Column(Modifier.fillMaxWidth().background(lit, RoundedCornerShape(30.dp)).padding(2.dp).clip(RoundedCornerShape(28.dp)).background(a.field).holdsTouches().semantics { paneTitle = listening.title }) {
                 Attachments(parts, Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp), offers = false)
                 Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 20.dp, end = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Box(Modifier.weight(1f).clickable(onClickLabel = listening.stop.label, onClick = listening.stop.onClick)
@@ -276,7 +278,7 @@ private fun Pill(label: String, onClick: () -> Unit, mark: UiSlot) = Inked(askCo
 private fun AddMenu(adding: AskAdding) {
     val c = Modemade.tokens.colors
     Inked(c.surface) {
-        Column(Modifier.widthIn(min = 206.dp, max = 300.dp).width(IntrinsicSize.Max).oneUiFloating(RoundedCornerShape(26.dp)).holdsTouches().padding(vertical = 8.dp)) {
+        Column(Modifier.widthIn(min = 206.dp, max = 300.dp).width(IntrinsicSize.Max).oneUiFloating(RoundedCornerShape(26.dp)).padding(vertical = 8.dp)) {
             for (item in adding.items) Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = item.onClick).heightIn(min = 52.dp).padding(horizontal = 22.dp),
                 Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                 OneUiSymbol(item.symbol, null, Modifier.size(22.dp))

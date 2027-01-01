@@ -63,6 +63,8 @@ open class PanelAndDockTest {
     protected open val skin: UiSkin = MaterialSkin
     /** Pages run behind the dock, rather than ending above it. */
     protected open val behindDock = false
+    /** At least this much of the page is under the dock: the tabs too, where they are at the bottom. */
+    protected open val dockCovers = 100.dp
     /** The mini player floats over the page beside a rail too. */
     protected open val behindRailDock = false
     /** The panel's handle is a button named by the caller. Pixel's sheet names its own. */
@@ -92,7 +94,7 @@ open class PanelAndDockTest {
         }
         rule.waitForIdle()
         // Pages that end above the dock need no padding.
-        assertEquals(behindDock, padding > 0.dp)
+        assertEquals(behindDock, padding > dockCovers)
         val row = rule.onNodeWithTag("row59").getUnclippedBoundsInRoot()
         assertTrue(row.bottom <= rule.onNodeWithContentDescription("Play").getUnclippedBoundsInRoot().top)
         // With a rail there may be no dock to scroll clear of.
@@ -164,6 +166,7 @@ class NothingPanelAndDockTest : PanelAndDockTest() {
 class OneUiPanelAndDockTest : PanelAndDockTest() {
     override val skin: UiSkin = OneUiSkin
     override val behindDock = true
+    override val dockCovers = 64.dp
     override val behindRailDock = true
     override val namedHandle = true
 }

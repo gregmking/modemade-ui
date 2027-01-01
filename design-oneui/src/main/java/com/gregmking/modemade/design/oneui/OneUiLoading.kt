@@ -41,18 +41,18 @@ private val Lines = listOf(0.58f to 0.40f, 0.44f to 0.52f, 0.66f to 0.36f, 0.50f
 internal fun OneUiLoading(title: String, modifier: Modifier, detail: String?, progress: (() -> Float)?, scene: EmptyScene) {
     if (scene == EmptyScene.Library && progress == null) return Skeleton(title, modifier, detail)
     Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.semantics { progressBarRangeInfo = range(progress) }) { OneUiBusyMark(Modifier, null, progress, 44.dp, Modemade.tokens.colors.accent) }
-        Words(title, detail, Modifier.padding(top = 20.dp), TextAlign.Center)
+        Box(if (progress != null) Modifier.semantics { progressBarRangeInfo = range(progress) } else Modifier) { OneUiBusyMark(Modifier, null, progress, 44.dp, Modemade.tokens.colors.accent) }
+        Words(title, detail, Modifier.padding(top = 20.dp), TextAlign.Center, progress == null)
     }
 }
 
 private fun range(progress: (() -> Float)?) = progress?.let { ProgressBarRangeInfo(it().coerceIn(0f, 1f), 0f..1f) } ?: ProgressBarRangeInfo.Indeterminate
 
 @Composable
-private fun Words(title: String, detail: String?, modifier: Modifier, align: TextAlign) {
+private fun Words(title: String, detail: String?, modifier: Modifier, align: TextAlign, busy: Boolean = true) {
     OneUiText(title, modifier.widthIn(max = 480.dp).semantics {
         liveRegion = LiveRegionMode.Polite
-        if (align == TextAlign.Start) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+        if (busy) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
     }, if (align == TextAlign.Center) TextRole.Title else TextRole.Supporting, if (align == TextAlign.Center) TextTone.Content else TextTone.Secondary, align = align)
     detail?.let { OneUiText(it, Modifier.widthIn(max = 480.dp).padding(top = 6.dp), TextRole.Numeric, TextTone.Secondary, align = align) }
 }
@@ -92,7 +92,8 @@ internal fun OneUiBusyMark(modifier: Modifier, label: String?, progress: (() -> 
         val corner = Offset(line / 2, line / 2)
         drawArc(ink.copy(alpha = 0.25f), 0f, 360f, false, corner, across, style = Stroke(line))
         val turn = if (progress != null) 360f * progress().coerceIn(0f, 1f) else 90f
-        if (turn > 0f) drawArc(ink, phase.floatValue * 360f - 90f, turn, false, corner, across, style = Stroke(line, cap = StrokeCap.Round))
+        val start = if (progress != null) 0f else phase.floatValue * 360f
+        if (turn > 0f) drawArc(ink, start - 90f, turn, false, corner, across, style = Stroke(line, cap = StrokeCap.Round))
     }
 }
 

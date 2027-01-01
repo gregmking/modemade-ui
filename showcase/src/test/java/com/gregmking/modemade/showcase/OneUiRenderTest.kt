@@ -1,20 +1,29 @@
 package com.gregmking.modemade.showcase
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.unit.IntRect
-import com.gregmking.modemade.design.api.PaneWindow
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -23,10 +32,19 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.AppMiniPlayer
+import com.gregmking.modemade.design.api.AppPageTop
+import com.gregmking.modemade.design.api.AppScaffold
+import com.gregmking.modemade.design.api.AppSearchField
 import com.gregmking.modemade.design.api.ModemadeTheme
+import com.gregmking.modemade.design.api.NavDestination
+import com.gregmking.modemade.design.api.PaneWindow
 import com.gregmking.modemade.design.api.ThemeMode
+import com.gregmking.modemade.design.api.rememberAppSearchState
 import com.gregmking.modemade.design.oneui.OneUiSkin
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -212,6 +230,62 @@ class OneUiRenderTest {
         rule.onNodeWithContentDescription("Settings").performClick()
         settle()
         capture("oneui-music-settings-light")
+    }
+
+    /** What an album is scrolled by says nothing about the page it was opened from. */
+    @Test
+    fun theNameIsStillThereAfterAScrolledAlbum() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { ModemadeTheme(OneUiSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({}, ShowcaseSkin.OneUi) } }
+        settle()
+        val tabs = rule.onNodeWithText("Songs").fetchSemanticsNode().boundsInRoot.top
+        rule.onNodeWithText("Field Notes").performClick()
+        settle()
+        settle()
+        rule.onRoot().performTouchInput { swipeUp(centerY, centerY / 2, 400) }
+        settle()
+        rule.onNodeWithContentDescription("Back").performClick()
+        settle()
+        settle()
+        assertEquals(tabs, rule.onNodeWithText("Songs").fetchSemanticsNode().boundsInRoot.top, 1f)
+    }
+
+    /** More tabs than there is room for, and the last one chosen. */
+    @Test
+    @Config(qualifiers = "w320dp-h700dp-notnight-mdpi")
+    fun theChosenTabIsInSight() {
+        val names = listOf("Artists", "Albums", "Songs", "Playlists", "Library")
+        var at by mutableIntStateOf(4)
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light, dynamicColor = false) {
+                AppScaffold("Music", names.map { NavDestination(it, icon = {}) }, at, { at = it }, edgeToEdge = true, showHeader = false) {
+                    AppPageTop(header = { AppSearchField(rememberAppSearchState(false), "Search") }) {}
+                }
+            }
+        }
+        for (i in listOf(4, 0, 4)) {
+            rule.runOnIdle { at = i }
+            rule.waitForIdle()
+            val tab = rule.onNodeWithText(names[i]).fetchSemanticsNode()
+            assertEquals("${names[i]} is cut off", tab.size.width.toFloat(), tab.boundsInRoot.width, 1f)
+        }
+    }
+
+    /** Between the buttons of the mini player is still the mini player. */
+    @Test
+    fun tapsStayOnTheMiniPlayer() {
+        var behind = 0
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, ThemeMode.Light, dynamicColor = false) {
+                Box(Modifier.fillMaxSize().clickable { behind++ }) {
+                    AppMiniPlayer("Song", null, {}, false, "Play", "Open", {}, {}, Modifier.testTag("mini"))
+                }
+            }
+        }
+        rule.onNodeWithTag("mini", useUnmergedTree = true).performTouchInput { click(Offset(width - 3f, centerY)) }
+        rule.runOnIdle { assertEquals(0, behind) }
+        rule.onRoot().performTouchInput { click(bottomCenter - Offset(0f, 5f)) }
+        rule.runOnIdle { assertEquals(1, behind) }
     }
 
     private fun capture(name: String) {

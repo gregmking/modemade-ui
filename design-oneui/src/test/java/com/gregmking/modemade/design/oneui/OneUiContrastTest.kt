@@ -11,8 +11,9 @@ class OneUiContrastTest {
     @Test fun wordsCanBeReadOnEverySurface() {
         for (dark in listOf(false, true)) for (seed in seeds) {
             val c = oneUiTokens(dark, seed).colors
-            for (ground in listOf(c.page, c.surface, c.raised, c.selected))
-                for (ink in listOf(c.onPage, c.secondaryText, c.accent, c.error)) assertTrue("$ink on $ground", contrast(readable(ink, ground), ground) >= 4.5f)
+            // As they are, without the help of readable.
+            for (ink in listOf(c.onPage, c.secondaryText)) assertTrue("$ink on the page, $seed", contrast(ink, c.page) >= 4.5f)
+            for (ink in listOf(c.onSurface, c.secondaryText, c.accent, c.error)) assertTrue("$ink on a card, $seed", contrast(ink, c.surface) >= 4.5f)
             assertTrue("button, $seed", contrast(c.onAccent, c.accent) >= 4.5f)
             assertTrue("chosen, $seed", contrast(c.onSelected, c.selected) >= 4.5f)
         }

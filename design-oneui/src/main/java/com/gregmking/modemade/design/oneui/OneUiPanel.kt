@@ -34,6 +34,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
@@ -51,14 +52,16 @@ private val CardShape = RoundedCornerShape(30.dp)
 
 /** A card floating over the bottom of the screen, where a thumb reaches it. */
 @Composable
-internal fun OneUiDialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun OneUiDialog(title: String, message: String, confirmLabel: String, dismissLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean) {
+    val confirm = if (destructive) Modemade.tokens.colors.error else Modemade.tokens.colors.accent
     val c = Modemade.tokens.colors
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        BoxWithConstraints(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClickLabel = dismissLabel, onClick = onDismiss).safeDrawingPadding(),
-            Alignment.BottomCenter) {
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.BottomCenter) {
+            Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = dismissLabel, onClick = onDismiss)
+                .clearAndSetSemantics {})
             CompositionLocalProvider(LocalOneUiInk provides c.onSurface, LocalOneUiFill provides c.surface) {
                 Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 16.dp).widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight * 0.9f).clip(CardShape).background(c.surface)
-                    .clickable(remember { MutableInteractionSource() }, null, enabled = false) {}.padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 14.dp)) {
+                    .holdsTouches().padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 14.dp)) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                         OneUiText(title, Modifier.semantics { heading() }, TextRole.Headline)
                         OneUiText(message, Modifier.padding(top = 10.dp, bottom = 18.dp))
@@ -69,12 +72,12 @@ internal fun OneUiDialog(title: String, message: String, confirmLabel: String, d
                         AppStyledText(label, word, Modifier.padding(horizontal = 8.dp, vertical = 12.dp), LocalOneUiInk.current, align = TextAlign.Center)
                     }
                     if (stacked) {
-                        Word(confirmLabel, onConfirm, c.error, Modifier.fillMaxWidth())
+                        Word(confirmLabel, onConfirm, confirm, Modifier.fillMaxWidth())
                         Word(dismissLabel, onDismiss, c.onSurface, Modifier.fillMaxWidth())
                     } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Word(dismissLabel, onDismiss, c.onSurface, Modifier.weight(1f))
                         Box(Modifier.size(1.dp, 18.dp).background(c.buttonEdge))
-                        Word(confirmLabel, onConfirm, c.error, Modifier.weight(1f))
+                        Word(confirmLabel, onConfirm, confirm, Modifier.weight(1f))
                     }
                 }
             }
@@ -109,7 +112,7 @@ internal fun OneUiPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp,
                     // On a black page its edge would not be seen.
                     .then(if (c.page.luminance() < 0.5f) Modifier.border(1.dp, c.buttonEdge, CardShape) else Modifier)
                     // Touches on the panel's own padding aren't taps outside it.
-                    .clickable(remember { MutableInteractionSource() }, null, enabled = false) {}
+                    .holdsTouches()
                     .nestedScroll(pull.scrolling).padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(48.dp).handle(pull)
                         .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = closeLabel, onClick = onDismiss)
