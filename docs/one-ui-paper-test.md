@@ -17,6 +17,8 @@ Would a third skin fit without new branches in shared code? This walks the plann
 | `aboutCard` | Off: a row under About | Yes |
 | `titleInBar` | To settle with the first app | Yes, either way |
 | `recapFillsScreen` | On | Yes |
+| `centeredIntro` | On: the words under a page's name are centered like the name | Added for it |
+| `rowAction` | Words in blue at the end of a row, without a button around them | Added for it |
 
 ## Moments
 

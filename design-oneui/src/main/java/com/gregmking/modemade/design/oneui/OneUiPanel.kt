@@ -27,6 +27,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -129,14 +132,14 @@ internal fun OneUiPanel(onDismiss: () -> Unit, closeLabel: String, maxWidth: Dp,
 @Composable
 internal fun Grip() = Box(Modifier.size(34.dp, 4.dp).background(Modemade.tokens.colors.secondaryText.copy(alpha = 0.5f), CircleShape))
 
-/** A field on a card; focus and errors change its edge, not only its color. */
+/** A line to write on, on a card unless it is in a dialog. Focus and errors make the line thicker, not only another color. */
 @Composable
 internal fun OneUiTextField(state: TextFieldState, label: String, modifier: Modifier, secret: Boolean, error: String?, keyboardOptions: KeyboardOptions,
     onKeyboardAction: (() -> Unit)?, enabled: Boolean, placeholder: String?, minLines: Int, maxLines: Int, showLabel: Boolean) {
     val c = Modemade.tokens.colors
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(20.dp)
+    val onPage = LocalOneUiFill.current == c.page
     val style = Modemade.tokens.typography.body.copy(color = if (enabled) c.onSurface else c.secondaryText)
     val action = onKeyboardAction?.let { act -> KeyboardActionHandler { act() } }
     val field = modifier.fillMaxWidth().semantics {
@@ -144,23 +147,23 @@ internal fun OneUiTextField(state: TextFieldState, label: String, modifier: Modi
         error?.let { this.error(it) }
     }
     val box = TextFieldDecorator { inner ->
-        Box(Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(shape).background(c.surface)
-            .border(if (focused || error != null) 2.dp else 1.dp, when { error != null -> c.error; focused -> c.accent; else -> c.outline }, shape)
-            .padding(horizontal = 18.dp, vertical = 14.dp), if (minLines > 1) Alignment.TopStart else Alignment.CenterStart) {
-            CompositionLocalProvider(LocalOneUiFill provides c.surface) {
-                if (placeholder != null && state.text.isEmpty()) OneUiText(placeholder, tone = TextTone.Secondary)
-                inner()
-            }
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).drawBehind {
+            val thick = (if (focused || error != null) 2.dp else 1.dp).toPx()
+            drawRect(if (error != null) c.error else if (focused) c.accent else c.outline, Offset(0f, size.height - thick), Size(size.width, thick))
+        }.padding(vertical = 10.dp), if (minLines > 1) Alignment.TopStart else Alignment.CenterStart) {
+            if (placeholder != null && state.text.isEmpty()) OneUiText(placeholder, tone = TextTone.Secondary)
+            inner()
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (showLabel) OneUiText(label, Modifier.padding(start = 4.dp), TextRole.Section, TextTone.Secondary)
+    val card = if (onPage) Modifier.clip(Modemade.tokens.shapes.surface).background(c.surface).padding(horizontal = 20.dp, vertical = 16.dp) else Modifier
+    CompositionLocalProvider(LocalOneUiFill provides if (onPage) c.surface else LocalOneUiFill.current) { Column(card, Arrangement.spacedBy(6.dp)) {
+        if (showLabel) OneUiText(label, Modifier, TextRole.Section, TextTone.Secondary)
         val cursor = SolidColor(c.accent)
         if (secret) BasicSecureTextField(state, field, enabled, onKeyboardAction = action, textStyle = style, interactionSource = source, cursorBrush = cursor,
             decorator = box, textObfuscationMode = TextObfuscationMode.Hidden, keyboardOptions = keyboardOptions)
         else BasicTextField(state, field, enabled, textStyle = style, keyboardOptions = keyboardOptions, onKeyboardAction = action,
             lineLimits = if (maxLines <= 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minLines, maxLines), interactionSource = source,
             cursorBrush = cursor, decorator = box)
-        error?.let { OneUiText(it, Modifier.padding(start = 4.dp), TextRole.Supporting, TextTone.Error) }
-    }
+        error?.let { OneUiText(it, Modifier, TextRole.Supporting, TextTone.Error) }
+    } }
 }

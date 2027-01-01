@@ -30,7 +30,7 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
    `app/build.gradle.kts`, after the Android and Compose plugins: `id("modemade.app")`. It sets the SDK levels, one flavor per skin, debug builds that install side by side, unsigned shrunk releases, the language list and `checkSkinIsolation`. The app keeps its namespace, application ID, version and libraries.
 
 2. In `gradle.properties`, list the skins: `modemade.skins=material,nothing`. List in `modemade.foundationOnlySkins` those whose build must not contain Material 3.
-3. In `app/src/<skin>`, supply `SelectedSkin`, the license notices and the two drawings of the app icon, `ic_launcher_foreground` and `ic_launcher_monochrome`. Everything else goes in `app/src/main`, without asking which skin is selected.
+3. In `app/src/<skin>`, supply `SelectedSkin`, the license notices and the two drawings of the app icon, `ic_launcher_foreground` and `ic_launcher_monochrome`, and `ic_launcher_background` where the app's looks differ in that too. Everything else goes in `app/src/main`, without asking which skin is selected.
 4. Name the language of `res/values` in `app/src/main/res/resources.properties`.
 5. For startup profiles, add a `:baselineprofile` module with `id("modemade.profiles")`. Copy the one in Modemade Voice, the smallest.
 6. Copy the Release check and Baseline profile workflows from Modemade Voice, and list the permissions a release asks for in `tools/permissions.txt`. The steps themselves are here, in `.github/actions`, and cover every skin in `modemade.skins`; `scripts/check_release.py` checks the built apps.
