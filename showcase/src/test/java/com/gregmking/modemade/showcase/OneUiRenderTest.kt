@@ -103,6 +103,7 @@ import com.gregmking.modemade.design.api.decisions
 import com.gregmking.modemade.design.api.rememberAppSearchState
 import com.gregmking.modemade.design.oneui.OneUiMenu
 import com.gregmking.modemade.design.oneui.OneUiMenuItem
+import com.gregmking.modemade.design.oneui.OneUiLitPage
 import com.gregmking.modemade.design.oneui.OneUiSkin
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -444,6 +445,20 @@ class OneUiRenderTest {
         }
         settle()
         capture("oneui-field-$name")
+    }
+
+    @Test fun aPageLitFromBelowInLight() = litPage(ThemeMode.Light, "light", Color(0xFFAFC6FF))
+    @Test fun aPageLitFromBelowInDark() = litPage(ThemeMode.Dark, "dark", Color(0xFF1D3A9A))
+
+    private fun litPage(mode: ThemeMode, name: String, light: Color) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            ModemadeTheme(OneUiSkin, mode, dynamicColor = false) {
+                OneUiLitPage(light) { AppPage("Test your microphone", "Back", {}, foot = { AppActionPair(LabeledAction("Next", {})) }) { AppPageIntro("Say something") } }
+            }
+        }
+        settle()
+        capture("oneui-lit-$name")
     }
 
     /** The large name goes with the page, and is then beside the button that stays. It is read out once. */

@@ -36,7 +36,9 @@ internal fun OneUiPage(title: String, backLabel: String, onBack: (() -> Unit)?, 
     var end by remember { mutableIntStateOf(Int.MAX_VALUE) }
     val away by remember { derivedStateOf { scroll.value >= end } }
     val shown by animateFloatAsState(if (away) 1f else 0f, eased(150), label = "title")
-    Box(modifier.fillMaxSize().background(Modemade.tokens.colors.page).windowInsetsPadding(WindowInsets.safeDrawing), Alignment.TopCenter) {
+    // Where the buttons scroll along, so would the page's quieter words, over the light.
+    val light = LocalOneUiLight.current.takeUnless { tight }
+    Box(modifier.fillMaxSize().background(Modemade.tokens.colors.page).then(if (light == null) Modifier else Modifier.lit(light)).windowInsetsPadding(WindowInsets.safeDrawing), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = spacing.page), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) OneUiIconButton(UiSymbol.Back, backLabel, onBack, Modifier, true, null, Modifier)
