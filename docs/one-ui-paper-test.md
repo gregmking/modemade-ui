@@ -8,7 +8,7 @@ Would a third skin fit without new branches in shared code? This walks the plann
 | --- | --- | --- |
 | `search` | `Header`: an icon at the top right. The field itself floats at the bottom of the search page | Yes, the default; `SearchPage` belongs to the skin |
 | `libraryHeader` | `Buttons` | Yes, the default |
-| `coverGrid` | Two columns with names, 16 dp gaps, 24 dp edges | Yes, nearly the default |
+| `coverGrid` | Two columns with names, 16 dp gaps, 24 dp edges | Yes, the default |
 | `recentStrip` | Off | Yes |
 | `searchGallery` | Results are rows with covers, under a heading for each kind | To settle when Music is built |
 | `coverColors` | Off for album and show pages. The player has a backdrop blurred from the cover | Yes: the player's backdrop is the skin's |
@@ -22,10 +22,10 @@ Would a third skin fit without new branches in shared code? This walks the plann
 
 | Moment | One UI's version | Fits? |
 | --- | --- | --- |
-| Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | Yes, in `Scaffold` and `Page` |
-| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | Yes, `Scaffold` |
+| Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | To settle. Search and Voice take theirs from `Page`. In Music and Podcasts the header is shared code, `AppPageTop` around `AppSearchField`, and a skin is not told the app's name there |
+| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | To settle. `Scaffold` has the tabs, but the header above them belongs to the page (see the row above), and a skin has to listen for the scroll itself |
 | Rows | White groups with 26 dp corners on gray, and thin inset lines between. Songs and albums lie straight on the page | Yes, `ListGroup` and `RowStack` |
-| Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel` |
+| Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel`. Dialogs with a text field don't go through the skin yet: Music's for names, and three in Podcasts |
 | Mini player | A full-round capsule in the cover's color, with a round cover | Yes, `MiniPlayer` |
 | Progress bar | A thin line with a round handle, cut where chapters begin | Yes, `SeekBar` |
 | Up next and chapters | Shown inside the player, as lyrics are, and not in a panel | Needs a new decision, off by default |
@@ -42,7 +42,7 @@ Voice's settings in two panes, and a player beside the page in Podcasts on a tab
 
 ## Result
 
-No shared page needs a branch, and `checkSkinIsolation` fails if one appears. Also settled:
+No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: the header with tabs, dialogs with a text field, and Up next inside the player. Settled:
 
 - One UI's build may not use Material 3, so it goes in `modemade.foundationOnlySkins`.
 - The font is Figtree (SIL OFL 1.1). Samsung's own font and icons can't be shipped, so the icons are openly licensed or drawn here.

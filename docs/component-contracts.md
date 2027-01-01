@@ -27,6 +27,7 @@ Use `ModemadeTheme(skin, mode, dynamicColor) { ... }`. `UiSkin.Theme` provides t
 | AppSeekBar with `chapters` | A skin may draw one piece per chapter. Passing into another chapter fires `Chapter` instead of `ScrubTick`. |
 | AppPlayerActions / AppIconGroup / AppLikeButton | The player's supplemental controls as data (PlayerAction), two or three icon buttons for the top of a page, and liking or following. `label` is what is spoken; `name` and `value` are what a skin that writes settings out shows. |
 | AppScaffold(edgeToEdge) / AppPageTop | A page that runs under the status bar, its own header, the mini player and the tabs. The header stays put. Lists start at `LocalPageTop` and end at `LocalDockPadding`. |
+| backdropGlass / recordBackdrop / LocalBackdrop / rememberFrosted | For skins, not apps: floating pieces that blur what scrolls behind them. The skin's scaffold records its content into a `Backdrop` and provides it around the pieces, or provides null while `rememberFrosted` is false (battery saver), and the glass is then solid. The skin gives the tint, which alone keeps text on the glass readable. |
 | AppCoverStrip | A few covers to pick up again. Give it the full width of the page, and only if `decisions.recentStrip` says so. |
 | AppRowNumber | A row's place in its list. The row being played may show a sign of sound instead, so say it in the row's `stateDescription` too. |
 | AppPages | Pages that move the skin's way and follow the back gesture. `content` draws the page it is given, because the one being left is still on screen. |

@@ -52,9 +52,9 @@ internal fun ShowcaseHost(
     var fixture by rememberSaveable { mutableIntStateOf(0) }
     var mode by rememberSaveable { mutableIntStateOf(0) }
     var look by rememberSaveable { mutableStateOf(initialSkin) }
-    // Each skin keeps its own choice, and starts with its default.
-    var dynamic by rememberSaveable { mutableStateOf(ShowcaseSkin.entries.map { initialDynamicColor && it.skin.defaultDynamicColor }) }
-    val dynamicColor = dynamic[look.ordinal]
+    // The skins with wallpaper colors on. Each keeps its own choice, and starts with its default.
+    var dynamic by rememberSaveable { mutableStateOf(ShowcaseSkin.entries.filter { initialDynamicColor && it.skin.defaultDynamicColor }.map { it.name }) }
+    val dynamicColor = look.name in dynamic
     var notices by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val exit = { onLeaveFixture(); fixture = 0 }
@@ -93,7 +93,7 @@ internal fun ShowcaseHost(
                     AppText(stringResource(R.string.appearance), role = TextRole.Title)
                     AppChoice(listOf(Choice(stringResource(R.string.system)), Choice(stringResource(R.string.light)), Choice(stringResource(R.string.dark))),
                         mode, { mode = it })
-                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { on -> dynamic = dynamic.mapIndexed { i, was -> if (i == look.ordinal) on else was } }, detail = stringResource(R.string.wallpaper_detail))
+                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { on -> dynamic = if (on) dynamic + look.name else dynamic - look.name }, detail = stringResource(R.string.wallpaper_detail))
                     AppButton(stringResource(R.string.fixture_notices), { notices = !notices }, kind = ButtonKind.Text)
                     if (notices) {
                         val text = remember(context) {

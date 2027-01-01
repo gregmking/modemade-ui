@@ -12,8 +12,9 @@ It checks what is actually inside the APKs:
   one skin's own. A library update can add one without any change in the app. If one is meant to be added or
   removed, change the list in the same change.
 
-The app's skins are the ones in modemade.skins, in its gradle.properties. It names the rest it ships: --notice for a license text in every skin (<skin>:<file> for one
-skin), and --same <source>=<path in the APK> for a file that must arrive unchanged.
+The skins are the ones in modemade.skins, in the app's gradle.properties. The app names the rest it ships: --notice for
+a license text in every skin (<skin>:<file> for one skin), and --same <source>=<path in the APK> for a file that must
+arrive unchanged.
 """
 import argparse
 import json
@@ -38,8 +39,8 @@ def app_skins() -> list[str]:
     if not skins:
         raise SystemExit("gradle.properties: no modemade.skins")
     for skin in skins:
-        if skin not in OWN:
-            raise SystemExit(f"{skin}: add its license texts to check_release.py")
+        if skin not in OWN or skin not in SHARED:
+            raise SystemExit(f"{skin}: add its license texts to OWN and SHARED in check_release.py")
     return skins
 
 
