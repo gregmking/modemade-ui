@@ -1,6 +1,6 @@
 # One UI on paper
 
-Would a third skin fit without new branches in shared code? This walks the planned `oneui` skin through every decision and the main moments. It is not built yet. The answers come from mockups Greg approved on January 1, 2027, drawn after Samsung's own apps on One UI 9.5, which was still a beta. Compare them again when 9.5 is final.
+Would a third skin fit without new branches in shared code? This walks the planned `oneui` skin through every decision and the main moments. Its parts are built in `:design-oneui`, described in [One UI-inspired design direction](one-ui-design.md); the apps come next. The answers come from mockups Greg approved on January 1, 2027, drawn after Samsung's own apps on One UI 9.5, which was still a beta. Compare them again when 9.5 is final.
 
 ## Decisions
 
@@ -22,8 +22,8 @@ Would a third skin fit without new branches in shared code? This walks the plann
 
 | Moment | One UI's version | Fits? |
 | --- | --- | --- |
-| Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | To settle. Search and Voice take theirs from `Page`. In Music and Podcasts the header is shared code, `AppPageTop` around `AppSearchField`, and a skin is not told the app's name there |
-| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | To settle. `Scaffold` has the tabs, but the header above them belongs to the page (see the row above), and a skin has to listen for the scroll itself |
+| Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | Yes. In Music and Podcasts the header is shared code, `AppPageTop` around `AppSearchField`: the skin's `Scaffold` leaves the name and tabs for its own `SearchField`. Search and Voice take theirs from `Page` |
+| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | Yes, the same way. The skin's `Scaffold` listens to the scroll |
 | Rows | White groups with 26 dp corners on gray, and thin inset lines between. Songs and albums lie straight on the page | Yes, `ListGroup` and `RowStack` |
 | Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel`. Some dialogs don't go through the skin yet: Music's for names, and three in Podcasts, two with text fields and the one that shares a quote |
 | Mini player | A full-round capsule in the cover's color, with a round cover | Yes, `MiniPlayer` |
@@ -36,13 +36,13 @@ Would a third skin fit without new branches in shared code? This walks the plann
 
 ## What each app adds
 
-`app/src/oneui` with `SelectedSkin`, the notices, icon, launch mark and words, the widgets, and the `Platform` functions the app asks for. Music's and Podcasts' player layouts are the largest of them. In Podcasts the skin also joins the line that hands out `src/plain`. Voice needs a `CapsuleStyle`, a `Meter` and `SkinScreens`; the glow around its capsule, and buttons below the words it hears, need new settings in `CapsuleStyle`, off by default.
+`app/src/oneui` with `SelectedSkin`, the notices, icon, launch mark and words, the widgets, and the `Platform` functions the app asks for. Music's and Podcasts' player layouts are the largest of them. Voice needs a `CapsuleStyle`, a `Meter` and `SkinScreens`; the glow around its capsule, and buttons below the words it hears, need new settings in `CapsuleStyle`, off by default.
 
 Voice's settings in two panes, and a player beside the page in Podcasts on a tablet, exist in no skin yet. They come last, as decisions that are off by default.
 
 ## Result
 
-No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: the header with tabs, dialogs with content of their own, and Up next inside the player. Settled:
+No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: dialogs with content of their own, and Up next inside the player. It already has: `UiShapes.groupLine`, the line between rows. Settled:
 
 - One UI's build may not use Material 3, so it goes in `modemade.foundationOnlySkins`.
 - The font is Figtree (SIL OFL 1.1). Samsung's own font and icons can't be shipped, so the icons are openly licensed or drawn here.

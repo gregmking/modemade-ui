@@ -13,6 +13,7 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSkin
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
@@ -41,4 +42,5 @@ class LargeRowTest {
 
     @Test fun onPixel() = aSettingIsReadWhole(MaterialSkin)
     @Test fun onNothing() = aSettingIsReadWhole(NothingSkin)
+    @Test fun onOneUi() = aSettingIsReadWhole(OneUiSkin)
 }

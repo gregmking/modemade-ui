@@ -10,6 +10,7 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiColors
 import com.gregmking.modemade.design.api.UiSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +27,8 @@ class SkinColorsTest {
 
     @Test @Config(qualifiers = "notnight") fun nothingLight() = same(NothingSkin, "nothing", ThemeMode.Light)
     @Test @Config(qualifiers = "night") fun nothingDark() = same(NothingSkin, "nothing", ThemeMode.Dark)
+    @Test @Config(qualifiers = "notnight") fun oneUiLight() = same(OneUiSkin, "oneui", ThemeMode.Light)
+    @Test @Config(qualifiers = "night") fun oneUiDark() = same(OneUiSkin, "oneui", ThemeMode.Dark)
 
     private fun same(skin: UiSkin, module: String, mode: ThemeMode) {
         lateinit var colors: UiColors

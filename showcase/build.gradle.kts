@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":design-api"))
     implementation(project(":design-material"))
     implementation(project(":design-nothing"))
+    implementation(project(":design-oneui"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)

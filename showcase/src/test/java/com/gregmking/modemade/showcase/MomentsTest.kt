@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.*
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -203,4 +204,11 @@ class NothingMomentsTest : MomentsTest() {
         rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { colors = Modemade.tokens.colors } }
         rule.runOnIdle { assertNotEquals(colors.now, colors.accent); assertEquals(colors.onPage, colors.accent) }
     }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-xhdpi")
+class OneUiMomentsTest : MomentsTest() {
+    override val skin: UiSkin = OneUiSkin
 }

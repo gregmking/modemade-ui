@@ -24,6 +24,7 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSkin
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -65,4 +66,5 @@ class FieldAndKeyboardTest {
 
     @Test fun onPixel() = theFieldAndItsNoteShow(MaterialSkin)
     @Test fun onNothing() = theFieldAndItsNoteShow(NothingSkin)
+    @Test fun onOneUi() = theFieldAndItsNoteShow(OneUiSkin)
 }

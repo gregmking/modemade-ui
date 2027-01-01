@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import com.gregmking.modemade.design.api.*
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -285,6 +286,8 @@ open class AskTest {
     private fun pass() { rule.waitForIdle(); rule.mainClock.advanceTimeBy(1500); rule.waitForIdle() }
 
     private fun listen(isEnding: Boolean = false) = AskListening("Listening", "Start talking", LabeledAction("Stop", { listening = null }), { 0.5f }, isEnding = isEnding)
+    /** A word in some skins, a sign in others. */
+    private val sendButton = (hasText("Send") or hasContentDescription("Send")) and hasClickAction()
     private fun hear(words: String) { rule.runOnIdle { state.field.setTextAndPlaceCursorAtEnd(words) }; pass() }
 
     @Test fun talkingTakesThePlaceOfTheField() {
@@ -295,10 +298,10 @@ open class AskTest {
         rule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
         rule.onNodeWithText("Start talking").assertIsDisplayed()
         // Nothing was said yet.
-        rule.onNode(hasText("Send") and hasClickAction()).assertIsNotEnabled()
+        rule.onNode(sendButton).assertIsNotEnabled()
         hear("Which night")
         rule.onNodeWithText("Which night").assertIsDisplayed()
-        rule.onNode(hasText("Send") and hasClickAction()).performClick()
+        rule.onNode(sendButton).performClick()
         assertEquals(1, sent)
     }
 
@@ -329,7 +332,7 @@ open class AskTest {
         listening = listen(isEnding = true)
         askAloud()
         hear("Which night")
-        rule.onNode(hasText("Send") and hasClickAction()).assertIsNotEnabled()
+        rule.onNode(sendButton).assertIsNotEnabled()
         rule.onNode(hasText("Stop") and hasClickAction()).assertIsEnabled()
     }
 
@@ -337,7 +340,7 @@ open class AskTest {
         listening = listen()
         askAloud()
         hear("many words ".repeat(120) + "the last")
-        rule.onNode(hasText("Send") and hasClickAction()).assertIsDisplayed()
+        rule.onNode(sendButton).assertIsDisplayed()
         rule.onNode(hasText("Stop") and hasClickAction()).assertIsDisplayed()
     }
 
@@ -454,4 +457,9 @@ open class AskTest {
 class NothingAskTest : AskTest() {
     override val skin: UiSkin = NothingSkin
     override val name = "nothing"
+}
+
+class OneUiAskTest : AskTest() {
+    override val skin: UiSkin = OneUiSkin
+    override val name = "oneui"
 }

@@ -48,6 +48,7 @@ import com.gregmking.modemade.design.api.UiSkin
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,6 +63,8 @@ open class PanelAndDockTest {
     protected open val skin: UiSkin = MaterialSkin
     /** Pages run behind the dock, rather than ending above it. */
     protected open val behindDock = false
+    /** The mini player floats over the page beside a rail too. */
+    protected open val behindRailDock = false
     /** The panel's handle is a button named by the caller. Pixel's sheet names its own. */
     protected open val namedHandle = false
     @get:Rule val rule = createComposeRule()
@@ -89,13 +92,13 @@ open class PanelAndDockTest {
         }
         rule.waitForIdle()
         // Pages that end above the dock need no padding.
-        assertEquals(behindDock, padding > 100.dp)
+        assertEquals(behindDock, padding > 0.dp)
         val row = rule.onNodeWithTag("row59").getUnclippedBoundsInRoot()
         assertTrue(row.bottom <= rule.onNodeWithContentDescription("Play").getUnclippedBoundsInRoot().top)
-        // With a rail there is no dock to scroll clear of.
+        // With a rail there may be no dock to scroll clear of.
         rule.runOnIdle { layout = NavigationLayout.Rail }
         rule.waitForIdle()
-        assertEquals(0.dp, padding)
+        assertEquals(behindRailDock, padding > 0.dp)
     }
 
     @Test
@@ -155,5 +158,12 @@ open class PanelAndDockTest {
 class NothingPanelAndDockTest : PanelAndDockTest() {
     override val skin: UiSkin = NothingSkin
     override val behindDock = true
+    override val namedHandle = true
+}
+
+class OneUiPanelAndDockTest : PanelAndDockTest() {
+    override val skin: UiSkin = OneUiSkin
+    override val behindDock = true
+    override val behindRailDock = true
     override val namedHandle = true
 }

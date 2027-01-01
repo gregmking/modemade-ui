@@ -55,6 +55,7 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import com.gregmking.modemade.design.api.UiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -71,6 +72,8 @@ open class CoreLifecycleTest {
     protected open val skin: UiSkin = MaterialSkin
     /** Swiped rows pull at their neighbours and let go with cues of their own. */
     protected open val magnetic = true
+    /** What was searched for has a tint behind it, and not only a color of its own. */
+    protected open val tintsMatches = true
     /** How a row that is selected, or current, is filled. */
     @Composable protected open fun selectedFill(): Color = Modemade.tokens.colors.selected
     @Composable protected open fun currentFill(): Color = lerp(Modemade.tokens.colors.surface, MaterialTheme.colorScheme.primaryContainer, 0.28f)
@@ -113,7 +116,7 @@ open class CoreLifecycleTest {
                 assertEquals(range.first, span.start)
                 assertEquals(range.last + 1, span.end)
                 assertEquals("A heavier match would be wider", null, span.item.fontWeight)
-                assertTrue("A match must show", span.item.background.alpha > 0f)
+                assertTrue("A match must show", if (tintsMatches) span.item.background.alpha > 0f else span.item.color != text.style.color)
                 val a = span.item.background.compositeOver(fill).luminance()
                 val b = span.item.color.luminance()
                 assertTrue("Matched ink must contrast with the tint behind it", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
@@ -590,5 +593,14 @@ class NothingCoreLifecycleTest: CoreLifecycleTest() {
     // Nothing deliberately uses a non-magnetic threshold.
     override val magnetic = false
     @Composable override fun selectedFill() = Modemade.tokens.colors.raised
+    @Composable override fun currentFill() = Modemade.tokens.colors.surface
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class OneUiCoreLifecycleTest : CoreLifecycleTest() {
+    override val skin: UiSkin = OneUiSkin
+    override val magnetic = false
+    override val tintsMatches = false
     @Composable override fun currentFill() = Modemade.tokens.colors.surface
 }

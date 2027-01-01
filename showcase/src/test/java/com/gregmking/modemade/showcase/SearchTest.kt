@@ -33,6 +33,7 @@ import androidx.compose.ui.test.performTextInput
 import com.gregmking.modemade.design.api.*
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -237,4 +238,12 @@ open class SearchTest {
 class NothingSearchTest : SearchTest() {
     override val skin: UiSkin = NothingSkin
     override val name = "nothing"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-notnight-420dpi")
+class OneUiSearchTest : SearchTest() {
+    override val skin: UiSkin = OneUiSkin
+    override val name = "oneui"
 }

@@ -54,7 +54,7 @@
     <string name="confirm">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="font_license">Google Sans Flex license</string>
-    <string name="fixture_host_detail">Explore two independent sample apps and switch between Pixel and Nothing-inspired design.</string>
+    <string name="fixture_host_detail">Explore two independent sample apps and switch between Pixel, Nothing and One UI design.</string>
     <string name="fixture_music">Modemade Music</string>
     <string name="fixture_music_detail">Albums, songs and playback controls</string>
     <string name="fixture_podcasts">Modemade Podcasts</string>
@@ -65,8 +65,10 @@
     <string name="catalog_exit">Fixtures</string>
     <string name="skin">Design variant</string>
     <string name="skin_pixel">Pixel</string>
-    <string name="skin_nothing">Nothing-inspired</string>
+    <string name="skin_nothing">Nothing</string>
     <string name="geist_license">Geist font license</string>
+    <string name="skin_oneui">One UI</string>
+    <string name="figtree_license">Figtree font license</string>
     <string name="loading_songs">Finding your music…</string>
     <string name="loading_songs_count">1,240 of 2,000 songs</string>
     <string name="loading_covers">Adding covers, 62 of 100</string>

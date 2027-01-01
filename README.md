@@ -21,9 +21,10 @@ To use one of the apps, download it from its own page. This repository is for pe
 | `:design-api` | The parts an app uses, without a look of their own |
 | `:design-material` | The Pixel look |
 | `:design-nothing` | The Nothing look |
+| `:design-oneui` | The One UI look, not in the apps yet |
 | `:common` | Logic without a look that more than one app uses, such as listening stats |
 | `build-logic` | The Gradle setup every app shares |
-| `:showcase` | An app that shows every part in both looks |
+| `:showcase` | An app that shows every part in each look |
 
 ## Using it
 
@@ -38,7 +39,7 @@ ModemadeTheme(MaterialSkin, mode = ThemeMode.System, dynamicColor = true) {
 More about how it works:
 
 - [Component contracts](docs/component-contracts.md)
-- [Pixel design notes](docs/pixel-design.md) and [Nothing design notes](docs/nothing-design.md)
+- [Pixel](docs/pixel-design.md), [Nothing](docs/nothing-design.md) and [One UI design notes](docs/one-ui-design.md)
 - [Why the modules are split this way](docs/adr/0001-design-system-boundaries.md)
 
 ## Try the Showcase
@@ -53,4 +54,4 @@ cd modemade-ui
 
 On Windows, use `gradlew.bat`. The music and podcasts in the Showcase are examples and play no sound. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run before a pull request.
 
-[MIT license](LICENSE) · [Third-party notices](NOTICES.md) · [Privacy](PRIVACY.md) · Not affiliated with Google or Nothing.
+[MIT license](LICENSE) · [Third-party notices](NOTICES.md) · [Privacy](PRIVACY.md) · Not affiliated with Google, Nothing or Samsung.

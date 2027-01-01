@@ -52,7 +52,9 @@ data class UiTypography(
     val readout: TextStyle = display.copy(fontFeatureSettings = "tnum"),
 )
 
-data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape, val groupOuter: Dp = 16.dp, val groupInner: Dp = 4.dp)
+data class UiShapes(val surface: Shape, val control: Shape, val artwork: Shape, val groupOuter: Dp = 16.dp, val groupInner: Dp = 4.dp,
+    /** Rows in a group are cut by a thin line, drawn by [groupLine], and not by a gap. */
+    val groupLine: Boolean = false)
 
 /** [textInset] lines text on the page up with the text in rows, [rowInset] is a row's own padding, [iconGap] is the space between a row's icon and its words, and [textButtonInset] is the space beside a text button's label. */
 data class UiSpacing(val compact: Dp, val normal: Dp, val generous: Dp, val page: Dp, val touchTarget: Dp, val groupGap: Dp = 2.dp,
