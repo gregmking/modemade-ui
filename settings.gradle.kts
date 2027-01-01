@@ -18,4 +18,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "modemade-ui"
-include(":common", ":design-api", ":design-material", ":design-nothing", ":design-oneui", ":showcase")
+include(":common", ":design-api", ":design-material", ":design-nothing", ":design-oneui", ":showcase", ":web")

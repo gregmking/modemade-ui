@@ -22,7 +22,8 @@ To use one of the apps, download it from its own page. This repository is for pe
 | `:design-material` | The Pixel look |
 | `:design-nothing` | The Nothing look |
 | `:design-oneui` | The One UI look, not in the apps yet |
-| `:common` | Logic without a look that more than one app uses, such as listening stats |
+| `:common` | Logic without a look that more than one app uses, such as listening stats and the voice that reads aloud |
+| `:web` | Reading feeds and OPML files, and asking for web addresses, for apps that follow something |
 | `build-logic` | The Gradle setup every app shares |
 | `:showcase` | An app that shows every part in each look |
 
