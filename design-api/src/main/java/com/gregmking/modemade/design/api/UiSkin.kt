@@ -402,7 +402,7 @@ interface UiSkin {
 
     /** See [AppAnswer]. [AnswerWords] sets the text. */
     @Composable
-    fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean)
+    fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, openLabel: String, onSource: (AnswerSource) -> Unit, title: String?, arriving: Boolean)
 
     /** [copy] already says what it should. [copied] is on for the moment after it was used. */
     @Composable

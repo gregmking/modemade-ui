@@ -31,17 +31,17 @@ import com.gregmking.modemade.design.api.*
 
 /** A source is its number, the one it has in the list. */
 @Composable
-private fun chip(onClick: () -> Unit): AnswerChip {
+private fun chip(openLabel: String, onSource: (AnswerSource) -> Unit): AnswerChip {
     val style = Modemade.tokens.typography.numeric.copy(fontSize = 12.sp, lineHeight = 18.sp)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return AnswerChip({ source ->
         val text = remember(source.number, style, density) { measurer.measure(twoFigures(source.number), style).size }
-        with(density) { DpSize(text.width.toDp() + 13.dp, text.height.toDp()) }
+        with(density) { DpSize(text.width.toDp() + 18.dp, text.height.toDp() + 4.dp) }
     }) { source ->
         DisableSelection {
-            Box(Modifier.fillMaxSize().clip(CircleShape).background(Modemade.tokens.colors.raised).clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = source.site }, Alignment.Center) {
+            Box(Modifier.fillMaxSize().clip(CircleShape).background(Modemade.tokens.colors.raised).clickable(onClickLabel = openLabel, role = Role.Button, onClick = { onSource(source) })
+                .semantics { contentDescription = source.description }, Alignment.Center) {
                 AppStyledText(twoFigures(source.number), style, color = Modemade.tokens.colors.onRaised, maxLines = 1)
             }
         }
@@ -49,14 +49,14 @@ private fun chip(onClick: () -> Unit): AnswerChip {
 }
 
 @Composable
-internal fun NothingAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) = Column {
+internal fun NothingAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, openLabel: String, onSource: (AnswerSource) -> Unit, title: String?, arriving: Boolean) = Column {
     val c = Modemade.tokens.colors
     val type = Modemade.tokens.typography
     if (title != null) {
         Box(Modifier.padding(top = 26.dp).fillMaxWidth().height(1.dp).background(c.line))
         AppStyledText(title, serif(26, 32), Modifier.padding(top = 20.dp).semantics { heading() })
     }
-    val chip = chip(onSources)
+    val chip = chip(openLabel, onSource)
     val strong = SpanStyle(fontWeight = FontWeight.SemiBold)
     val figures = SpanStyle(fontFamily = mono)
     val code = SpanStyle(fontFamily = mono, background = c.raised)
