@@ -93,7 +93,7 @@ internal fun ShowcaseHost(
                     AppText(stringResource(R.string.appearance), role = TextRole.Title)
                     AppChoice(listOf(Choice(stringResource(R.string.system)), Choice(stringResource(R.string.light)), Choice(stringResource(R.string.dark))),
                         mode, { mode = it })
-                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { on -> dynamic = if (on) dynamic + look.name else dynamic - look.name }, detail = stringResource(R.string.wallpaper_detail))
+                    if (look.takesWallpaper) AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { on -> dynamic = if (on) dynamic + look.name else dynamic - look.name }, detail = stringResource(R.string.wallpaper_detail))
                     AppButton(stringResource(R.string.fixture_notices), { notices = !notices }, kind = ButtonKind.Text)
                     if (notices) {
                         val text = remember(context) {

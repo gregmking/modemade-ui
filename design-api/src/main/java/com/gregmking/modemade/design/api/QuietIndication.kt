@@ -1,4 +1,4 @@
-package com.gregmking.modemade.design.nothing
+package com.gregmking.modemade.design.api
 
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.FocusInteraction
@@ -14,12 +14,12 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-/** What an app's own clickable shows here: a quiet tint while pressed and a ring for the keyboard, no ripple. */
-internal data class NothingIndication(private val ink: Color) : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = NothingIndicationNode(interactionSource, ink)
+/** What an app's own clickable shows in a skin without ripples: a quiet tint while pressed and a ring for the keyboard. */
+data class QuietIndication(private val ink: Color) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = QuietIndicationNode(interactionSource, ink)
 }
 
-private class NothingIndicationNode(private val source: InteractionSource, private val ink: Color) : Modifier.Node(), DrawModifierNode {
+private class QuietIndicationNode(private val source: InteractionSource, private val ink: Color) : Modifier.Node(), DrawModifierNode {
     private var presses = 0
     private var focuses = 0
 

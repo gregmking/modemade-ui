@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For what is drawn outside Compose: widgets, overlays and launch windows. SkinColorsTest checks these against the theme. -->
+<resources>
+    <color name="modemade_page">#F3F3F5</color>
+    <color name="modemade_surface">#FDFDFF</color>
+    <color name="modemade_raised">#E0E0E4</color>
+    <color name="modemade_on_surface">#17171A</color>
+    <color name="modemade_secondary_text">#65656B</color>
+    <color name="modemade_outline">#7C7C84</color>
+    <color name="modemade_accent">#2A6AEE</color>
+    <color name="modemade_on_accent">#FFFFFF</color>
+    <color name="modemade_now">#2A6AEE</color>
+    <color name="modemade_selected">#E0E0E4</color>
+    <color name="modemade_on_selected">#17171A</color>
+    <color name="modemade_widget_bg">#FDFDFF</color>
+    <color name="modemade_widget_title">#17171A</color>
+    <color name="modemade_widget_subtitle">#65656B</color>
+    <color name="modemade_widget_play_bg">#2A6AEE</color>
+    <color name="modemade_widget_play_fg">#FFFFFF</color>
+    <color name="modemade_widget_skip_bg">#E9E9ED</color>
+    <color name="modemade_widget_icon">#17171A</color>
+    <color name="modemade_widget_rest">#85858D</color>
+    <color name="modemade_widget_accent">#2A6AEE</color>
+</resources>

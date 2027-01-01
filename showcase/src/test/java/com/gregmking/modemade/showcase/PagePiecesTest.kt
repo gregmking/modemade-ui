@@ -49,6 +49,7 @@ import com.gregmking.modemade.design.api.UiSkin
 import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -199,4 +200,10 @@ open class PagePiecesTest {
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
 class NothingPagePiecesTest : PagePiecesTest() {
     override val skin: UiSkin = NothingSkin
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class OneUiPagePiecesTest : PagePiecesTest() {
+    override val skin: UiSkin = OneUiSkin
 }

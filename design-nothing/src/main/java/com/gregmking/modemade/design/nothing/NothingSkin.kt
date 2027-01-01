@@ -79,7 +79,7 @@ object NothingSkin:UiSkin {
 
     @Composable override fun MediaTile(title:String,artwork:UiSlot,onClick:()->Unit,modifier:Modifier,subtitle:String?,enabled:Boolean,onLongClick:(()->Unit)?,titles:Boolean)=
         NothingMediaTile(title,artwork,onClick,modifier,subtitle,enabled,onLongClick,titles)
-    @Composable override fun Dialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit)=
+    @Composable override fun Dialog(title:String,message:String,confirmLabel:String,dismissLabel:String,onConfirm:()->Unit,onDismiss:()->Unit,destructive:Boolean)=
         NothingDialog(title,message,confirmLabel,dismissLabel,onConfirm,onDismiss)
     override val widgetColors=WidgetColors(R.color.modemade_widget_title, R.color.modemade_widget_subtitle, R.color.modemade_widget_play_bg, R.color.modemade_widget_play_fg,
         R.color.modemade_widget_skip_bg, R.color.modemade_widget_icon, R.color.modemade_widget_rest, R.color.modemade_widget_accent)

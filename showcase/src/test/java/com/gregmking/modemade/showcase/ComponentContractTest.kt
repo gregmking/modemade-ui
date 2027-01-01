@@ -50,6 +50,7 @@ import com.gregmking.modemade.design.api.ModemadeTheme
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import com.gregmking.modemade.design.api.UiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -269,4 +270,10 @@ open class ComponentContractTest {
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
 class NothingComponentContractTest: ComponentContractTest() {
     override val skin:UiSkin=NothingSkin
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class OneUiComponentContractTest : ComponentContractTest() {
+    override val skin: UiSkin = OneUiSkin
 }

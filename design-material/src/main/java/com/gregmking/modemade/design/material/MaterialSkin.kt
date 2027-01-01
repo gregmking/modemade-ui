@@ -376,7 +376,7 @@ object MaterialSkin : UiSkin {
 
     @Composable
     override fun Dialog(title: String, message: String, confirmLabel: String, dismissLabel: String,
-        onConfirm: () -> Unit, onDismiss: () -> Unit) {
+        onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean) {
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { M3Text(title) },

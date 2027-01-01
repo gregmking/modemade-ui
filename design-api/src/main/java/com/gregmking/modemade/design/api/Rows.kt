@@ -18,6 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -33,6 +38,12 @@ fun Modifier.groupRow(position: GroupPosition): Modifier {
     val top = if (position.index == 0) tokens.shapes.groupOuter else tokens.shapes.groupInner
     val bottom = if (position.index == position.count - 1) tokens.shapes.groupOuter else tokens.shapes.groupInner
     return fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(tokens.colors.row)
+        .then(if (tokens.shapes.groupLine) Modifier.groupLine(position, tokens.colors.line, tokens.spacing.rowInset) else Modifier)
+}
+
+/** The line above a row that isn't the first of its group, [inset] from both sides. */
+fun Modifier.groupLine(position: GroupPosition, color: Color, inset: Dp): Modifier = if (position.index == 0) this else drawBehind {
+    drawRect(color, Offset(inset.toPx(), 0f), Size(size.width - 2 * inset.toPx(), 1.dp.toPx()))
 }
 
 typealias GroupRow = @Composable (GroupPosition) -> Unit

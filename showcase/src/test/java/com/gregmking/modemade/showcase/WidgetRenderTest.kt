@@ -11,6 +11,7 @@ import com.gregmking.modemade.design.api.WidgetCover
 import com.gregmking.modemade.design.api.WidgetInk
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -42,6 +43,11 @@ class WidgetRenderTest {
     @Test fun nothing() {
         assertNotNull(NothingSkin.widgetRing(80, density, 0.4f, ink))
         sheet("nothing-widget-pictures", NothingSkin)
+    }
+
+    @Test fun oneUi() {
+        assertNull(OneUiSkin.widgetRing(80, density, 0.4f, ink))
+        sheet("oneui-widget-pictures", OneUiSkin)
     }
 
     private fun sheet(name: String, skin: UiSkin) {

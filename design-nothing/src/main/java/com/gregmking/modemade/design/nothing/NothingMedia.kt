@@ -8,10 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,18 +21,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.*
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.sign
 
 @Composable
@@ -53,77 +44,13 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
     val bottom=if(position.index==position.count-1)outer else tokens.shapes.groupInner
     val shape=RoundedCornerShape(top,top,bottom,bottom)
     val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
-    val latestStart by rememberUpdatedState(swipeStart)
-    val latestEnd by rememberUpdatedState(swipeEnd)
-    val latestEnabled by rememberUpdatedState(enabled)
-    val latestKey by rememberUpdatedState(interactionKey)
-    val haptic by rememberUpdatedState(rememberUiHaptics())
-    val scope=rememberCoroutineScope()
-    val spec=Modemade.tokens.motion.componentSpec
-    val settle=remember(interactionKey){Animatable(0f)}
-    var raw by remember(interactionKey){mutableFloatStateOf(0f)}
-    var held by remember(interactionKey){mutableStateOf(false)}
-    var sessionStart by remember(interactionKey){mutableStateOf<LabeledAction?>(null)}
-    var sessionEnd by remember(interactionKey){mutableStateOf<LabeledAction?>(null)}
-    fun actionFor(offset:Float)=if((offset>0f)!=rtl)sessionStart else sessionEnd
-    fun shown()=if(held)raw else settle.value
-    val actions=listOfNotNull(swipeStart,swipeEnd).filter{it.enabled}
-    val velocity=rememberDragVelocity()
-    var width by remember{mutableFloatStateOf(1f)}
-    var leaving by remember(interactionKey){mutableStateOf(false)}
-    val swipe=if(enabled&&actions.isNotEmpty())Modifier.onSizeChanged{width=it.width.toFloat().coerceAtLeast(1f)}.then(velocity.modifier).pointerInput(interactionKey,rtl,swipeStart?.enabled,swipeEnd?.enabled) {
-        var fresh=0f
-        var armed=false
-        fun finish(commit:Boolean){
-            val visible=shown()
-            val action=actionFor(raw)
-            val speed=if(commit)velocity.x else 0f
-            val toward=sign(raw)
-            val release=releaseOf(fresh,speed,800.dp.toPx())
-            val fire=commit&&(armed&&release!=Release.FlungBack||release==Release.FlungOut)&&latestEnabled&&latestKey==interactionKey&&
-                action?.enabled==true&&sign(fresh)==toward
-            if(fire&&!armed)haptic(UiHaptic.Threshold)
-            held=false;raw=0f;fresh=0f;armed=false
-            if(fire&&action.removes) {
-                leaving=true
-                scope.launch(start=CoroutineStart.UNDISPATCHED) {
-                    settle.snapTo(visible)
-                    settle.animateTo(toward*width,tween(180),initialVelocity=speed)
-                    // The list may have moved on meanwhile; only this item may be removed.
-                    if(latestKey!=interactionKey)return@launch
-                    (if((toward>0f)!=rtl)latestStart else latestEnd)?.takeIf{it.enabled&&it.removes}?.onClick()
-                    // Normally the row is gone by now. If it was refused, bring it back.
-                    delay(500)
-                    leaving=false
-                    settle.animateTo(0f,spec)
-                }
-                return
-            }
-            if(fire)action.onClick()
-            scope.launch(start=CoroutineStart.UNDISPATCHED){settle.snapTo(visible);settle.animateTo(0f,spec,initialVelocity=speed)}
-        }
-        try {
-            detectHorizontalDragGestures(onDragStart=start@{
-                if(leaving)return@start
-                sessionStart=latestStart;sessionEnd=latestEnd;raw=settle.value;fresh=0f;held=true;armed=false
-                scope.launch(start=CoroutineStart.UNDISPATCHED){settle.stop()}
-            },onHorizontalDrag=drag@{change,delta->
-                change.consume()
-                if(!held)return@drag
-                raw+=delta;fresh+=delta
-                if(actionFor(raw)?.enabled!=true)raw=0f
-                val crossed=abs(fresh)>=64.dp.toPx()&&actionFor(fresh)?.enabled==true&&actionFor(fresh)==actionFor(raw)
-                if(crossed&&!armed)haptic(UiHaptic.Threshold)
-                armed=crossed
-            },onDragEnd={if(held)finish(true)},onDragCancel={if(held)finish(false)})
-        } finally {if(held)finish(false)}
-    }else Modifier
+    val swipe=rememberRowSwipe(swipeStart,swipeEnd,enabled,interactionKey,Modemade.tokens.motion.componentSpec)
+    val actions=swipe.actions
     val fill=if(selected==true)c.raised else c.row
     val ink=if(selected==true)c.onRaised else c.onSurface
-    Box(modifier.fillMaxWidth().clip(shape).then(swipe)) {
-        // Which side shows, not how far: only a change of side recomposes the row during a drag.
-        val side by remember(interactionKey){derivedStateOf{shown().let{if(abs(it)>1f)sign(it)else 0f}}}
-        val action=if(side==0f)null else actionFor(side)
+    Box(modifier.fillMaxWidth().clip(shape).then(swipe.modifier)) {
+        val side=swipe.side
+        val action=swipe.action
         if(action!=null) {
             val under=if(action.removes)c.error else c.selected
             Box(Modifier.matchParentSize().background(under).padding(horizontal=16.dp),
@@ -157,7 +84,7 @@ internal fun NothingMediaRow(title:String,modifier:Modifier,subtitle:String?,lea
                 trailing?.invoke()
             }
         }
-        Box(Modifier.fillMaxWidth().graphicsLayer{translationX=shown().let{if(leaving)it else it.coerceIn(-size.width/2,size.width/2)}}.background(fill)
+        Box(Modifier.fillMaxWidth().graphicsLayer{translationX=swipe.offset(size.width)}.background(fill)
             .drawBehind { if(current)drawNowMark(c.now,rtl) }) {
             CompositionLocalProvider(LocalNothingInk provides ink, LocalNothingFill provides fill) {
                 if(onClick!=null)NothingClickable(onClick,metadata,enabled,shape,ink=ink,onLongClick=onLongClick,longClickLabel=onLongClickLabel,content=rowContent)

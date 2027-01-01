@@ -135,7 +135,7 @@ internal const val SAMPLE = "When is the best night to see the Quadrantids?"
 /** The Nothing look has the count beside the word. */
 @Composable
 private fun sites(look: ShowcaseSkin, plural: Int, count: Int) = when (look) {
-    ShowcaseSkin.Pixel -> pluralStringResource(plural, count, count)
+    ShowcaseSkin.Pixel, ShowcaseSkin.OneUi -> pluralStringResource(plural, count, count)
     ShowcaseSkin.Nothing -> stringResource(R.string.ask_sources)
 }
 

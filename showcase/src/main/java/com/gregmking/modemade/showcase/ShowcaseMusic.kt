@@ -73,6 +73,7 @@ internal fun MusicFixture(onExit: () -> Unit, look: ShowcaseSkin, state: MusicSt
     when (look) {
         ShowcaseSkin.Pixel -> MaterialMusicRenderer(state, search, onExit)
         ShowcaseSkin.Nothing -> NothingMusicRenderer(state, search, onExit)
+        ShowcaseSkin.OneUi -> OneUiMusicRenderer(state, search, onExit)
     }
 }
 

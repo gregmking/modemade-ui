@@ -28,9 +28,10 @@ LICENSES = Path(__file__).resolve().parent.parent / "licenses"
 OWN = {
     "material": ("GoogleSansFlex-OFL.txt",),
     "nothing": ("Geist-OFL.txt", "Geist-Legacy-OFL.txt", "Lucide-ISC-MIT.txt"),
+    "oneui": ("Figtree-OFL.txt",),
 }
 # Libraries can carry these texts too, so they are never counted as another skin's.
-SHARED = {"material": ("Apache-2.0.txt", "MaterialKolor-MIT.txt"), "nothing": ()}
+SHARED = {"material": ("Apache-2.0.txt", "MaterialKolor-MIT.txt"), "nothing": (), "oneui": ()}
 
 
 def app_skins() -> list[str]:

@@ -135,6 +135,7 @@ internal fun PodcastsFixture(onExit: () -> Unit, look: ShowcaseSkin, state: Podc
     when (look) {
         ShowcaseSkin.Pixel -> MaterialPodcastsFixture(state, onExit)
         ShowcaseSkin.Nothing -> NothingPodcastsFixture(state, onExit)
+        ShowcaseSkin.OneUi -> OneUiPodcastsFixture(state, onExit)
     }
 }
 

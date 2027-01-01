@@ -55,6 +55,7 @@ import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiHaptic
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
+import com.gregmking.modemade.design.oneui.OneUiSkin
 import com.gregmking.modemade.design.api.UiSkin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -590,5 +591,13 @@ class NothingCoreLifecycleTest: CoreLifecycleTest() {
     // Nothing deliberately uses a non-magnetic threshold.
     override val magnetic = false
     @Composable override fun selectedFill() = Modemade.tokens.colors.raised
+    @Composable override fun currentFill() = Modemade.tokens.colors.surface
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
+class OneUiCoreLifecycleTest : CoreLifecycleTest() {
+    override val skin: UiSkin = OneUiSkin
+    override val magnetic = false
     @Composable override fun currentFill() = Modemade.tokens.colors.surface
 }
