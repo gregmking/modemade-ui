@@ -26,6 +26,7 @@ import com.gregmking.modemade.design.api.setRing
 import com.gregmking.modemade.design.api.updateWidgetPreview
 import com.gregmking.modemade.design.api.widgetCoverFile
 import com.gregmking.modemade.design.api.widgetInk
+import com.gregmking.modemade.design.api.widgetSiteMark
 import com.gregmking.modemade.design.material.MaterialSkin
 import com.gregmking.modemade.design.nothing.NothingSkin
 import com.gregmking.modemade.design.oneui.OneUiSkin
@@ -186,5 +187,17 @@ class WidgetLookTest {
         // The phone's clock was set back.
         update(ago = -60_000L)
         assertEquals(2, drawn)
+    }
+
+    @Test fun `a site has its icon in a widget, or its letter on its own color`() {
+        val icon = createBitmap(64, 64).apply { eraseColor(Color.GREEN) }
+        for (skin in listOf(MaterialSkin, NothingSkin, OneUiSkin)) {
+            val drawn = skin.widgetSiteMark("The Verge", icon, 34, 2f)
+            assertEquals(68 to 68, drawn.width to drawn.height)
+            assertEquals(Color.GREEN, drawn.getPixel(34, 34))
+            assertEquals("its corners are cut", 0, Color.alpha(drawn.getPixel(0, 0)))
+            val letter = skin.widgetSiteMark("The Verge", null, 34, 2f)
+            assertTrue("no letter", (20..48).any { letter.getPixel(it, 34) == Color.WHITE || letter.getPixel(34, it) == Color.WHITE })
+        }
     }
 }

@@ -10,6 +10,10 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.util.LruCache
@@ -21,6 +25,8 @@ import androidx.annotation.ColorRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
+import androidx.core.graphics.applyCanvas
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import java.io.File
 import kotlin.math.roundToInt
@@ -70,6 +76,23 @@ private fun Bitmap.squared(): Bitmap {
     val side = minOf(width, height)
     val square = if (width == height) this else Bitmap.createBitmap(this, (width - side) / 2, (height - side) / 2, side, side)
     return if (side <= LARGE_PX) square else square.scale(LARGE_PX, LARGE_PX)
+}
+
+/** The mark of a site as [AppSiteMark] has it, [dp] wide, for a widget: its [icon], or its letter in [type]. */
+fun UiSkin.widgetSiteMark(name: String, icon: Bitmap?, dp: Int, density: Float, type: Typeface = Typeface.DEFAULT_BOLD): Bitmap {
+    val size = dp * density
+    val mark = createBitmap(size.roundToInt(), size.roundToInt())
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    val corner = size * decisions.articles.markCorner / 100
+    mark.applyCanvas {
+        clipPath(Path().apply { addRoundRect(0f, 0f, size, size, corner, corner, Path.Direction.CW) })
+        drawColor(if (icon == null) siteColor(name).toArgb() else android.graphics.Color.WHITE)
+        if (icon != null) drawBitmap(icon, null, RectF(0f, 0f, size, size), paint) else {
+            paint.apply { color = android.graphics.Color.WHITE; textSize = size * 0.56f; typeface = type; textAlign = Paint.Align.CENTER }
+            drawText(siteLetter(name), size / 2, size / 2 - (paint.ascent() + paint.descent()) / 2, paint)
+        }
+    }
+    return mark
 }
 
 /**
