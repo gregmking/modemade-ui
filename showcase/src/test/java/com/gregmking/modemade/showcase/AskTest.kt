@@ -10,7 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Density
@@ -214,13 +216,37 @@ open class AskTest {
         assertEquals(1, sent)
     }
 
+    @Test fun aCitationIsForItsOwnPageAndTheLineForAllOfThem() {
+        val sources = List(2) { AnswerSource(it + 1, "Page ${it + 1}", "site.example", "https://site.example/${it + 1}") }
+        val opened = mutableListOf<AnswerSource>()
+        var listed = 0
+        rule.setContent {
+            ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
+                AppSurface { AppAnswer(listOf(AnswerBlock.Paragraph(listOf(AnswerSpan.Words("So it is.")) + sources.map { AnswerSpan.Cite(it) })), sources, "Two sites", { listed++ }, "Open", { opened += it }) }
+            }
+        }
+        val citations = rule.onAllNodes(SemanticsMatcher("opens a page") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Open" })
+        citations.assertCountEquals(2)
+        citations[0].assertContentDescriptionEquals("Page 1, site.example")
+        citations[1].assertContentDescriptionEquals("Page 2, site.example")
+        val (left, right) = List(2) { citations[it].fetchSemanticsNode().boundsInRoot }
+        assertTrue("$left touches $right", left.right + 2 < right.left)
+        citations[1].performClick()
+        citations[0].performClick()
+        assertEquals(sources.reversed(), opened)
+        assertEquals(0, listed)
+        rule.onNodeWithText("Two sites").performClick()
+        assertEquals(1, listed)
+        assertEquals(2, opened.size)
+    }
+
     @Test fun wordsThatCameQuicklyAreAllThereInTheEnd() {
         rule.mainClock.autoAdvance = false
         var words by mutableStateOf("One ")
         var arriving by mutableStateOf(true)
         rule.setContent {
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
-                AppSurface { AppAnswer(listOf(AnswerBlock.Paragraph(listOf(AnswerSpan.Words(words)))), emptyList(), "", {}, arriving = arriving) }
+                AppSurface { AppAnswer(listOf(AnswerBlock.Paragraph(listOf(AnswerSpan.Words(words)))), emptyList(), "", {}, "", {}, arriving = arriving) }
             }
         }
         repeat(6) {

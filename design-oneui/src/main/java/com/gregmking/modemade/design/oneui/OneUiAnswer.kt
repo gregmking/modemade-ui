@@ -31,18 +31,18 @@ import com.gregmking.modemade.design.api.*
 
 /** A source is its number in a small square. */
 @Composable
-private fun chip(onClick: () -> Unit): AnswerChip {
+private fun chip(openLabel: String, onSource: (AnswerSource) -> Unit): AnswerChip {
     val style = Modemade.tokens.typography.caption.copy(fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val fill = askColors.chip
     return AnswerChip({ source ->
         val text = remember(source.number, style, density) { measurer.measure(source.number.toString(), style).size }
-        with(density) { DpSize((text.width.toDp() + 10.dp).coerceAtLeast(20.dp), text.height.toDp() + 2.dp) }
+        with(density) { DpSize((text.width.toDp() + 14.dp).coerceAtLeast(26.dp), text.height.toDp() + 4.dp) }
     }) { source ->
         DisableSelection {
-            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(fill).clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = source.site }, Alignment.Center) {
+            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(fill).clickable(onClickLabel = openLabel, role = Role.Button, onClick = { onSource(source) })
+                .semantics { contentDescription = source.description }, Alignment.Center) {
                 AppStyledText(source.number.toString(), style, color = Modemade.tokens.colors.onPage, maxLines = 1)
             }
         }
@@ -50,7 +50,7 @@ private fun chip(onClick: () -> Unit): AnswerChip {
 }
 
 @Composable
-internal fun OneUiAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) = Column(Modifier.fillMaxWidth()) {
+internal fun OneUiAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, openLabel: String, onSource: (AnswerSource) -> Unit, title: String?, arriving: Boolean) = Column(Modifier.fillMaxWidth()) {
     val c = Modemade.tokens.colors
     val type = Modemade.tokens.typography
     if (title != null) {
@@ -58,7 +58,7 @@ internal fun OneUiAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>,
         AppStyledText(title, type.headline, Modifier.padding(top = 16.dp).semantics { heading() }, c.onPage)
     }
     if (sourceCount > 0) DisableSelection { Sites(sources, sourcesLabel, onSources) }
-    val chip = chip(onSources)
+    val chip = chip(openLabel, onSource)
     val strong = SpanStyle(fontWeight = FontWeight.Bold)
     val code = SpanStyle(fontFamily = FontFamily.Monospace, background = askColors.chip)
     val body = type.body.copy(lineHeight = 24.sp)

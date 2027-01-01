@@ -150,7 +150,7 @@ private fun Sources(look: ShowcaseSkin, stage: AskStage) {
 private fun Found(look: ShowcaseSkin, stage: AskStage, question: String, attachments: List<AskAttachment>, onListen: () -> Unit, onDeeper: () -> Unit, onSources: () -> Unit) {
     AppQuestion(question, attachments = attachments)
     if (stage == AskStage.Searching) return AppSearching(stringResource(R.string.ask_searching), stringResource(R.string.ask_reading, sources[0].site))
-    AppAnswer(answer, sources.take(6), sites(look, R.plurals.ask_sites, 6), onSources)
+    AppAnswer(answer, sources.take(6), sites(look, R.plurals.ask_sites, 6), onSources, stringResource(R.string.ask_open), {})
     val copy = LabeledAction(stringResource(R.string.ask_copy), {})
     val share = LabeledAction(stringResource(R.string.ask_share), {})
     val copied = stringResource(R.string.ask_copied)
@@ -159,8 +159,8 @@ private fun Found(look: ShowcaseSkin, stage: AskStage, question: String, attachm
     when (stage) {
         AskStage.Deeper -> AppWorking(stringResource(R.string.ask_deeper_working), stringResource(R.string.ask_reading, sources[7].site), pluralStringResource(R.plurals.ask_found, 8, 8), 8)
         AskStage.Closer -> {
-            AppAnswer(closer, sources.drop(6), sites(look, R.plurals.ask_more_sites, 3), onSources, title = stringResource(R.string.ask_closer),
-                sourceCount = 9)
+            AppAnswer(closer, sources.drop(6), sites(look, R.plurals.ask_more_sites, 3), onSources, stringResource(R.string.ask_open), {},
+                title = stringResource(R.string.ask_closer), sourceCount = 9)
             AppAnswerActions(copy, copied, share, listen = listen)
         }
         else -> AppAnswerActions(copy, copied, share, deeper = LabeledAction(stringResource(R.string.ask_deeper), onDeeper), listen = listen, isReading = reads)
