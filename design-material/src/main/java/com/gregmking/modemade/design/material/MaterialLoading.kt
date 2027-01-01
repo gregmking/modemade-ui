@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -19,7 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -111,6 +116,23 @@ internal fun MaterialProgressLine(progress: (() -> Float)?, modifier: Modifier) 
     if (progress == null) return LinearWavyProgressIndicator(modifier.fillMaxWidth(), color = scheme.primary, trackColor = scheme.primaryContainer)
     val at by animateFloatAsState(progress().coerceIn(0f, 1f), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "progress")
     LinearWavyProgressIndicator(progress = { at }, modifier = modifier.fillMaxWidth(), color = scheme.primary, trackColor = scheme.primaryContainer)
+}
+
+/** Two pieces with a gap, and no wave: reading isn't work that is going on. */
+@Composable
+internal fun MaterialReadingProgress(progress: () -> Float, modifier: Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Canvas(modifier.fillMaxWidth().height(4.dp)) {
+        val at = progress()
+        val round = CornerRadius(size.height / 2)
+        val gap = if (at <= 0f || at >= 1f) 0f else 3.dp.toPx()
+        val read = (size.width - gap) * at
+        fun piece(color: Color, from: Float, width: Float) {
+            if (width > 0f) drawRoundRect(color, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - from - width else from, 0f), Size(width, size.height), round)
+        }
+        piece(scheme.primary, 0f, read)
+        piece(scheme.outlineVariant, read + gap, size.width - read - gap)
+    }
 }
 
 /** Without words of its own the mark is part of the row or button it stands in, which has them. On a [page] only how far it is counts. */

@@ -7,15 +7,22 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.animation.ContentTransform
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 typealias UiSlot = @Composable () -> Unit
 
@@ -37,6 +44,13 @@ data class GroupPosition(val index: Int, val count: Int) {
 @Composable
 fun rowLines(hasCover: Boolean): Int = if (!hasCover && LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2
 
+/** A row whose title is a sentence and not a name, such as a headline. [above] goes over it, and a [quiet] one has been dealt with. */
+class RowWords(val above: UiSlot? = null, val quiet: Boolean = false)
+
+/** For a skin: how many lines the title of a row with [RowWords] may take. */
+@Composable
+fun sentenceLines(): Int = if (LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 3
+
 /** Semantic icon vocabulary; skin supplies glyph. Apps may also supply arbitrary icon slots. */
 enum class UiSymbol {
     Albums, AlbumsSelected, Artists, ArtistsSelected, Songs, SongsSelected, Playlists, PlaylistsSelected,
@@ -46,6 +60,7 @@ enum class UiSymbol {
     SkipBack, SkipForward, Volume, Sort, Add, Headphones, Folder, Video, Cast, PlaylistsAdd, Equalizer,
     Remove, Muted, Share, Delete, OpenLink, QueueRemove, DragHandle, Refresh, Fullscreen, FullscreenExit,
     Copy, Key, Keyboard, Shield, Undo, Edit, Link, Send, Mic, Photo, File, Screen,
+    Sites, Archive, MarkAllRead, TextSettings, Notify,
 }
 
 /** Index-based UI navigation only; caller owns routes and separately supplies selected icon. */
@@ -161,6 +176,7 @@ interface UiSkin {
         titleMatchRanges: List<IntRange> = emptyList(),
         subtitleMatchRanges: List<IntRange> = emptyList(),
         onLongClickLabel: String? = null,
+        words: RowWords? = null,
     )
 
     @Composable
@@ -286,6 +302,10 @@ interface UiSkin {
     @Composable
     fun ProgressLine(progress: (() -> Float)?, modifier: Modifier)
 
+    /** See [AppReadingProgress]. */
+    @Composable
+    fun ReadingProgress(progress: () -> Float, modifier: Modifier, small: Boolean) = ProgressLine(progress, modifier)
+
     @Composable
     fun Symbol(
         symbol: UiSymbol,
@@ -337,6 +357,19 @@ interface UiSkin {
     /** One of a few numbered steps. The caller describes it aloud. */
     @Composable
     fun Steps(step: Int, count: Int, modifier: Modifier)
+
+    /** The fonts an article can be read in, besides the skin's own. The phone's, unless the skin has some. */
+    val readingFonts: ReadingFonts get() = ReadingFonts(FontFamily.Serif, FontFamily.Monospace)
+
+    /** A piece that floats over a page, such as [AppReadingPlayer]. */
+    @Composable
+    fun Floating(modifier: Modifier, corner: Dp, content: UiSlot) =
+        Surface(modifier.shadow(8.dp, RoundedCornerShape(corner)).clip(RoundedCornerShape(corner)), SurfaceTone.Raised, content)
+
+    /** See [AppArticleToolbar]. */
+    @Composable
+    fun ArticleToolbar(listen: PlayerAction?, actions: List<PlayerAction>, modifier: Modifier) =
+        Floating(modifier, 28.dp) { Row(Modifier.padding(4.dp)) { for (it in listOfNotNull(listen) + actions) AppIconButton(it.symbol, it.label, it.onClick, enabled = it.enabled, selected = it.checked) } }
 
     /** Lets the grouped rows of a lazy list respond to each other's swipes. Draws nothing. */
     @Composable

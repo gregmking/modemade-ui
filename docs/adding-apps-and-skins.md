@@ -35,7 +35,7 @@ An app is its own repository with this one as the submodule `modemade-ui/`, pinn
 5. For startup profiles, add a `:baselineprofile` module with `id("modemade.profiles")`. Copy the one in Modemade Voice, the smallest.
 6. Copy the Release check and Baseline profile workflows from Modemade Voice, and list the permissions a release asks for in `tools/permissions.txt`. The steps themselves are here, in `.github/actions`, and cover every skin in `modemade.skins`; `scripts/check_release.py` checks the built apps.
 
-Logic without a look that another app already has, such as listening stats or finding a query's words in a text, is in `:common`. Add `implementation("com.gregmking.modemade:common")` to the app to use it.
+Logic without a look that another app already has, such as listening stats or finding a query's words in a text, is in `:common`. Add `implementation("com.gregmking.modemade:common")` to the app to use it. An app that follows feeds also adds `implementation("com.gregmking.modemade:web")`, which reads feed XML within limits, feed dates and OPML files, and brings OkHttp with it.
 
 Build screens from the `App…` components. A media app's player opens in `AppPlayerSheet`. If something is missing that another app could use, add it here, in every skin, rather than in the app.
 

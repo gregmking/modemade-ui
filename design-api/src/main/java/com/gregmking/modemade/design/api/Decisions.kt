@@ -19,6 +19,39 @@ data class CoverGrid(val columns: Int, val minimum: Dp, val gap: Dp, val rowGap:
         else ((width - edge * 2 + gap) / (minimum + gap)).toInt().coerceIn(minOf(2, columns), columns * 3)
 }
 
+/** What is over an article. */
+enum class ArticleHeader { /** The site and the length, the title, then who wrote it and when. */ Tag, /** The site, the title, then a line with who at its start and when and how long at its end. */ Ledger, /** The title and what it is about, then one line about the rest, and a picture from edge to edge. */ Deck }
+
+/** What sets a quote apart. */
+enum class QuoteLook { Bubble, Lines, Card }
+
+/** What the sentence being read aloud looks like. */
+enum class SpokenLook { /** A marker went over it. */ Marker, /** All the rest is quieter. */ Ink, /** It has the accent color. */ Accent }
+
+/** How articles are laid out. */
+data class ArticleLook(
+    /** Saved articles are a wall of cards in two columns. Otherwise they are rows. */
+    val wall: Boolean = false,
+    /** The first article of a page is a card of its own, over the group and not at its head. */
+    val leadApart: Boolean = false,
+    /** Around the picture of the first article. */
+    val leadInset: Dp = 8.dp,
+    val pictureCorner: Dp = 16.dp,
+    /** Large headlines are in the face of page names. */
+    val heroHeadlines: Boolean = false,
+    /** How round a site's mark is, in percent: 50 is a circle. */
+    val markCorner: Int = 50,
+    val header: ArticleHeader = ArticleHeader.Tag,
+    val quote: QuoteLook = QuoteLook.Bubble,
+    val spoken: SpokenLook = SpokenLook.Marker,
+    /** Beside the text of an article. */
+    val edge: Dp = 24.dp,
+    /** The text settings are rows in a group. Otherwise they stand on the panel itself. */
+    val groupedSettings: Boolean = true,
+    /** The font chosen has a line around it. Otherwise it is filled. */
+    val outlinedChoice: Boolean = false,
+)
+
 /**
  * The choices a skin makes that change how a shared page is put together, rather than how it is
  * painted. Every one has a default, so a new skin only names what it does differently. Shared code
@@ -58,6 +91,7 @@ data class SkinDecisions(
     val listsInPlayer: Boolean = false,
     /** The library shows, while it opens, the shapes of its rows, from the top down. Otherwise a picture in its middle. */
     val loadsAsRows: Boolean = false,
+    val articles: ArticleLook = ArticleLook(),
 )
 
 val Modemade.decisions: SkinDecisions

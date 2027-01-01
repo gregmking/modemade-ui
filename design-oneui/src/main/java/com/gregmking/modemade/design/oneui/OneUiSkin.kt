@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.*
 
 /** After One UI 9.5, in Foundation only. No Samsung code, icons or fonts. */
@@ -23,7 +24,9 @@ object OneUiSkin : UiSkin {
     override val defaultDynamicColor = false
     override val sectionTone = TextTone.Secondary
     override val decisions = SkinDecisions(recentStrip = false, searchGallery = false, resultFigures = false, playerInSearch = true, coverColors = false,
-        fullBleedCover = false, aboutCard = false, titleInBar = true, recapFillsScreen = true, centeredIntro = true, rowAction = ButtonKind.Text, listsInPlayer = true, loadsAsRows = true)
+        fullBleedCover = false, aboutCard = false, titleInBar = true, recapFillsScreen = true, centeredIntro = true, rowAction = ButtonKind.Text, listsInPlayer = true, loadsAsRows = true,
+        articles = ArticleLook(leadApart = true, leadInset = 0.dp, markCorner = 32, header = ArticleHeader.Deck, quote = QuoteLook.Card,
+            spoken = SpokenLook.Accent, groupedSettings = false, outlinedChoice = true))
     override val ink: Color @Composable @ReadOnlyComposable get() = LocalOneUiInk.current
     override val widgetColors = WidgetColors(R.color.modemade_widget_title, R.color.modemade_widget_subtitle, R.color.modemade_widget_play_bg, R.color.modemade_widget_play_fg,
         R.color.modemade_widget_skip_bg, R.color.modemade_widget_icon, R.color.modemade_widget_rest, R.color.modemade_widget_accent)
@@ -57,9 +60,9 @@ object OneUiSkin : UiSkin {
         stateDescription: String?, enabled: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?, groupPosition: GroupPosition,
         artwork: UiSlot?, artworkSize: Dp, artworkShape: ArtworkShape, overline: String?, trailingText: String?, current: Boolean, playing: Boolean,
         liked: Boolean, swipeStart: LabeledAction?, swipeEnd: LabeledAction?, supportingContent: UiSlot?, interactionKey: Any?,
-        titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?) =
+        titleMatchRanges: List<IntRange>, subtitleMatchRanges: List<IntRange>, onLongClickLabel: String?, words: RowWords?) =
         OneUiMediaRow(title, modifier, subtitle, leading, trailing, selected, stateDescription, enabled, onClick, onLongClick, groupPosition, artwork, artworkSize, artworkShape,
-            overline, trailingText, current, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel)
+            overline, trailingText, current, liked, swipeStart, swipeEnd, supportingContent, interactionKey, titleMatchRanges, subtitleMatchRanges, onLongClickLabel, words)
     @Composable override fun MediaTile(title: String, artwork: UiSlot, onClick: () -> Unit, modifier: Modifier, subtitle: String?, enabled: Boolean,
         onLongClick: (() -> Unit)?, titles: Boolean) =
         OneUiMediaTile(title, artwork, onClick, modifier, subtitle, enabled, onLongClick, titles)
@@ -92,6 +95,8 @@ object OneUiSkin : UiSkin {
         OneUiLoading(title, modifier, detail, progress, scene)
     @Composable override fun BusyMark(modifier: Modifier, label: String?, progress: (() -> Float)?, size: Dp, color: Color) =
         OneUiBusyMark(modifier, label, progress, size, color)
+    @Composable override fun Floating(modifier: Modifier, corner: Dp, content: UiSlot) = OneUiFloating(modifier, corner, content)
+    @Composable override fun ArticleToolbar(listen: PlayerAction?, actions: List<PlayerAction>, modifier: Modifier) = OneUiArticleToolbar(listen, actions, modifier)
     @Composable override fun ProgressLine(progress: (() -> Float)?, modifier: Modifier) = OneUiProgressLine(progress, modifier)
     @Composable override fun Symbol(symbol: UiSymbol, description: String?, modifier: Modifier, tint: Color) =
         OneUiSymbol(symbol, description, modifier, tint.takeOrElse { LocalOneUiInk.current })
