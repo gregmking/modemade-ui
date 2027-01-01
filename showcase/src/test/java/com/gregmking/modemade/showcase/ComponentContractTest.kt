@@ -250,7 +250,7 @@ open class ComponentContractTest {
 
     @Test
     fun showcaseNavigationSelectionAndSimulatedPlayback() {
-        rule.setContent { ShowcaseContent(skin=skin) }
+        rule.setContent { ShowcaseContent(look = showcaseSkin(skin)) }
         rule.onNodeWithText("Library").assertIsSelected()
         rule.onNodeWithText("Northbound").performClick()
         rule.onNodeWithClickLabel("Open player for Northbound").performClick()

@@ -1,42 +1,48 @@
 # One UI on paper
 
-Would a third skin fit without new branches in shared code? This walks a possible `oneui` skin through every decision and the main moments. Nothing here is built, and Samsung's current guidance should be read again, with screenshots from a phone, before it is.
+Would a third skin fit without new branches in shared code? This walks the planned `oneui` skin through every decision and the main moments. It is not built yet. The answers come from mockups Greg approved on January 1, 2027, drawn after Samsung's own apps on One UI 9.5, which was still a beta. Compare them again when 9.5 is final.
 
 ## Decisions
 
 | Decision | One UI's answer | Fits? |
 | --- | --- | --- |
-| `search` | `Header`: an icon at the top right, by the title | Yes, the default |
+| `search` | `Header`: an icon at the top right. The field itself floats at the bottom of the search page | Yes, the default; `SearchPage` belongs to the skin |
 | `libraryHeader` | `Buttons` | Yes, the default |
-| `coverGrid` | Three columns, 12 dp gaps, 24 dp edges | Yes, plain values |
-| `recentStrip` | On | Yes |
-| `searchGallery` | On, in rounded groups | Yes |
-| `coverColors` | On, as a blurred backdrop in the player rather than a full palette | Yes: `ArtworkTheme` decides how much color a page takes |
-| `paddedNumbers`, `lineTimes` | Off | Yes |
-| `fullBleedCover` | Off: a large rounded cover with room around it | Yes |
-| `aboutCard` | On | Yes, the default |
-| `titleInBar` | On: the title is small in the bar once scrolled | Yes |
-| `recapFillsScreen` | Off to begin with | Yes, the default |
+| `coverGrid` | Two columns with names, 16 dp gaps, 24 dp edges | Yes, the default |
+| `recentStrip` | Off | Yes |
+| `searchGallery` | Results are rows with covers, under a heading for each kind | To settle when Music is built |
+| `coverColors` | Off for album and show pages. The player has a backdrop blurred from the cover | Yes: the player's backdrop is the skin's |
+| `paddedNumbers`, `lineTimes` | Off | Yes, the default |
+| `fullBleedCover` | Off: a rounded cover with room around it | Yes |
+| `aboutCard` | Off: a row under About | Yes |
+| `titleInBar` | To settle with the first app | Yes, either way |
+| `recapFillsScreen` | On | Yes |
 
 ## Moments
 
 | Moment | One UI's version | Fits? |
 | --- | --- | --- |
-| Page title | Large and low on the screen, so that lists start within reach, and small once scrolled | Yes, in `Scaffold`: it already owns the title and hears the scroll |
-| Progress bar | A plain thick line that swells while it is dragged | Yes, `SeekBar` |
-| Choice of tabs | Text tabs in a floating pill | Yes, `Scaffold` |
-| Rows | White groups with 26 dp corners on gray, and thin lines between | Yes, `ListGroup` and `RowStack` |
+| Page title | The app's name at the left of a tab's page. On other pages large and centered, above the groups | To settle. Search and Voice take theirs from `Page`. In Music and Podcasts the header is shared code, `AppPageTop` around `AppSearchField`, and a skin is not told the app's name there |
+| Choice of tabs | Words in a row across the top, the current one in a pill. They float once the page is scrolled | To settle. `Scaffold` has the tabs, but the header above them belongs to the page (see the row above), and a skin has to listen for the scroll itself |
+| Rows | White groups with 26 dp corners on gray, and thin inset lines between. Songs and albums lie straight on the page | Yes, `ListGroup` and `RowStack` |
+| Dialogs and panels | Cards that float at the bottom, with a 12 dp margin | Yes, `Dialog` and `Panel`. Some dialogs don't go through the skin yet: Music's for names, and three in Podcasts, two with text fields and the one that shares a quote |
+| Mini player | A full-round capsule in the cover's color, with a round cover | Yes, `MiniPlayer` |
+| Progress bar | A thin line with a round handle, cut where chapters begin | Yes, `SeekBar` |
+| Up next and chapters | Shown inside the player, as lyrics are, and not in a panel | Needs a new decision, off by default |
+| Asking and answers | A capsule at the bottom that glows while it listens, and a panel that grows from it | Yes, `AskOverlay` |
+| Blur behind floating pieces | The same as Nothing's, with its own tint | Yes, `backdropGlass` |
 | Level meter, empty page, made-up cover, launch | The defaults to begin with | Yes |
-| Setting icons, the app's card, theme pictures, charts | The defaults to begin with; Samsung tints its setting icons, so `SettingTone` maps to its own hues | Yes |
 | Haptics | Its own set behind the same `UiHaptic` names | Yes |
 
 ## What each app adds
 
-`app/src/oneui` with `SelectedSkin`, the notices, icon, launch mark and words, and the `Platform` functions the app asks for. Music's and Podcasts' player layouts are the largest of them. In Podcasts the skin also joins the line that hands out `src/plain`. Voice needs a `CapsuleStyle`, a `Meter` and `SkinScreens`.
+`app/src/oneui` with `SelectedSkin`, the notices, icon, launch mark and words, the widgets, and the `Platform` functions the app asks for. Music's and Podcasts' player layouts are the largest of them. In Podcasts the skin also joins the line that hands out `src/plain`. Voice needs a `CapsuleStyle`, a `Meter` and `SkinScreens`; the glow around its capsule, and buttons below the words it hears, need new settings in `CapsuleStyle`, off by default.
+
+Voice's settings in two panes, and a player beside the page in Podcasts on a tablet, exist in no skin yet. They come last, as decisions that are off by default.
 
 ## Result
 
-No shared page would need a branch, and `checkSkinIsolation` fails if one appears. Two things to settle first:
+No shared page needs a branch, and `checkSkinIsolation` fails if one appears. The shared API has to grow in a few places, marked above: the header with tabs, dialogs with content of their own, and Up next inside the player. Settled:
 
-- Whether One UI's build may use Material 3. If not, add it to `modemade.foundationOnlySkins`.
-- Fonts and icons. Samsung's own can't be shipped, so it needs openly licensed ones, as Nothing did.
+- One UI's build may not use Material 3, so it goes in `modemade.foundationOnlySkins`.
+- The font is Figtree (SIL OFL 1.1). Samsung's own font and icons can't be shipped, so the icons are openly licensed or drawn here.

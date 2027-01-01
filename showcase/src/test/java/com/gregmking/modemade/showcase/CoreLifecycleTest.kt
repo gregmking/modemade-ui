@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.res.Configuration
 import android.view.View
 import android.view.WindowInsetsController
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,11 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
 open class CoreLifecycleTest {
     protected open val skin: UiSkin = MaterialSkin
+    /** Swiped rows pull at their neighbours and let go with cues of their own. */
+    protected open val magnetic = true
+    /** How a row that is selected, or current, is filled. */
+    @Composable protected open fun selectedFill(): Color = Modemade.tokens.colors.selected
+    @Composable protected open fun currentFill(): Color = lerp(Modemade.tokens.colors.surface, MaterialTheme.colorScheme.primaryContainer, 0.28f)
     @get:Rule val rule = createComposeRule()
 
     @Test
@@ -83,8 +89,8 @@ open class CoreLifecycleTest {
             ModemadeTheme(skin, mode, dynamicColor = false) {
                 val c = Modemade.tokens.colors
                 fill = when {
-                    selected -> if (skin == MaterialSkin) c.selected else c.raised
-                    current && skin == MaterialSkin -> lerp(c.surface, MaterialTheme.colorScheme.primaryContainer, 0.28f)
+                    selected -> selectedFill()
+                    current -> currentFill()
                     else -> c.surface
                 }
                 AppListRow(title, subtitle = subtitle, selected = selected, enabled = enabled, current = current, onClick = {},
@@ -266,14 +272,14 @@ open class CoreLifecycleTest {
             rule.waitForIdle()
         }
         rule.runOnIdle {
-            assertTrue(if (skin == MaterialSkin) UiHaptic.Detach in haptics && UiHaptic.Threshold !in haptics
+            assertTrue(if (magnetic) UiHaptic.Detach in haptics && UiHaptic.Threshold !in haptics
                 else UiHaptic.Threshold in haptics && UiHaptic.Detach !in haptics)
         }
     }
 
     @Test
     fun materialRowRemainsArmedUntilFreshReattachThreshold() {
-        if (skin != MaterialSkin) return // Nothing deliberately uses a non-magnetic threshold.
+        if (!magnetic) return
         var commits = 0
         rule.setContent {
             ModemadeTheme(skin, ThemeMode.Light, dynamicColor = false) {
@@ -325,7 +331,7 @@ open class CoreLifecycleTest {
         }
         rule.runOnIdle {
             assertEquals(0, commits)
-            assertEquals(if (skin == MaterialSkin) listOf(UiHaptic.Detach, UiHaptic.Reattach) else listOf(UiHaptic.Threshold), events)
+            assertEquals(if (magnetic) listOf(UiHaptic.Detach, UiHaptic.Reattach) else listOf(UiHaptic.Threshold), events)
         }
     }
 
@@ -526,7 +532,7 @@ open class CoreLifecycleTest {
         rule.onNodeWithText("Row 1").performTouchInput { down(center); moveBy(Offset(60f * density, 0f)) }
         rule.waitForIdle()
         val moved = names.map(::x).zip(before) { now, then -> now - then }
-        if (skin == MaterialSkin) { assertTrue("$moved", moved[0] > 2f && moved[1] > 2f) }
+        if (magnetic) { assertTrue("$moved", moved[0] > 2f && moved[1] > 2f) }
         else assertEquals(listOf(0f, 0f), moved.take(2))
         assertEquals(listOf(0f, 0f), moved.drop(2))
         rule.onNodeWithText("Row 1").performTouchInput { cancel() }
@@ -581,4 +587,8 @@ open class CoreLifecycleTest {
 @Config(sdk = [36], application = Application::class, qualifiers = "w411dp-h914dp-420dpi")
 class NothingCoreLifecycleTest: CoreLifecycleTest() {
     override val skin:UiSkin=NothingSkin
+    // Nothing deliberately uses a non-magnetic threshold.
+    override val magnetic = false
+    @Composable override fun selectedFill() = Modemade.tokens.colors.raised
+    @Composable override fun currentFill() = Modemade.tokens.colors.surface
 }

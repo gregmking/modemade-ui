@@ -50,7 +50,7 @@ class NothingRenderTest {
     @Test
     fun compactLightMusicFromActualHost() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false, initialNothing = true) }
+        rule.setContent { ShowcaseHost(music = { exit, look -> MusicFixture(exit, look) }, podcasts = { exit, look -> PodcastsFixture(exit, look) }, initialDynamicColor = false, initialSkin = ShowcaseSkin.Nothing) }
         settle()
         capture("nothing-fixture-selector-light")
         rule.onNodeWithText("Modemade Music").performClick()
@@ -74,7 +74,7 @@ class NothingRenderTest {
     @Test
     fun compactDarkPodcastsFromActualHost() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ShowcaseHost(music = { exit, nothing -> MusicFixture(exit,nothing=nothing) }, podcasts = { exit, nothing -> PodcastsFixture(exit,nothing=nothing) }, initialDynamicColor = false, initialNothing = true) }
+        rule.setContent { ShowcaseHost(music = { exit, look -> MusicFixture(exit, look) }, podcasts = { exit, look -> PodcastsFixture(exit, look) }, initialDynamicColor = false, initialSkin = ShowcaseSkin.Nothing) }
         settle()
         rule.onNodeWithText("Dark").performClick()
         settle()
@@ -97,7 +97,7 @@ class NothingRenderTest {
     @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
     fun expandedMusicUsesAdaptiveChromeAndPlayer() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({},nothing=true) } }
+        rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({}, ShowcaseSkin.Nothing) } }
         settle()
         capture("nothing-music-albums-expanded-dark")
         rule.onNodeWithClickLabel("Open Now Playing for Lanternlight").performClick()
@@ -110,7 +110,7 @@ class NothingRenderTest {
     @Config(qualifiers = "w900dp-h700dp-land-notnight-mdpi")
     fun expandedPodcastsUsesAdaptiveChromeAndPlayer() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({},nothing=true) } }
+        rule.setContent { ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({}, ShowcaseSkin.Nothing) } }
         settle()
         capture("nothing-podcasts-shows-expanded-light")
         rule.onNodeWithClickLabel("Open Now Playing for The keeper’s logbooks").performClick()
@@ -125,7 +125,7 @@ class NothingRenderTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
-                ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({},nothing=true) }
+                ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) { PodcastsFixture({}, ShowcaseSkin.Nothing) }
             }
         }
         settle()
@@ -141,7 +141,7 @@ class NothingRenderTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
-                ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({},nothing=true) }
+                ModemadeTheme(NothingSkin, ThemeMode.Dark, dynamicColor = false) { MusicFixture({}, ShowcaseSkin.Nothing) }
             }
         }
         settle()
@@ -177,7 +177,7 @@ class NothingRenderTest {
         val fold = mutableStateOf<IntRect?>(null)
         rule.setContent {
             ModemadeTheme(NothingSkin, ThemeMode.Light, dynamicColor = false) {
-                PaneWindow(fold.value) { MusicFixture({}, nothing = true) }
+                PaneWindow(fold.value) { MusicFixture({}, ShowcaseSkin.Nothing) }
             }
         }
         settle()

@@ -36,10 +36,6 @@ import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import com.gregmking.modemade.design.api.ThemeMode
 import com.gregmking.modemade.design.api.UiSymbol
-import com.gregmking.modemade.design.material.MaterialNotices
-import com.gregmking.modemade.design.material.MaterialSkin
-import com.gregmking.modemade.design.nothing.NothingSkin
-import com.gregmking.modemade.design.nothing.NothingNotices
 
 /**
  * The fixture switch belongs outside each app's native navigation. Production default is
@@ -47,40 +43,39 @@ import com.gregmking.modemade.design.nothing.NothingNotices
  */
 @Composable
 internal fun ShowcaseHost(
-    music: @Composable (() -> Unit, Boolean) -> Unit,
-    podcasts: @Composable (() -> Unit, Boolean) -> Unit,
+    music: @Composable (() -> Unit, ShowcaseSkin) -> Unit,
+    podcasts: @Composable (() -> Unit, ShowcaseSkin) -> Unit,
     initialDynamicColor: Boolean = true,
-    initialNothing: Boolean = false,
+    initialSkin: ShowcaseSkin = ShowcaseSkin.Pixel,
     onLeaveFixture: () -> Unit = {},
 ) {
     var fixture by rememberSaveable { mutableIntStateOf(0) }
     var mode by rememberSaveable { mutableIntStateOf(0) }
-    var nothing by rememberSaveable { mutableStateOf(initialNothing) }
-    var materialDynamic by rememberSaveable { mutableStateOf(initialDynamicColor) }
-    var nothingDynamic by rememberSaveable { mutableStateOf(false) }
-    val dynamicColor=if(nothing)nothingDynamic else materialDynamic
-    val skin=if(nothing)NothingSkin else MaterialSkin
+    var look by rememberSaveable { mutableStateOf(initialSkin) }
+    // The skins with wallpaper colors on. Each keeps its own choice, and starts with its default.
+    var dynamic by rememberSaveable { mutableStateOf(ShowcaseSkin.entries.filter { initialDynamicColor && it.skin.defaultDynamicColor }.map { it.name }) }
+    val dynamicColor = look.name in dynamic
     var notices by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val exit = { onLeaveFixture(); fixture = 0 }
     BackHandler(enabled = fixture != 0, onBack = exit)
-    ModemadeTheme(skin, ThemeMode.entries[mode], dynamicColor) {
+    ModemadeTheme(look.skin, ThemeMode.entries[mode], dynamicColor) {
         when (fixture) {
-            1 -> music(exit,nothing)
-            2 -> podcasts(exit,nothing)
+            1 -> music(exit, look)
+            2 -> podcasts(exit, look)
             3 -> {
                 // The component reference remains a separate route, not part of app navigation.
                 BackHandler(onBack = exit)
-                ShowcaseContent(catalogOnly = true, onExit = exit, skin=skin)
+                ShowcaseContent(catalogOnly = true, onExit = exit, look = look)
             }
-            4 -> AskExample(exit, nothing)
+            4 -> AskExample(exit, look)
             else -> AppSurface(Modifier.fillMaxSize(), SurfaceTone.Page) {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     AppText(stringResource(R.string.showcase_title), role = TextRole.Display)
                     AppText(stringResource(R.string.fixture_host_detail), tone = TextTone.Secondary)
                     AppText(stringResource(R.string.skin), role=TextRole.Title)
-                    AppChoice(listOf(Choice(stringResource(R.string.skin_pixel)),Choice(stringResource(R.string.skin_nothing))),if(nothing)1 else 0,{nothing=it==1})
+                    AppChoice(ShowcaseSkin.entries.map { Choice(stringResource(it.label)) }, look.ordinal, { look = ShowcaseSkin.entries[it] })
                     AppListGroup {
                         AppListRow(stringResource(R.string.fixture_music), subtitle = stringResource(R.string.fixture_music_detail),
                             leading = { AppSymbol(UiSymbol.Albums) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
@@ -98,12 +93,11 @@ internal fun ShowcaseHost(
                     AppText(stringResource(R.string.appearance), role = TextRole.Title)
                     AppChoice(listOf(Choice(stringResource(R.string.system)), Choice(stringResource(R.string.light)), Choice(stringResource(R.string.dark))),
                         mode, { mode = it })
-                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { if(nothing)nothingDynamic=it else materialDynamic=it }, detail = stringResource(R.string.wallpaper_detail))
+                    AppToggle(stringResource(R.string.wallpaper_colors), dynamicColor, { on -> dynamic = if (on) dynamic + look.name else dynamic - look.name }, detail = stringResource(R.string.wallpaper_detail))
                     AppButton(stringResource(R.string.fixture_notices), { notices = !notices }, kind = ButtonKind.Text)
                     if (notices) {
                         val text = remember(context) {
-                            listOf(MaterialNotices.googleSansFlexLicense(context), MaterialNotices.materialSymbolsLicense(context),
-                                MaterialNotices.materialKolorLicense(context),NothingNotices.geistLicense(context),NothingNotices.geistLegacyLicense(context),NothingNotices.lucideLicense(context)).joinToString("\n\n")
+                            ShowcaseSkin.entries.flatMap { it.licenses }.joinToString("\n\n") { it(context) }
                         }
                         AppSurface { AppText(text, Modifier.padding(12.dp), role = TextRole.Caption) }
                     }

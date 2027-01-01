@@ -66,7 +66,7 @@ internal enum class AskStage { Asking, Listening, Offline, Searching, Answered, 
 
 /** A question from first to last, with nothing looked up. [initial] is for captures, which hold each stage still. */
 @Composable
-internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage = AskStage.Asking, initialSources: Boolean = false, initialAdded: List<Int> = emptyList(), moves: Boolean = true) {
+internal fun AskExample(onExit: () -> Unit, look: ShowcaseSkin, initial: AskStage = AskStage.Asking, initialSources: Boolean = false, initialAdded: List<Int> = emptyList(), moves: Boolean = true) {
     var stage by remember { mutableStateOf(initial) }
     var listed by remember { mutableStateOf(initialSources) }
     var question by remember { mutableStateOf(SAMPLE) }
@@ -126,7 +126,7 @@ internal fun AskExample(onExit: () -> Unit, nothing: Boolean, initial: AskStage 
         reading = if (stage == AskStage.Reading) AskReading(stringResource(R.string.ask_reading_aloud), LabeledAction(stop, { stage = AskStage.Answered }), { LOUD }) else null,
         settled = stage != AskStage.Searching,
         scroll = if (listed) list else read,
-        sheet = if (asks) null else ({ if (listed) Sources(nothing, now) else Found(nothing, now, question, attachments.map { it.copy(remove = null) }, { stage = if (stage == AskStage.Reading) AskStage.Answered else AskStage.Reading }, { stage = AskStage.Deeper }) { listed = true } }),
+        sheet = if (asks) null else ({ if (listed) Sources(look, now) else Found(look, now, question, attachments.map { it.copy(remove = null) }, { stage = if (stage == AskStage.Reading) AskStage.Answered else AskStage.Reading }, { stage = AskStage.Deeper }) { listed = true } }),
     )
 }
 
@@ -134,20 +134,23 @@ internal const val SAMPLE = "When is the best night to see the Quadrantids?"
 
 /** The Nothing look has the count beside the word. */
 @Composable
-private fun sites(nothing: Boolean, plural: Int, count: Int) = if (nothing) stringResource(R.string.ask_sources) else pluralStringResource(plural, count, count)
-
-@Composable
-private fun Sources(nothing: Boolean, stage: AskStage) {
-    val groups = listOf(SourceGroup(stringResource(R.string.ask_in_answer), sources.subList(0, 3)), SourceGroup(stringResource(R.string.ask_also_read), sources.subList(3, 6)))
-    val all = if (stage == AskStage.Closer) groups + SourceGroup(stringResource(R.string.ask_in_closer), sources.subList(6, 9)) else groups
-    AppSourceList(sites(nothing, R.plurals.ask_sites, all.sumOf { it.sources.size }), all, stringResource(R.string.ask_open), {})
+private fun sites(look: ShowcaseSkin, plural: Int, count: Int) = when (look) {
+    ShowcaseSkin.Pixel -> pluralStringResource(plural, count, count)
+    ShowcaseSkin.Nothing -> stringResource(R.string.ask_sources)
 }
 
 @Composable
-private fun Found(nothing: Boolean, stage: AskStage, question: String, attachments: List<AskAttachment>, onListen: () -> Unit, onDeeper: () -> Unit, onSources: () -> Unit) {
+private fun Sources(look: ShowcaseSkin, stage: AskStage) {
+    val groups = listOf(SourceGroup(stringResource(R.string.ask_in_answer), sources.subList(0, 3)), SourceGroup(stringResource(R.string.ask_also_read), sources.subList(3, 6)))
+    val all = if (stage == AskStage.Closer) groups + SourceGroup(stringResource(R.string.ask_in_closer), sources.subList(6, 9)) else groups
+    AppSourceList(sites(look, R.plurals.ask_sites, all.sumOf { it.sources.size }), all, stringResource(R.string.ask_open), {})
+}
+
+@Composable
+private fun Found(look: ShowcaseSkin, stage: AskStage, question: String, attachments: List<AskAttachment>, onListen: () -> Unit, onDeeper: () -> Unit, onSources: () -> Unit) {
     AppQuestion(question, attachments = attachments)
     if (stage == AskStage.Searching) return AppSearching(stringResource(R.string.ask_searching), stringResource(R.string.ask_reading, sources[0].site))
-    AppAnswer(answer, sources.take(6), sites(nothing, R.plurals.ask_sites, 6), onSources)
+    AppAnswer(answer, sources.take(6), sites(look, R.plurals.ask_sites, 6), onSources)
     val copy = LabeledAction(stringResource(R.string.ask_copy), {})
     val share = LabeledAction(stringResource(R.string.ask_share), {})
     val copied = stringResource(R.string.ask_copied)
@@ -156,7 +159,7 @@ private fun Found(nothing: Boolean, stage: AskStage, question: String, attachmen
     when (stage) {
         AskStage.Deeper -> AppWorking(stringResource(R.string.ask_deeper_working), stringResource(R.string.ask_reading, sources[7].site), pluralStringResource(R.plurals.ask_found, 8, 8), 8)
         AskStage.Closer -> {
-            AppAnswer(closer, sources.drop(6), sites(nothing, R.plurals.ask_more_sites, 3), onSources, title = stringResource(R.string.ask_closer),
+            AppAnswer(closer, sources.drop(6), sites(look, R.plurals.ask_more_sites, 3), onSources, title = stringResource(R.string.ask_closer),
                 sourceCount = 9)
             AppAnswerActions(copy, copied, share, listen = listen)
         }

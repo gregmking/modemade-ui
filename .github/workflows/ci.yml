@@ -35,7 +35,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          license_paths = [Path("licenses/GoogleSansFlex-OFL.txt"), Path("licenses/Apache-2.0.txt"), Path("licenses/MaterialKolor-MIT.txt"), Path("licenses/Geist-OFL.txt"), Path("licenses/Geist-Legacy-OFL.txt"), Path("licenses/Lucide-ISC-MIT.txt")]
+          license_paths = sorted(Path("licenses").glob("*.txt"))
+          assert license_paths
           for variant in ("debug",):
               apks = list(Path(f"showcase/build/outputs/apk/{variant}").glob("*.apk"))
               assert len(apks) == 1, (variant, apks)
@@ -56,7 +57,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Exact comparison, for both looks. CONTRIBUTING.md says how to approve an intended change.
+      # Exact comparison, for every look. CONTRIBUTING.md says how to approve an intended change.
       - name: Compare the showcase screens with the approved images
         id: visual
         run: java scripts/CompareRenders.java showcase/approved-renders showcase/build/showcase-renders showcase/build/visual-changes
