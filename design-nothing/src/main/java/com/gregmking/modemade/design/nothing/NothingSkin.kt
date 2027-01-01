@@ -139,8 +139,8 @@ object NothingSkin:UiSkin {
     @Composable override fun Question(text:String,attachments:List<AskAttachment>,modifier:Modifier)=NothingQuestion(text,attachments,modifier)
     @Composable override fun Searching(title:String,detail:String?,modifier:Modifier)=NothingSearching(title,detail,modifier)
     @Composable override fun Working(title:String,detail:String?,found:String,count:Int,modifier:Modifier)=NothingWorking(title,detail,found,count,modifier)
-    @Composable override fun Answer(blocks:List<AnswerBlock>,sources:List<AnswerSource>,sourcesLabel:String,sourceCount:Int,onSources:()->Unit,title:String?,arriving:Boolean)=
-        NothingAnswer(blocks,sources,sourcesLabel,sourceCount,onSources,title,arriving)
+    @Composable override fun Answer(blocks:List<AnswerBlock>,sources:List<AnswerSource>,sourcesLabel:String,sourceCount:Int,onSources:()->Unit,openLabel:String,onSource:(AnswerSource)->Unit,title:String?,arriving:Boolean)=
+        NothingAnswer(blocks,sources,sourcesLabel,sourceCount,onSources,openLabel,onSource,title,arriving)
     /** The word on the button says it was copied. */
     @Composable override fun AnswerActions(copy:LabeledAction,copied:Boolean,share:LabeledAction,deeper:LabeledAction?,listen:LabeledAction?,isReading:Boolean,modifier:Modifier)=
         NothingAnswerActions(copy,share,deeper,listen,modifier)

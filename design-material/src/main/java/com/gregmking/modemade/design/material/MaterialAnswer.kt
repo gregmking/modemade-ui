@@ -67,7 +67,7 @@ private fun SiteMark(source: AnswerSource, size: Dp, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun chip(onClick: () -> Unit): AnswerChip {
+private fun chip(openLabel: String, onSource: (AnswerSource) -> Unit): AnswerChip {
     val style = flex(12, 16, FontWeight.Medium)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -76,7 +76,7 @@ private fun chip(onClick: () -> Unit): AnswerChip {
         with(density) { DpSize((4 + 16 + 5 + 9 + 1).dp + text.width.toDp().coerceAtMost(160.dp), maxOf(22.dp, text.height.toDp() + 4.dp)) }
     }) { source ->
         DisableSelection {
-            Row(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(role = Role.Button, onClick = onClick)
+            Row(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClickLabel = openLabel, role = Role.Button, onClick = { onSource(source) })
                 .padding(start = 4.dp, end = 9.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
                 SiteMark(source, 16.dp)
                 Text(source.site, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style)
@@ -86,7 +86,7 @@ private fun chip(onClick: () -> Unit): AnswerChip {
 }
 
 @Composable
-internal fun MaterialAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) = Column {
+internal fun MaterialAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, openLabel: String, onSource: (AnswerSource) -> Unit, title: String?, arriving: Boolean) = Column {
     val scheme = MaterialTheme.colorScheme
     val lead = flex(22, 29, FontWeight.SemiBold).copy(letterSpacing = (-0.1).sp)
     if (title != null) {
@@ -95,7 +95,7 @@ internal fun MaterialAnswer(blocks: List<AnswerBlock>, sources: List<AnswerSourc
     }
     if (sourceCount > 0) DisableSelection { SourcesButton(sources, sourcesLabel, onSources) }
     val body = flex(16, 25)
-    val chip = chip(onSources)
+    val chip = chip(openLabel, onSource)
     val strong = SpanStyle(fontWeight = FontWeight.SemiBold)
     val code = SpanStyle(fontFamily = FontFamily.Monospace, background = scheme.surfaceContainerHighest)
     @Composable fun Words(text: List<AnswerSpan>, style: TextStyle, modifier: Modifier = Modifier) =

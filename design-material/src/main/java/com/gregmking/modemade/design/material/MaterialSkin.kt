@@ -518,8 +518,8 @@ object MaterialSkin : UiSkin {
     override fun Working(title: String, detail: String?, found: String, count: Int, modifier: Modifier) = MaterialWorking(title, detail, found, modifier)
 
     @Composable
-    override fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, title: String?, arriving: Boolean) =
-        MaterialAnswer(blocks, sources, sourcesLabel, sourceCount, onSources, title, arriving)
+    override fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int, onSources: () -> Unit, openLabel: String, onSource: (AnswerSource) -> Unit, title: String?, arriving: Boolean) =
+        MaterialAnswer(blocks, sources, sourcesLabel, sourceCount, onSources, openLabel, onSource, title, arriving)
 
     @Composable
     override fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?, listen: LabeledAction?, isReading: Boolean, modifier: Modifier) =

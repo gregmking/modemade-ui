@@ -126,8 +126,8 @@ object OneUiSkin : UiSkin {
     @Composable override fun Working(title: String, detail: String?, found: String, count: Int, modifier: Modifier) =
         OneUiWorking(title, detail, found, count, modifier)
     @Composable override fun Answer(blocks: List<AnswerBlock>, sources: List<AnswerSource>, sourcesLabel: String, sourceCount: Int,
-        onSources: () -> Unit, title: String?, arriving: Boolean) =
-        OneUiAnswer(blocks, sources, sourcesLabel, sourceCount, onSources, title, arriving)
+        onSources: () -> Unit, openLabel: String, onSource: (AnswerSource) -> Unit, title: String?, arriving: Boolean) =
+        OneUiAnswer(blocks, sources, sourcesLabel, sourceCount, onSources, openLabel, onSource, title, arriving)
     @Composable override fun AnswerActions(copy: LabeledAction, copied: Boolean, share: LabeledAction, deeper: LabeledAction?,
         listen: LabeledAction?, isReading: Boolean, modifier: Modifier) =
         OneUiAnswerActions(copy, copied, share, deeper, listen, isReading, modifier)

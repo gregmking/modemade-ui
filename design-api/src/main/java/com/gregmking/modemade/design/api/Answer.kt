@@ -53,8 +53,8 @@ data class SourceGroup(val title: String, val sources: List<AnswerSource>)
 
 /**
  * An answer from its first words on. While [arriving], new text appears the skin's way at the end of what is there.
- * [title] is for one that continues another. [sourcesLabel] with [sourceCount] leads to its sources, as does each
- * citation; without [sources] there is no such line. The text can be selected.
+ * [title] is for one that continues another. [sourcesLabel] with [sourceCount] leads to its sources; without [sources]
+ * there is no such line. A tap on a citation is for [onSource], and [openLabel] says what it does. The text can be selected.
  *
  * Play [UiHaptic.Answer] when the first words of one come in. This can't: it may be shown again after another page.
  */
@@ -64,11 +64,13 @@ fun AppAnswer(
     sources: List<AnswerSource>,
     sourcesLabel: String,
     onSources: () -> Unit,
+    openLabel: String,
+    onSource: (AnswerSource) -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
     sourceCount: Int = sources.size,
     arriving: Boolean = false,
-) = SelectionContainer(modifier) { Modemade.skin.Answer(blocks, sources, sourcesLabel, sourceCount, onSources, title, arriving) }
+) = SelectionContainer(modifier) { Modemade.skin.Answer(blocks, sources, sourcesLabel, sourceCount, onSources, openLabel, onSource, title, arriving) }
 
 /**
  * What to do with an answer: [deeper] is the one to take, if there is one. [copied] is what Copy says for a moment afterwards.
@@ -121,7 +123,7 @@ fun AnswerWords(
 }
 
 private fun annotate(text: List<AnswerSpan>, strong: SpanStyle, code: SpanStyle, numbers: SpanStyle?): AnnotatedString = buildAnnotatedString {
-    for (span in text) when (span) {
+    for ((i, span) in text.withIndex()) when (span) {
         is AnswerSpan.Words -> {
             val from = length
             when {
@@ -131,7 +133,11 @@ private fun annotate(text: List<AnswerSpan>, strong: SpanStyle, code: SpanStyle,
             }
             if (numbers != null && !span.code) Figures.findAll(span.text).forEach { addStyle(numbers, from + it.range.first, from + it.range.last + 1) }
         }
-        is AnswerSpan.Cite -> appendInlineContent(span.source.number.toString(), "[${span.source.number}]")
+        is AnswerSpan.Cite -> {
+            // Each opens a page of its own, so they stand apart.
+            if (text.getOrNull(i - 1) is AnswerSpan.Cite) append(" ")
+            appendInlineContent(span.source.number.toString(), "[${span.source.number}]")
+        }
     }
 }
 
