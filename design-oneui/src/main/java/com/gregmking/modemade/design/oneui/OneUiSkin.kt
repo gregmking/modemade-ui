@@ -25,6 +25,7 @@ object OneUiSkin : UiSkin {
     override val sectionTone = TextTone.Secondary
     override val decisions = SkinDecisions(recentStrip = false, searchGallery = false, resultFigures = false, playerInSearch = true, coverColors = false,
         fullBleedCover = false, aboutCard = false, titleInBar = true, recapFillsScreen = true, centeredIntro = true, rowAction = ButtonKind.Text, listsInPlayer = true, loadsAsRows = true,
+        coverGrid = CoverGrid(columns = 2, minimum = 160.dp, gap = 16.dp, rowGap = 16.dp, edge = 24.dp),
         articles = ArticleLook(leadApart = true, leadInset = 0.dp, markCorner = 32, header = ArticleHeader.Deck, quote = QuoteLook.Card,
             spoken = SpokenLook.Accent, groupedSettings = false, outlinedChoice = true))
     override val ink: Color @Composable @ReadOnlyComposable get() = LocalOneUiInk.current
