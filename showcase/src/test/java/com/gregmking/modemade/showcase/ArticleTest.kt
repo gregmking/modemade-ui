@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -94,6 +95,12 @@ open class ArticleTest {
         }
         val drawn = rule.onNodeWithText("Dark places").captureToImage().toPixelMap()
         assertEquals(card.toArgb(), drawn[drawn.width / 2, 8].toArgb())
+    }
+
+    @Test fun aLengthThatIsNotKnownLeavesNoGap() {
+        show { AppArticleHeader(ArticleTop("Dark places", "Night Sky Almanac", "", author = "Ada Vale", date = "January 1"), ReadingLook()) }
+        val texts = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes().flatMap { it.config[SemanticsProperties.Text] }.map { it.text }
+        assertTrue("$texts", texts.any { "Ada Vale" in it } && texts.none { it.isBlank() || it.trimEnd().endsWith("·") })
     }
 
     @Test fun progressIsSaidOnlyWithALabel() {

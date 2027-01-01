@@ -79,7 +79,7 @@ val ArticleBlock.words: String
 
 private val List<ArticleSpan>.words get() = joinToString("") { it.text }
 
-/** What is known about an article besides its text. [intro] is a line under its title. */
+/** What is known about an article besides its text. [length] is empty while it isn't known, and [intro] is a line under its title. */
 class ArticleTop(
     val title: String, val site: String, val length: String,
     val author: String? = null, val date: String? = null, val intro: String? = null, val mark: UiSlot? = null,
@@ -108,7 +108,7 @@ fun AppArticleHeader(article: ArticleTop, look: ReadingLook, modifier: Modifier 
         when (decided.header) {
             ArticleHeader.Tag -> Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { Site(22.dp) }
-                AppStyledText(article.length, small.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), Modifier.clip(RoundedCornerShape(9.dp)).background(c.raised).padding(horizontal = 12.dp, vertical = 5.dp), c.quiet, 1)
+                if (article.length.isNotEmpty()) AppStyledText(article.length, small.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), Modifier.clip(RoundedCornerShape(9.dp)).background(c.raised).padding(horizontal = 12.dp, vertical = 5.dp), c.quiet, 1)
             }
             ArticleHeader.Ledger -> Box(Modifier.padding(bottom = 10.dp)) { Site(20.dp) }
             ArticleHeader.Deck -> Unit
@@ -119,11 +119,11 @@ fun AppArticleHeader(article: ArticleTop, look: ReadingLook, modifier: Modifier 
             ArticleHeader.Tag -> listOfNotNull(article.author, article.date).takeIf { it.isNotEmpty() }?.let { AppStyledText(it.joinToString(" · "), small, Modifier.padding(top = 12.dp), c.quiet) }
             ArticleHeader.Ledger -> Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.spacedBy(12.dp)) {
                 AppStyledText(article.author.orEmpty(), small, Modifier.weight(1f), c.quiet)
-                AppStyledText(listOfNotNull(article.date, article.length).joinToString("  "), type.numeric.copy(fontSize = 13.sp), color = c.quiet)
+                AppStyledText(listOfNotNull(article.date, article.length.ifEmpty { null }).joinToString("  "), type.numeric.copy(fontSize = 13.sp), color = c.quiet)
             }
             ArticleHeader.Deck -> {
                 article.intro?.let { AppStyledText(it, type.body.copy(fontSize = 17.sp, lineHeight = 23.sp), Modifier.padding(top = 10.dp), c.quiet) }
-                Site(22.dp, listOfNotNull(article.site, article.author, article.length).joinToString(" · "), Modifier.padding(top = 10.dp))
+                Site(22.dp, listOfNotNull(article.site, article.author, article.length.ifEmpty { null }).joinToString(" · "), Modifier.padding(top = 10.dp))
             }
         }
     }
