@@ -16,27 +16,39 @@ import kotlin.math.sin
 internal val WaveHeight = 3.dp
 internal val WaveLength = 40.dp
 
+/** One turn where there is only room for a mark, as in Material's own short wave. */
+internal val ShortWaveLength = 20.dp
+
 /**
- * The one wave this skin draws with, from progress bars to the icon. [height] gives its height in
- * pixels at an x. Both ends settle flat, so a tall wave never looks cut off; a low, even one looks better without
- * [settles]. That one grows to its full height over its first wavelength, so a short piece doesn't bob about.
+ * The one wave this skin draws with. It is even: every turn is [height] pixels high. Where it [settles], both ends
+ * lie flat, so a tall wave never looks cut off. Otherwise it grows to its full height over its first wavelength, so a
+ * short piece doesn't bob about. Keep [height] within [smoothWave], or its crests turn into points.
  */
-internal fun DrawScope.drawWave(path: Path, from: Float, to: Float, y: Float, color: Color, thickness: Float,
-    wavelength: Float, phase: Float, settles: Boolean = true, height: (Float) -> Float) {
+fun Path.wave(from: Float, to: Float, y: Float, wavelength: Float, phase: Float, height: Float, settles: Boolean = false) {
+    reset()
     if (to <= from) return
-    path.reset()
-    val step = 2f
-    val ease = 10.dp.toPx()
-    val grown = if (settles) 1f else ((to - from) / wavelength).coerceAtMost(1f)
+    val ease = minOf(wavelength, to - from) / 2
+    val grown = ((to - from) / wavelength).coerceAtMost(1f)
     var x = from
-    var first = true
     while (true) {
-        val edge = if (settles) minOf(1f, (x - from) / ease, (to - x) / ease) else grown
-        val at = y + sin(2 * PI * (x / wavelength - phase)).toFloat() * height(x) * edge
-        if (first) { path.moveTo(x, at); first = false } else path.lineTo(x, at)
+        val edge = if (settles) minOf(1f, (x - from) / ease, (to - x) / ease).let { it * it * (3 - 2 * it) } else grown
+        val at = y + sin(2 * PI * (x / wavelength - phase)).toFloat() * height * edge
+        if (x == from) moveTo(x, at) else lineTo(x, at)
         if (x >= to) break
-        x = (x + step).coerceAtMost(to)
+        x = (x + 2f).coerceAtMost(to)
     }
+}
+
+/** The highest wave that a line of [thickness] can follow: its crests are still rounder than the line's own edge. */
+fun smoothWave(wavelength: Float, thickness: Float): Float {
+    val turn = wavelength / (2 * PI.toFloat())
+    return turn * turn / (thickness * 0.75f)
+}
+
+internal fun DrawScope.drawWave(path: Path, from: Float, to: Float, y: Float, color: Color, thickness: Float,
+    wavelength: Float, phase: Float, height: Float, settles: Boolean = false) {
+    if (to <= from) return
+    path.wave(from, to, y, wavelength, phase, height, settles)
     drawPath(path, color, style = Stroke(thickness, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 

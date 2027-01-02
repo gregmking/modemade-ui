@@ -1,5 +1,7 @@
 package com.gregmking.modemade.design.material
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -160,14 +162,14 @@ internal fun MaterialCoverStrip(covers: List<StripCover>, modifier: Modifier) {
     }
 }
 
-/** One turn of the wave: this is the one playing. It travels with the sound and lies still when paused. */
+/** One turn of the wave: this is the one playing. It travels with the sound and lies flat when paused. */
 @Composable
-internal fun MaterialWaveMark(playing: Boolean, modifier: Modifier = Modifier) {
-    val color = LocalContentColor.current
+fun MaterialWaveMark(playing: Boolean, modifier: Modifier = Modifier, color: Color = LocalContentColor.current) {
     val phase = rememberWavePhase(playing)
+    val amplitude = animateFloatAsState(if (playing) 1f else 0f, MaterialMotion.color(), label = "mark-wave")
     val path = remember { Path() }
-    Canvas(modifier) {
+    Canvas(modifier.size(24.dp, 20.dp)) {
         val thick = 4.dp.toPx()
-        drawWave(path, thick / 2, size.width - thick / 2, size.height / 2, color, thick, size.width * 0.62f, phase.floatValue) { size.height / 2 - thick / 2 }
+        drawWave(path, thick / 2, size.width - thick / 2, size.height / 2, color, thick, ShortWaveLength.toPx(), phase.floatValue, amplitude.value * WaveHeight.toPx())
     }
 }

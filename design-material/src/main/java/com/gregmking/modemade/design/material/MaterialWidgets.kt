@@ -57,5 +57,5 @@ internal fun materialWidgetProgress(width: Int, height: Int, density: Float, fra
         val at = (size.width * fraction.coerceIn(0f, 1f)).coerceIn(stroke, size.width - stroke)
         val reach = ((size.height - stroke) / 2).coerceAtMost(WaveHeight.toPx())
         drawTrack(at + 7.dp.toPx(), size.width, center.y, ink.rest, 6.dp)
-        drawWave(Path(), stroke / 2, at, center.y, ink.played, stroke, WaveLength.toPx(), 0f, settles = false) { reach }
+        drawWave(Path(), stroke / 2, at, center.y, ink.played, stroke, WaveLength.toPx(), 0f, reach)
     }

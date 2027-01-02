@@ -33,7 +33,7 @@ A setting only this look needs goes in `SkinDecisions` with a default that leave
 
 ## The wave and the shapes
 
-- One wave runs through the skin: the progress bar and the level meter. On a progress bar and in the widget it is even all the way along, with Material 3 Expressive's own height and length (3 dp and 40 dp), and lies flat when paused. It never follows how loud a song was: that made it jagged. Only the level meter moves with a sound, the one being recorded.
+- One wave (`Path.wave`) runs through the skin: progress bars, the mark of the row that plays, the level meter and the widget. It is even all the way along, with Material 3 Expressive's own height and length (3 dp and 40 dp), and lies flat when paused. The mark has one turn of Material's short wave (20 dp). It never follows how loud a song was: that made it jagged. Only the level meter moves with a sound, the one being recorded: the whole wave gets taller, and its turns are longer to leave room for that. A crest must stay rounder than the line is thick, or it turns into a point: `smoothWave` gives the limit.
 - Play is round at rest and squares up while sound plays. The pressed button takes room from its neighbours, which give way.
 - Widgets take their colors from the cover, or from the wallpaper without one. The smallest are a single shape: a flower for a song, a soft square for an episode, a cookie for a button. Play is the widest button and squares up while sound plays.
 - Pages grow from what was tapped and the old one steps back. Haptics rise into a click.

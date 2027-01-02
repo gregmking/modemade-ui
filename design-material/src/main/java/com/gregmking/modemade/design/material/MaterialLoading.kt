@@ -55,7 +55,7 @@ internal fun MaterialLoading(title: String, modifier: Modifier, detail: String?,
         if (progress == null) Box(Modifier.clearAndSetSemantics {}) {
             ContainedLoadingIndicator(Modifier.size(96.dp), containerColor = scheme.primaryContainer, indicatorColor = scheme.primary)
         } else Box(Modifier.busy(null, progress, page = true), contentAlignment = Alignment.Center) {
-            Ring(progress, 176.dp, 10.dp, 36.dp, scheme.primary, scheme.primaryContainer)
+            Ring(progress, 176.dp, 10.dp, 55.dp, scheme.primary, scheme.primaryContainer)
             val phase = rememberWavePhase(true)
             val path = remember { Path() }
             Canvas(Modifier.size(92.dp)) {

@@ -195,9 +195,7 @@ internal fun MaterialMediaRow(
                     Box(Modifier.size(artworkSize).clip(imageShape), contentAlignment = Alignment.Center) {
                         it()
                         if (current) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.52f)), contentAlignment = Alignment.Center) {
-                            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) {
-                                MaterialWaveMark(playing, Modifier.size(24.dp, 20.dp))
-                            }
+                            MaterialWaveMark(playing, color = Color.White)
                         }
                     }
                 }

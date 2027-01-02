@@ -117,7 +117,7 @@ internal fun MaterialSeekBar(
                     if (!tall && right - upcoming > 16.dp.toPx()) drawCircle(active, 2.5.dp.toPx(), Offset(right - 5.dp.toPx(), y))
                     val playedEnd = thumb - 10.dp.toPx()
                     val height = amplitude.value * WaveHeight.toPx()
-                    drawWave(path, left + stroke / 2, playedEnd, y, active, stroke, WaveLength.toPx(), phase.floatValue, settles = false) { height }
+                    drawWave(path, left + stroke / 2, playedEnd, y, active, stroke, WaveLength.toPx(), phase.floatValue, height)
                     // A shape-distinct stripe and foreground that contrasts with whichever track it overlays.
                     validHighlights.forEach { range ->
                         val from = at(range.start)
