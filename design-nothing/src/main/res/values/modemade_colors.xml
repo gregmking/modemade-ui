@@ -22,4 +22,8 @@
     <color name="modemade_widget_icon">#171717</color>
     <color name="modemade_widget_rest">#8C8C88</color>
     <color name="modemade_widget_accent">#BC1029</color>
+    <!-- The dots of an app's launch mark. -->
+    <color name="launch_dot_off">#D6D6D3</color>
+    <color name="launch_dot_on">#171717</color>
+    <color name="launch_dot_red">#E3262E</color>
 </resources>
