@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -111,7 +112,7 @@ fun AppArticleRow(
     words = RowWords(if (showSite) ({ SiteLine(article) }) else null, article.isRead),
 )
 
-/** The first article of a page, with its picture across. [action] is the one thing to do with it from here, such as saving it. */
+/** The first article of a page, with its picture across, or beside the words where there is room. [action] is the one thing to do with it from here, such as saving it. */
 @Composable
 fun AppArticleLead(
     article: ArticleSummary,
@@ -125,12 +126,12 @@ fun AppArticleLead(
 ) {
     val look = Modemade.decisions.articles
     val inset = look.leadInset
-    Column(modifier.groupRow(groupPosition).articleClick(article, onClick, onLongClick, onLongClickLabel).padding(inset)) {
-        article.picture?.let { Picture(it, Modifier.fillMaxWidth().aspectRatio(1.9f), if (inset == 0.dp) 0.dp else look.pictureCorner) }
+    val picture: (@Composable (Modifier) -> Unit)? = article.picture?.let { { at -> Picture(it, at.aspectRatio(1.9f), if (inset == 0.dp) 0.dp else look.pictureCorner) } }
+    val words: @Composable (Modifier) -> Unit = { at ->
         val side = Modemade.tokens.spacing.rowInset - inset
         // The touch area of the button is room enough above and below the last line.
         val room = if (action == null) 8.dp else 0.dp
-        Column(Modifier.padding(start = side, end = side, top = 14.dp, bottom = if (inset == 0.dp) room + 6.dp else room)) {
+        Column(at.padding(start = side, end = side, top = 14.dp, bottom = if (inset == 0.dp) room + 6.dp else room)) {
             if (showSite) Box(Modifier.padding(bottom = 8.dp)) { SiteLine(article) }
             val type = Modemade.tokens.typography
             val style = (if (look.heroHeadlines) type.hero else type.title.copy(fontWeight = FontWeight.SemiBold)).copy(fontSize = 21.sp, lineHeight = 27.sp)
@@ -140,6 +141,11 @@ fun AppArticleLead(
                 action?.let { AppIconButton(it.symbol, it.label, it.onClick, enabled = it.enabled, selected = it.checked) }
             }
         }
+    }
+    BoxWithConstraints(modifier.groupRow(groupPosition).articleClick(article, onClick, onLongClick, onLongClickLabel).padding(inset)) {
+        // Across a wide list the picture would fill the window, so it stands beside the words.
+        if (maxWidth >= 600.dp && picture != null) Row(verticalAlignment = Alignment.CenterVertically) { picture(Modifier.weight(0.4f)); words(Modifier.weight(0.6f).padding(start = inset)) }
+        else Column { picture?.invoke(Modifier.fillMaxWidth()); words(Modifier) }
     }
 }
 
