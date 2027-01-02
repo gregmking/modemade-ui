@@ -1,8 +1,6 @@
 package com.gregmking.modemade.design.material
 
 import androidx.compose.ui.graphics.takeOrElse
-import kotlin.math.sin
-import kotlin.math.abs
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -341,13 +339,12 @@ internal fun MaterialLevelMeter(level: () -> Float, active: Boolean, modifier: M
     }
     val path = remember { Path() }
     Canvas(modifier.fillMaxWidth().height(height)) {
-        val stroke = (size.height * 0.16f).coerceIn(4.dp.toPx(), 16.dp.toPx())
-        val reach = (size.height - stroke) / 2 * 0.62f
-        val swell = 47.dp.toPx()
-        drawWave(path, stroke / 2, size.width - stroke / 2, size.height / 2, color, stroke, stroke * 3.65f, phase.floatValue) { x ->
-            // Uneven, and never the same twice, so it reads as a voice and not as a pattern.
-            amount.value * reach * (0.08f + 0.92f * shown.floatValue) * (0.45f + 0.55f * abs(sin(x / swell + phase.floatValue * 0.7f)))
-        }
+        // Ten times as long as it is thick, and as tall as it can be without its crests turning into points.
+        val stroke = (size.height * 0.16f).coerceIn(4.dp.toPx(), 12.dp.toPx())
+        val length = stroke * 10
+        val reach = minOf((size.height - stroke) / 2, smoothWave(length, stroke))
+        drawWave(path, stroke / 2, size.width - stroke / 2, size.height / 2, color, stroke, length, phase.floatValue,
+            amount.value * reach * (0.08f + 0.92f * shown.floatValue), settles = true)
     }
 }
 

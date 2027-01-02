@@ -170,7 +170,7 @@ object MaterialSkin : UiSkin {
         Box(modifier.widthIn(min = 24.dp), contentAlignment = Alignment.Center) {
             M3Text(number.toString(), if (current) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier, color = Modemade.tokens.colors.secondaryText,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
-            if (current) CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { MaterialWaveMark(playing, Modifier.size(24.dp, 20.dp)) }
+            if (current) MaterialWaveMark(playing, color = MaterialTheme.colorScheme.primary)
         }
     }
 
