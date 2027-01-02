@@ -2,15 +2,15 @@
 
 **The shared look of the Modemade apps, written in Kotlin and Jetpack Compose.**
 
-[Modemade Music](https://github.com/gregmking/modemade-music), [Podcasts](https://github.com/gregmking/modemade-podcasts), [Voice](https://github.com/gregmking/modemade-voice) and [Search](https://github.com/gregmking/modemade-search) are built from the same parts. Each app comes in two looks: one follows Google's Material 3 Expressive design, and the other is made for Nothing phones. An app is written once and picks its look when it is built.
+[Modemade Music](https://github.com/gregmking/modemade-music), [Podcasts](https://github.com/gregmking/modemade-podcasts), [Voice](https://github.com/gregmking/modemade-voice), [Search](https://github.com/gregmking/modemade-search) and [Reader](https://github.com/gregmking/modemade-reader) are built from the same parts. Each app comes in three looks: one follows Google's Material 3 Expressive design, one is made for Nothing phones, and one follows Samsung's One UI. An app is written once and picks its look when it is built.
 
 [![Latest release](https://img.shields.io/github/v/release/gregmking/modemade-ui?style=flat-square&label=release&color=3DDC84)](https://github.com/gregmking/modemade-ui/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-222222?style=flat-square)](LICENSE) [![Build status](https://github.com/gregmking/modemade-ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gregmking/modemade-ui/actions/workflows/ci.yml)
 
-| Pixel | Nothing |
-| :---: | :---: |
-| <img src="docs/readme/pixel-player.png" width="240" alt="Music player in the Pixel look"> | <img src="docs/readme/nothing-player.png" width="240" alt="Music player in the Nothing look"> |
+| Pixel | Nothing | One UI |
+| :---: | :---: | :---: |
+| <img src="docs/readme/pixel-player.png" width="240" alt="Music player in the Pixel look"> | <img src="docs/readme/nothing-player.png" width="240" alt="Music player in the Nothing look"> | <img src="docs/readme/oneui-player.png" width="240" alt="Music player in the One UI look"> |
 
-*Modemade Music in both looks, with example music.*
+*Modemade Music in the three looks, with example music.*
 
 To use one of the apps, download it from its own page. This repository is for people who want to build with the design system or change it.
 
@@ -21,7 +21,7 @@ To use one of the apps, download it from its own page. This repository is for pe
 | `:design-api` | The parts an app uses, without a look of their own |
 | `:design-material` | The Pixel look |
 | `:design-nothing` | The Nothing look |
-| `:design-oneui` | The One UI look, not in the apps yet |
+| `:design-oneui` | The One UI look |
 | `:common` | Logic without a look that more than one app uses, such as listening stats and the voice that reads aloud |
 | `:web` | Reading feeds and OPML files, and asking for web addresses, for apps that follow something |
 | `build-logic` | The Gradle setup every app shares |
